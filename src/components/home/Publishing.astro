@@ -67,8 +67,13 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 <style>
   .publishing { padding: clamp(64px, 7vw, 128px) 0; border-bottom: 1px solid var(--line) }
   .columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6%; align-items: start }
-  .record { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5em; padding: 24px 0; align-items: baseline; border-top: 1px solid var(--line); transition: padding 0.35s }
-  .record:hover { padding-left: 10px }
+  .record { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5em; padding: 24px 0; align-items: baseline; border-top: 1px solid var(--line) }
+  .record:is(:hover, :focus-visible) h3 { color: var(--accent) }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .record div, .record span { transition: transform 200ms ease-out }
+    .record:hover div { transform: translateX(4px) }
+    .record:hover span { transform: translate(3px,-3px); transition-delay: 35ms }
+  }
   .story .record h3 { font-size: clamp(18px, 1.5vw, 23px); margin: 6px 0 }
   time { font: 13px monospace; color: var(--muted) }
   .dates { background: var(--paper); border: 1px solid var(--line); padding: clamp(14px, 2vw, 32px); border-radius: 20px }

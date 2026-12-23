@@ -1,4 +1,13 @@
 <style is:global>
   @keyframes arrive { from { opacity: 0; transform: translateY(var(--lift, 12px)) } }
-  @media (prefers-reduced-motion: no-preference) { .story .intro > div:first-child, .guide-hero h1 { animation: arrive 0.42s ease-out backwards } }
+  @media (prefers-reduced-motion: no-preference) {
+    .story .intro > div:first-child > :is(.tag, h1), .guide-hero h1,
+    .opening:not(.bio) .intro p, .opening .quick-links {
+      --lift: 8px;
+      animation: arrive 340ms cubic-bezier(.2,.8,.2,1) backwards;
+    }
+    .opening:not(.bio) .intro p { animation-delay: 55ms }
+    .opening .quick-links { animation-delay: 105ms }
+    .opening .quick-links:focus-within { animation-delay: -340ms }
+  }
 </style>

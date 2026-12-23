@@ -56,13 +56,17 @@ output { font-size: var(--text-sm); white-space: nowrap }
 .file-row span { flex: none; width: 52px; text-align: center; padding: 12px 0; border-radius: 10px; font: bold 13px monospace; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent) }
 .file-row small { display: block; color: var(--muted); margin-top: 4px }
 .file-row b { margin-left: auto; font-size: 22px }
-.card { display: flex; flex-direction: column; position: relative; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; background: var(--paper); transition: 0.3s }
-.card:hover { border-color: var(--accent); box-shadow: 0 14px 35px #104c3016 }
+.card { display: flex; flex-direction: column; position: relative; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; background: var(--paper) }
+.card:is(:hover, :focus-visible) { border-color: var(--accent); box-shadow: 0 14px 35px #104c3016 }
 .cover { aspect-ratio: 16/9; position: relative; background: radial-gradient(ellipse at 77% 80%, #117849, transparent 67%), #071e15; color: #70dfa4; overflow: hidden; container-type: inline-size }
 .c1 { background: radial-gradient(circle at 75% 54%, #d55422, transparent 45%), #24131c; color: #ff8757 }
 .c2 { background: linear-gradient(120deg, #07271c, #127759); color: #72e6b5 }
-.cover svg { width: 100%; transition: transform 0.7s }
-.card:hover svg { transform: scale(1.06) }
+.cover svg { width: 100% }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: border-color 140ms, box-shadow 240ms ease-out }
+  .cover svg { transition: transform 260ms ease-out }
+  .card:hover .cover svg { transform: scale(1.04); transition: transform 380ms cubic-bezier(.2,.8,.2,1) 35ms }
+}
 .label { position: absolute; top: 36%; left: 7%; color: #fff; font-size: 2cqw; letter-spacing: 0.12em }
 .label strong { display: block; font: bold 6.5cqw/1.8 'Microsoft YaHei', sans-serif; letter-spacing: 0.01em }
 article strong { display: inline; font: inherit; font-weight: bold }
@@ -79,6 +83,12 @@ main:focus { outline: none }
 html:has(dialog[open]) { overflow: hidden }
 dialog { width: min(92%, 580px); background: var(--paper); color: inherit; border: 1px solid var(--line); border-radius: 18px; padding: 22px }
 dialog::backdrop { background: #071b1166; backdrop-filter: blur(5px) }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: search-open 240ms cubic-bezier(.2,.8,.2,1) }
+  dialog[open]::backdrop { animation: shade-in 160ms ease-out }
+  @keyframes search-open { from { opacity: .65; transform: translateY(8px) scale(.985) } }
+  @keyframes shade-in { from { opacity: 0 } }
+}
 dialog section { max-height: min(58dvh, max(100px, 100dvh - 180px)); overscroll-behavior: contain; overflow: auto; overflow-wrap: anywhere; margin-top: 12px }
 dialog a:not([hidden]), .files a { display: block; padding: 10px 0; border-top: 1px solid var(--line) }
 .book { padding: 96px 0 var(--space-lg); color: var(--muted); font-size: var(--text-ui) }
@@ -185,8 +195,7 @@ dialog a:focus-visible, .toc a:focus-visible { outline-offset: -2px }
 }
 @media (min-width: 1120px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 @media (prefers-reduced-motion: reduce) {
-  nav, .card, .cover svg { transition: none }
-  .card:hover svg { transform: none }
+  nav { transition: none }
 }
 @media (min-width: 801px) and (max-width: 980px) {
   .tabs { gap: 12px }

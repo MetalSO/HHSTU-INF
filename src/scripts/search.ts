@@ -143,8 +143,6 @@ async function search(field: HTMLInputElement, direct = new Set<string | null>()
     const output = el('output')
     output.textContent =
       warning || String(count).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      output.animate([{ transform: 'translateY(5px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260)
     return
   }
   results.setAttribute('aria-busy', 'false')

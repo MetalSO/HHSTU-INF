@@ -17,7 +17,7 @@
   .btn:is(.btn-primary, .btn-contrast, [aria-pressed='true'], [aria-current='true']):hover:not( :disabled ) { background: color-mix(in srgb, var(--accent) 65%, var(--fg)); color: var(--paper) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms ease-out, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1) }
+  .btn { transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 180ms ease-out, transform 210ms cubic-bezier(.2,.9,.32,1.28) }
   @media (hover: hover) { .btn:hover:not(:disabled) { transform: var(--btn-hover, translateY(-2px)); box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent) } }
-  .btn:active:not(:disabled) { transform: var(--btn-press, translateY(1px) scale(0.98)); box-shadow: none; transition-duration: 80ms }
+  .btn:active:not(:disabled) { transform: var(--btn-press, translateY(1px) scale(.985,.96)); box-shadow: none; transition: transform 70ms ease-out, box-shadow 70ms ease-out }
 }

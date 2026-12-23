@@ -43,6 +43,22 @@ test('buttons lift on hover, settle on exit and respect reduced motion', async (
   await expect(page.locator('#theme')).toHaveCSS('transform', 'none')
 })
 
+test('card motion follows hover and search stays accessible with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('resources/')
+  const card = page.locator('.card:visible').first()
+  const cover = card.locator('.cover svg')
+  await card.hover()
+  await expect(cover).not.toHaveCSS('transform', 'none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(cover).toHaveCSS('transform', 'none')
+  await expect(card.locator('.read-action')).toHaveCSS('transform', 'none')
+  await page.getByRole('button', { name: '搜索文章' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveCSS('animation-name', 'none')
+  await expect(dialog.getByRole('searchbox')).toBeFocused()
+})
+
 test('search opens and closes by keyboard and returns focus to its trigger', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')

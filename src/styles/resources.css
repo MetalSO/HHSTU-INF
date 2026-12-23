@@ -20,7 +20,7 @@ body:has(.shelf) {
 .shelf .info h2, .shelf .info p { overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
 .shelf .info p { margin: 4px 0 8px }
 .shelf .info .read-action { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); color: var(--fg); font-size: 16px }
-.shelf .card:is(:hover, :focus-visible) .read-action { background: var(--accent); color: var(--paper); transform: rotate(45deg) }
+.shelf .card:is(:hover, :focus-visible) .read-action { background: var(--accent); color: var(--paper) }
 .pagination { margin-top: 48px; border-top: 1px solid var(--line); padding: 28px 0 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 14px }
 .pagination span { display: grid; place-items: center; height: 44px; border-radius: 24px; border: 1px solid var(--line); padding: 0 16px }
 .pagination span { min-width: 44px; background: var(--fg); color: var(--bg); padding: 0 10px }
@@ -55,5 +55,6 @@ body:has(.shelf) {
   .hero h1, .hero p { animation: rise 0.55s ease-out backwards; }
   .hero p { animation-delay: 0.1s; }
   .hero i::after { animation: draw 0.68s 0.35s ease-out backwards; }
-  .read-action { transition: background 0.25s, transform 0.3s, border-color 0.25s; }
+  .read-action { transition: background-color 140ms, color 140ms, transform 180ms ease-out }
+  .card:is(:hover, :focus-visible) .read-action { transform: rotate(45deg) }
 } }
