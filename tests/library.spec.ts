@@ -68,7 +68,7 @@ test('filter by tag and reset', async ({ page }) => {
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
   await page.getByText('全部标签').click()
-  await expect(page.locator('.card:visible')).toHaveCount(3)
+  await expect(page.locator('.card:visible')).toHaveCount(4)
 })
 
 test('search inside a book without the legacy footer', async ({ page }) => {
@@ -105,7 +105,7 @@ test('reset combined filters and handle unavailable index on narrow screens', as
   await expect(page.locator('#reset')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.locator('#reset').click()
-  await expect(page.locator('.card:visible')).toHaveCount(3)
+  await expect(page.locator('.card:visible')).toHaveCount(4)
   await expect(page.locator('.file-row:visible')).toHaveCount(2)
   await expect(page.getByLabel('筛选资源')).toBeFocused()
 })
@@ -282,7 +282,7 @@ test('paginate articles and files together, reset on filtering', async ({ page }
   await page.goto('resources/')
   await expect(page.locator('.card:visible')).toHaveCount(12)
   await page.locator('.pagination .next').click()
-  await expect(page.locator('.card:visible')).toHaveCount(1)
+  await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(2)
   await expect(page.locator('.pagination .next')).toBeDisabled()
   await expect(page).toHaveURL(/page=2/)
@@ -315,4 +315,15 @@ test('mobile shortcuts, map controls and reading introduction fit the first scre
   await expect(page.locator('#exam')).toBeInViewport()
   for (const button of await page.locator('.tools button').all())
     expect(Number((await button.boundingBox())!.height.toFixed(3))).toBeGreaterThanOrEqual(44)
+})
+
+test('resource categories open the computer networks video notes', async ({ page }) => {
+  await page.goto('resources/')
+  await page.locator('.categories').getByText('计算机网络').click()
+  const card = page.locator('.card:visible')
+  await expect(card).toHaveCount(1)
+  await card.click()
+  await expect(page).toHaveURL(/read\/network-review\//)
+  await expect(page.locator('#cidr')).toBeAttached()
+  await expect(page.locator('a[href*="BV1HGpY6XEdE/?t=2034"]').first()).toBeAttached()
 })

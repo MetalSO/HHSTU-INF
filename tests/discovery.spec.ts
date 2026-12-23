@@ -50,7 +50,7 @@ test('resource links restore filters and sort, reset keeps unrelated parameters'
   await expect(page.locator('[data-filter="智能体"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await page.locator('#reset').click()
-  await expect(page.locator('.card:visible')).toHaveCount(3)
+  await expect(page.locator('.card:visible')).toHaveCount(4)
   await expect(page).toHaveURL(/resources\/?\?from=home&sort=old$/)
 })
 

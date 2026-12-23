@@ -235,5 +235,5 @@ test('calendar supports leap February and resets day on month change', async ({ 
   await page.click('[data-day="2024-02-29"]')
   await expect(page.locator('.record:visible')).toHaveCount(1)
   await page.selectOption('.dates select', { index: 1 })
-  await expect(page.locator('.record:visible')).toHaveCount(3)
+  await expect(page.locator('.record:visible')).toHaveCount(4)
 })
