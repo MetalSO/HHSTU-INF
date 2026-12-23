@@ -105,6 +105,9 @@ article h2 { line-height: 1.5; margin: 0 0 22px; font-size: 24px }
 .resume { display: block }
 #intro > .btn { font-size: var(--text-ui); text-align: left }
 .files { margin: 24px 0; font-size: var(--text-ui) }
+.files a { overflow-wrap: anywhere }
+.related { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px }
+.related .btn { min-height: 44px; border-radius: 12px; text-align: left; overflow-wrap: anywhere }
 .pager { display: flex; justify-content: space-between; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px }
 article blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--accent); color: var(--muted) }
 article p { margin: 1em 0 }

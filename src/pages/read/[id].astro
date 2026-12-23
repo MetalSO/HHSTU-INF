@@ -7,6 +7,7 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props
 const { Content, chapters } = await renderPost(p)
+const related = posts.filter(post => post.category === p.category && post.id !== p.id)
 ---
 
 <Layout {...p}>
@@ -15,6 +16,16 @@ const { Content, chapters } = await renderPost(p)
     <a class="return" href={base + 'resources/'}>← 返回资源中心</a>
     <span>{p.category} · {chapters.length} 章</span>
     <h1>{p.title}</h1>
+    {related.length > 0 && (
+      <div class="related" role="navigation" aria-label="同分类文章">
+        <span>切换文章</span>
+        {related.map(post => (
+          <Button size="sm" variant="outline" href={post.url}>
+            <span>{post.title}</span><span aria-hidden="true">→</span>
+          </Button>
+        ))}
+      </div>
+    )}
   </div>
   <div class="wrap reader" data-id={p.id} data-published={posts.map(post => post.id).join(",")} data-layout={p.layout} data-legacy={p.legacy} data-map={p.legacyChapters.join(',')}>
     <aside>
