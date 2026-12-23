@@ -1,6 +1,5 @@
 import { bindFilters } from './filters'
 import { paginate } from './pagination'
-import { get, saveSetting } from './storage'
 import { el, decodeHash } from './dom'
 import { tokens } from '../lib/tokens.mjs'
 const dialog = el<HTMLDialogElement>('dialog')
@@ -12,28 +11,8 @@ const campusLinks = [...el<HTMLTemplateElement>('#campus-links').content.querySe
 const base = document.body.dataset.base!
 const cards = [...document.querySelectorAll<HTMLElement>('[data-category]')]
 let tag = ''
-el('.skip').onclick = (event) => {
-  event.preventDefault()
-  el('main').focus()
-  el('main').scrollIntoView()
-}
 const tags = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')]
-el('#theme').hidden = false
 el('#search').hidden = false
-function theme(dark: boolean) {
-  el('#theme').setAttribute('aria-pressed', String(dark))
-  document.documentElement.classList.toggle('dark', dark)
-  el('#theme').textContent = dark ? '☾' : '☼'
-}
-theme(get('theme') === 'dark')
-el('#theme').onclick = () => {
-  const dark = !document.documentElement.classList.contains('dark')
-  theme(dark)
-  saveSetting('theme', dark ? 'dark' : 'light')
-}
-function scroll() { el('header').classList.toggle('compact', scrollY > 35) }
-addEventListener('scroll', scroll, { passive: true })
-scroll()
 function open() {
   dialog.showModal()
   input.focus()

@@ -1,16 +1,10 @@
 ---
-import SearchIcon from './SearchIcon.astro'
-import SearchField from './SearchField.astro'
-import Button from './Button.astro'
-import HomeFooter from './HomeFooter.astro'
-import '../styles/style.css'
-import { groups, maps, stations } from '../lib/campus'
-import { base, posts, files } from '../lib/catalog'
-const campusLinks = [
-  ...maps.map(({ id, title, hint }) => ['campus/#' + id, '校园导航 / ' + title, hint]),
-  ...stations.map(([name, place]) => ['campus/#services', '快递取件 / ' + name, place]),
-  ...groups.flatMap(({ items }) => items.map(({ id, question, answer }) => ['faq/#' + id, '新生答疑 / ' + question, answer])),
-]
+import SearchIcon from '../components/search/SearchIcon.astro'
+import SearchDialog from '../components/search/SearchDialog.astro'
+import Button from '../components/ui/Button.astro'
+import HomeFooter from '../components/home/HomeFooter.astro'
+import '../styles/global.css'
+import { base } from '../lib/catalog'
 interface Props {
   title?: string
   summary?: string
@@ -70,20 +64,9 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     {current === base && <HomeFooter sections={sections} />}
-    <template id="campus-links">
-      {campusLinks.map(([path, title, hint]) => <a href={base + path}>{title} <small>{hint}</small></a>)}
-    </template>
-    <dialog aria-label="全站搜索">
-      <SearchField label="搜索" placeholder="搜索校园服务、文章、附件…">
-        <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">×</Button>
-      </SearchField>
-      <section aria-label="搜索结果" aria-live="polite">
-        {posts.map(p => <a href={p.url}>{p.category} / {p.title}</a>)}
-        {files.map(f => <a href={f.url} download>{f.category} / {f.name}</a>)}
-      </section>
-      <div class="search-help">↑ ↓ 选择　Enter 打开　Esc 关闭</div>
-    </dialog>
+    <SearchDialog />
     <script>
+      import '../scripts/layout'
       import '../scripts/search'
       import '../scripts/glow.js'
     </script>

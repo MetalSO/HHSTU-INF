@@ -1,10 +1,10 @@
 ---
-import SearchField from '../components/SearchField.astro'
-import Button from '../components/Button.astro'
-import PageHero from '../components/PageHero.astro'
+import SearchField from '../components/search/SearchField.astro'
+import Button from '../components/ui/Button.astro'
+import PageHero from '../components/ui/PageHero.astro'
 import { base, posts, files, categories, categoryId, renderPost } from '../lib/catalog'
-import Layout from '../components/Layout.astro'
-import Cover from '../components/Cover.astro'
+import Layout from '../layouts/Layout.astro'
+import Cover from '../components/library/Cover.astro'
 import '../styles/resources.css'
 import '../styles/choice.css'
 const resources = [...posts, ...files]

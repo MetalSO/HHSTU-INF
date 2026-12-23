@@ -30,7 +30,7 @@ draft: true
 
 ## 交互组件
 
-页面操作使用 `src/components/Button.astro`。传入 `href` 会生成链接，支持下载和新窗口。省略它会生成默认类型为 `button` 的按钮。正文和导航中的普通链接直接用 `<a>`。
+页面操作使用 `src/components/ui/Button.astro`。传入 `href` 会生成链接，支持下载和新窗口。省略它会生成默认类型为 `button` 的按钮。正文和导航中的普通链接直接用 `<a>`。
 
 ```astro
 <Button variant="primary" size="lg" href={base + 'resources/'}>浏览资源</Button>

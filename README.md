@@ -41,12 +41,35 @@ npm run preview
 
 GitHub Actions 在拉取请求和 main 分支执行检查、构建与浏览器测试。只有 main 的非拉取请求任务可以部署 Pages。站点域名与子路径见 astro.config.mjs。
 
+## 项目目录
+
+```text
+content/             文章、课程笔记和附件清单 files.json
+public/              原样发布的图片、校园地图和下载附件
+scripts/             Node.js 构建脚本、Markdown 插件和构建后处理
+src/
+  pages/             页面路由、RSS 和站点地图
+  layouts/           全站布局与导航
+  components/
+    home/            首页专用区块
+    library/         文章列表和资源封面
+    search/          搜索框、图标和全站搜索弹窗
+    ui/              跨页面复用的界面组件
+  lib/               校园数据、资源目录和搜索分词
+  scripts/           浏览器交互和本地存储
+  styles/            全局样式和共享样式
+  content.config.ts  内容集合与字段校验
+tests/               Playwright 回归测试和预览服务
+.github/workflows/   自动检查和发布
+```
+
+新增资料请参阅 [贡献指南](CONTRIBUTING.md)。修改已有附件路径时，请同步检查下载链接和旧地址跳转。
+
 ## 数据流
 
 - src/lib/campus.ts 统一维护地图、取件点和答疑内容。答疑条目的 id 用于分享链接，请保持稳定。生产构建用 Sharp 生成首页地图预览，校园导航保留原图。
-
 - Astro 从 content 递归读取 Markdown，按 src/content.config.ts 校验元数据。src/lib/catalog.ts 关联附件、生成路径并排除草稿。
 - scripts/chapters.mjs 解析固定章节 ID。正文在静态 HTML 中完整可读，脚本在浏览器端增强交互。
-- scripts/index.mjs 检查静态链接、创建旧地址跳转和 resources.json，向 Pagefind 写入分章记录。中文使用相邻双字和单字检索，再以原文核对命中结果。PDF、PPTX 仅按文件名和分类检索。
+- scripts/postbuild.mjs 检查静态链接、创建旧地址跳转和 resources.json，向 Pagefind 写入分章记录。中文使用相邻双字和单字检索，再以原文核对命中结果。PDF、PPTX 仅按文件名和分类检索。
 - dist 是可重建产物，包含 rss.xml 和 sitemap.xml。同一目录只允许一个 npm run build 运行。构建会清理此目录，请勿手工存放资料。
 

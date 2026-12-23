@@ -1,6 +1,6 @@
 ---
-import { posts, base } from '../lib/catalog'
-import Rise from './Rise.astro'
+import { posts, base } from '../../lib/catalog'
+import Rise from '../ui/Rise.astro'
 const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 ---
 

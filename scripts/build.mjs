@@ -28,7 +28,7 @@ try {
     .resize({ width: 960 })
     .webp({ quality: 80 })
     .toFile('dist/maps/campus-preview.webp')
-  await import('./index.mjs')
+  await import('./postbuild.mjs')
 } finally {
   lock.close()
 }
