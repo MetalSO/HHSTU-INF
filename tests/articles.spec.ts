@@ -12,7 +12,7 @@ test('about articles combine topic and keyword, clear and open', async ({ page }
   await topic.selectOption('AI')
   await expect(rows).toHaveCount(0)
   await page.getByRole('button', { name: '查看全部文章' }).click()
-  await expect(rows).toHaveCount(4)
+  await expect(rows).toHaveCount(9)
   await search.fill('怎么验证成果')
   await expect(rows).toHaveCount(1)
   await rows.getByRole('button', { name: '同主题文章' }).click()

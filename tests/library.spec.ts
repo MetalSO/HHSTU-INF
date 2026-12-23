@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
@@ -53,7 +54,7 @@ test('history, PDF and attachments', async ({ page }) => {
   await page.locator('.return').click()
   await page.locator('.recent summary').click()
   await expect(page.locator('.recent a')).toHaveAttribute('href', /final-review\/#chapter-two$/)
-  const pdf = page.getByText('预览')
+  const pdf = page.locator('.asset').filter({ hasText: '概论1复习大纲' }).getByText('预览')
   const response = await page.request.get((await pdf.getAttribute('href'))!)
   expect((await response.body()).subarray(0, 4).toString()).toBe('%PDF')
   await page.getByLabel('筛选资源').fill('pptx')
@@ -68,7 +69,7 @@ test('filter by tag and reset', async ({ page }) => {
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
   await page.getByText('全部标签').click()
-  await expect(page.locator('.card:visible')).toHaveCount(4)
+  await expect(page.locator('.card:visible')).toHaveCount(9)
 })
 
 test('search inside a book without the legacy footer', async ({ page }) => {
@@ -105,8 +106,8 @@ test('reset combined filters and handle unavailable index on narrow screens', as
   await expect(page.locator('#reset')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.locator('#reset').click()
-  await expect(page.locator('.card:visible')).toHaveCount(4)
-  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await expect(page.locator('.card:visible')).toHaveCount(9)
+  await expect(page.locator('.file-row:visible')).toHaveCount(3)
   await expect(page.getByLabel('筛选资源')).toBeFocused()
 })
 
@@ -254,9 +255,9 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
 test('resource sort, filtering and pagination', async ({ page }) => {
   await page.goto('resources/')
   await expect(page.locator('footer')).toHaveCount(0)
-  await expect(page.locator('.pagination p')).toHaveText('第 1 页 / 共 1 页 · 12 项/页')
+  await expect(page.locator('.pagination p')).toHaveText('第 1 页 / 共 2 页 · 12 项/页')
   await expect(page.locator('.pagination .prev')).toBeDisabled()
-  await expect(page.locator('.pagination .next')).toBeDisabled()
+  await expect(page.locator('.pagination .next')).toBeEnabled()
   const cards = page.locator('.card:visible')
   const dates = () => cards.locator('time').evaluateAll(nodes => nodes.map(node => node.dateTime))
   const original = await dates()
@@ -277,13 +278,13 @@ test('paginate articles and files together, reset on filtering', async ({ page }
     const response = await route.fetch()
     const html = await response.text()
     const card = html.match(/<a class="card"[^>]*>[\s\S]*?<\/a>/)![0]
-    await route.fulfill({ response, body: html.replace(card, () => card.repeat(11)) })
+    await route.fulfill({ response, body: html.replace(card, () => card.repeat(6)) })
   })
   await page.goto('resources/')
   await expect(page.locator('.card:visible')).toHaveCount(12)
   await page.locator('.pagination .next').click()
   await expect(page.locator('.card:visible')).toHaveCount(2)
-  await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await expect(page.locator('.file-row:visible')).toHaveCount(10)
   await expect(page.locator('.pagination .next')).toBeDisabled()
   await expect(page).toHaveURL(/page=2/)
   await page.reload()
@@ -320,10 +321,41 @@ test('mobile shortcuts, map controls and reading introduction fit the first scre
 test('resource categories open the computer networks video notes', async ({ page }) => {
   await page.goto('resources/')
   await page.locator('.categories').getByText('计算机网络').click()
-  const card = page.locator('.card:visible')
+  const card = page.locator('.card:visible').filter({ hasText: '一小时速通' })
   await expect(card).toHaveCount(1)
   await card.click()
   await expect(page).toHaveURL(/read\/network-review\//)
   await expect(page.locator('#cidr')).toBeAttached()
   await expect(page.locator('a[href*="BV1HGpY6XEdE/?t=2034"]').first()).toBeAttached()
 })
+
+for (const [category, id, other, count] of [
+  ['计算机网络', 'network-exercises', 'network-review', 6],
+  ['数据库', 'database-model', 'database-sql', 1],
+  ['数据结构', 'structure-linear', 'structure-trees', 1],
+] as const) {
+  test('resource categories switch articles and download ' + category, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.goto('resources/')
+    await page.locator('.categories').getByText(category).click()
+    await expect(page.locator('.card:visible')).toHaveCount(2)
+    await expect(page.locator('.file-row:visible')).toHaveCount(count)
+    await page.locator('.card[href$="/' + id + '/"]').click()
+    const files = page.locator('.files a')
+    await expect(files).toHaveCount(count)
+    for (const link of await files.all()) {
+      const event = page.waitForEvent('download')
+      await link.click()
+      const download = await event
+      expect(await download.failure()).toBeNull()
+      expect(download.suggestedFilename()).toBe((await link.innerText()).slice(2))
+      const original = await readFile('public/' + category + '/' + download.suggestedFilename())
+      expect((await readFile(await download.path())).equals(original)).toBe(true)
+    }
+    for (const target of [other, id]) {
+      await page.getByRole('navigation', { name: '同分类文章' }).getByRole('link').click()
+      await expect(page.locator('.reader')).toHaveAttribute('data-id', target)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    }
+  })
+}
