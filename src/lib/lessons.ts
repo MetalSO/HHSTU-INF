@@ -132,7 +132,6 @@ export const lessons: Record<string, Lesson[]> = {
     {
       chapter: 'layers',
       title: '发送端如何逐层封装',
-      linked: true,
       rows: [
         ['数据'],
         ['TCP', '数据'],
@@ -170,11 +169,11 @@ export const lessons: Record<string, Lesson[]> = {
       linked: true,
       rows: [
         ['职工号'],
-        ['职工号', '姓名', '项目号'],
-        ['项目号', '项目名', '负责人'],
-        ['职工号', '项目号', '工时'],
+        ['职工号', '姓名、项目号'],
+        ['项目号', '项目名、负责人'],
+        ['职工号、项目号', '工时'],
       ],
-      highlights: [[0], [1, 2], [1, 2], [2]],
+      highlights: [[0], [1], [1], [1]],
       notes: [
         '从职工号开始，逐步找出能确定的属性。',
         '每人只参加一个项目，因此能确定姓名和项目号。',

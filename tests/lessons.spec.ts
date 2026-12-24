@@ -53,3 +53,15 @@ test('Huffman playback pauses, reverses and resets with reduced motion', async (
   await demo.getByText('重置').click()
   await expect(nodes).toHaveCount(4)
 })
+
+test('Huffman path fits below the mobile reading toolbar', async ({ page }) => {
+  await page.setViewportSize({width: 320, height: 720})
+  await page.goto('read/structure-trees/#huffman')
+  const figure = page.locator('[data-lesson=huffman]')
+  await figure.getByRole('button',{name:'3',exact:true}).click()
+  await expect(figure.locator('.note')).toContainText('111')
+  await figure.evaluate(el => el.scrollIntoView({block:'end'}))
+  const toolbar = (await page.locator('.tools').boundingBox())!
+  expect((await figure.locator('svg').boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y+toolbar.height)
+  await expect(figure.locator('.actions')).toBeInViewport({ratio:1})
+})
