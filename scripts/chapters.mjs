@@ -1,6 +1,6 @@
 // Assign explicit anchors before Astro collects headings.
 export function chapters() {
-  return (tree) => {
+  return (tree, file) => {
     const seen = new Set(['intro', 'mode', 'minus', 'plus', 'spacing', 'theme', 'search'])
     function visit(node, parent) {
       if (node.type === 'html')
@@ -21,5 +21,20 @@ export function chapters() {
       node.children?.forEach((child) => visit(child, node))
     }
     visit(tree)
+    if (file) {
+      const sections = [{ anchor: 'intro', chapter: '', text: '' }]
+      for (const node of tree.children) {
+        if (node.type === 'heading' && node.depth === 2) {
+          sections.push({ anchor: node.data.hProperties.id, chapter: plainText(node), text: '' })
+        } else sections.at(-1).text += plainText(node) + ' '
+      }
+      file.data.astro.frontmatter.searchSections = sections
+    }
   }
+}
+
+function plainText(node) {
+  if (node.value != null) return node.value
+  const inline = ['paragraph', 'heading', 'link', 'strong', 'emphasis', 'tableCell'].includes(node.type)
+  return node.children?.map(plainText).join(inline ? '' : ' ') ?? node.alt ?? ''
 }

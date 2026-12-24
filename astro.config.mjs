@@ -5,5 +5,5 @@ export default defineConfig({
   site: 'https://metalso.github.io',
   base: '/HHSTU-INF/',
   trailingSlash: 'always',
-  markdown: { processor: unified({ remarkPlugins: [chapters] }) },
+  markdown: { processor: unified({ remarkPlugins: [[chapters, { schemaVersion: 2 }]] }) },
 })
