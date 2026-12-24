@@ -1,3 +1,4 @@
+import { mountLessons } from './lessons'
 import { el, decodeHash, modified } from './dom'
 import { get, list, save, saveSetting, warnStorage, resetKey, legacyKey, chapterId, recentIds, bookmarks } from './storage'
 const root = el('.reader')
@@ -42,6 +43,7 @@ for (const child of [...body.childNodes]) {
   }
   pages.at(-1)!.append(child)
 }
+mountLessons()
 // Keep downloads below the introduction in both reading modes.
 const files = intro.querySelector('.files')
 if (files) intro.append(files)

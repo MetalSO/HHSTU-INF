@@ -1,4 +1,6 @@
 ---
+import Lesson from '../../components/library/Lesson.astro'
+import { lessons } from '../../lib/lessons'
 import Button from '../../components/ui/Button.astro'
 import { posts, base, renderPost, categoryId } from '../../lib/catalog'
 import Layout from '../../layouts/Layout.astro'
@@ -64,6 +66,7 @@ const related = posts.filter(post => post.category === p.category && post.id !==
           )}
         </div>
         <div class="body" data-pagefind-body><Content /></div>
+        {lessons[p.id]?.map(lesson => <Lesson {...lesson} />)}
         <div class="pager" hidden>
           <a>← 上一章</a>
           <a href="#intro">介绍</a>
