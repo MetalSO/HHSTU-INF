@@ -1,4 +1,5 @@
 ---
+import ScrollScene from '../components/motion/ScrollScene.astro'
 import Button from '../components/ui/Button.astro'
 import Layout from '../layouts/Layout.astro'
 import Landscape from '../components/home/Landscape.astro'
@@ -71,8 +72,8 @@ const services = [
         ['在校园里', 'CAMPUS', [0, 2]],
         ['从复习到实践', 'STUDY', [4, 5]],
       ].map(([name, label, ids], index) => (
-        <section class="scene" data-number={String(index + 1).padStart(2, "0")}>
-          <div class="plate" aria-hidden="true">
+        <ScrollScene index={index} wash={['#ffb563','#55bfff','#ab8bff'][index]}>
+          <Fragment slot="art">
             {index === 0 ? (
               <Landscape />
             ) : index === 1 ? (
@@ -87,14 +88,13 @@ const services = [
                 </div>
               </div>
             )}
-          </div>
-          <div class="scene-content">
+          </Fragment>
             <small>0{index + 1} / {label}</small>
-            <h2><Rise text={String(name)} /></h2>
+            <h2 data-reveal><Rise text={String(name)} /></h2>
             {(ids as number[]).map((id) => {
               const [title, description, path, icon] = services[id]
               return (
-                <a class="shortcut" href={base + path}>
+                <a class="shortcut" data-reveal href={base + path}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
                     <path d={icon} />
                   </svg>
@@ -106,11 +106,10 @@ const services = [
                 </a>
               )
             })}
-          </div>
-        </section>
+        </ScrollScene>
       ))}
       <Publishing />
-      <section class="author-banner">
+      <section class="author-banner" data-reveal>
         <div>
           <a class="tag" href={base + 'about/'}>关于我 ↗</a>
           <h2>

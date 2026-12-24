@@ -32,12 +32,12 @@ import { base, posts } from '../lib/catalog'
     </section>
     <div class="wrap">
       <section class="memo">
-        <div>
+        <div data-reveal>
           <small>01 / 个人档案</small>
           <h2>代码与 <Rise text="日常" /></h2>
           <div class="steps" aria-hidden="true"><span id="step">01</span> / 04</div>
         </div>
-        <div class="passages">
+        <div class="passages" data-reveal>
           <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
           <p>
             我在尝试让 AI 帮忙制定学习计划，也在给不同场景搭建智能体。偶尔还会写点好玩的，比如用
@@ -54,7 +54,7 @@ import { base, posts } from '../lib/catalog'
         <h2>写作 <Rise text="时间线" /></h2>
         <div class="chronology">
           {posts.map((post) => (
-            <div>
+            <div data-reveal>
               <a href={post.url}>
                 <time datetime={post.date}>{post.date.replaceAll('-', ' / ')}</time>
                 <h3>{post.title}</h3>

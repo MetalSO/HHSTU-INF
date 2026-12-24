@@ -1,0 +1,49 @@
+.info p {color:var(--muted);line-height:1.85}
+.shelf { padding: 22px 0 72px }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); padding-top: 24px }
+.attachments { margin-top: 32px }
+.attachments h2 { font-size: 21px }
+.file-row { display: flex; align-items: center; gap: var(--space-md); padding: 16px; margin-top: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere }
+.file-row:hover { border-color: var(--accent) }
+.file-row span { flex: none; width: 52px; text-align: center; padding: 12px 0; border-radius: 10px; font: bold 13px monospace; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent) }
+.file-row small { display: block; color: var(--muted); margin-top: 4px }
+.file-row b { margin-left: auto; font-size: 22px }
+.card { display: flex; flex-direction: column; position: relative; border-radius: var(--radius-md); border: 1px solid var(--line); overflow: hidden; background: var(--paper) }
+.card:is(:hover, :focus-visible) { border-color: var(--accent); box-shadow: 0 14px 35px #104c3016 }
+.cover { aspect-ratio: 16/9; position: relative; background: radial-gradient(ellipse at 77% 80%, #117849, transparent 67%), #071e15; color: #70dfa4; overflow: hidden; container-type: inline-size }
+.c1 { background: radial-gradient(circle at 75% 54%, #d55422, transparent 45%), #24131c; color: #ff8757 }
+.c2 { background: linear-gradient(120deg, #07271c, #127759); color: #72e6b5 }
+.cover svg { width: 100% }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: border-color var(--duration-fast), box-shadow 240ms ease-out }
+  .cover svg { transition: transform var(--duration-normal) ease-out }
+  .card:hover .cover svg { transform: scale(1.04); transition: transform 380ms cubic-bezier(.2,.8,.2,1) 35ms }
+}
+.label { position: absolute; top: 36%; left: 7%; color: #fff; font-size: 2cqw; letter-spacing: 0.12em }
+.label strong { display: block; font: bold 6.5cqw/1.8 'Microsoft YaHei', sans-serif; letter-spacing: 0.01em }
+.card small { position: absolute; top: 12px; left: 12px; background: var(--bg); color: var(--fg); padding: 4px 11px; border-radius: 20px; font: 11px monospace }
+.info { flex: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 18px 20px }
+.info h2, .info p { grid-column: 1 / -1; align-self: start }
+.info b { color: var(--accent); line-height: 1 }
+.info h2 { margin: 0; font-size: 18px }
+.info p { font-size: var(--text-ui); margin: 6px 0 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.asset { display: flex; align-items: center; gap: var(--space-md) }
+.asset:has([hidden]) { display: none }
+.asset > .file-row { flex: 1; min-width: 0 }
+.recent, .saved { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; margin: 14px 0 0; color: var(--muted) }
+.recent summary, .saved summary { padding: 6px; color: var(--fg) }
+.recent a, .saved a { display: block; padding: 6px 0; color: var(--accent) }
+.filters { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: 16px }
+@media (min-width: 801px) {
+  .recent summary::after, .saved summary::after { content: '+'; margin-left: auto }
+  .recent[open] summary::after, .saved[open] summary::after { content: '−' }
+}
+@media (min-width: 1120px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media(max-width:800px){
+  .card:not([hidden]) { display: block; margin-bottom: 20px }
+.grid{display:block}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .file-row b { transition: translate 200ms var(--action-ease) 35ms }
+ .file-row:hover b { translate:0 3px }
+}

@@ -7,7 +7,7 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 {posts.length > 0 && (
   <section class="publishing">
     <small>站内发布 / JOURNAL</small>
-    <h2>最新文章与 <Rise text="发布日历" /></h2>
+    <h2 data-reveal>最新文章与 <Rise text="发布日历" /></h2>
     <div class="columns">
       <div>
         {posts.map((p, i) => (
@@ -26,9 +26,9 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
         <select aria-label="发布月份" class="reset">
           {months.map((month) => <option value={month}>{month.replace('-', ' 年 ')} 月</option>)}
         </select>
-        <button class="reset" type="button">显示全部文章</button>
+        <button data-motion="control" class="reset" type="button">显示全部文章</button>
         {Array.from('一二三四五六日').map((d) => <span>{d}</span>)}
-        {Array.from({ length: 31 }, (_, i) => <button type="button">{i + 1}</button>)}
+        {Array.from({ length: 31 }, (_, i) => <button data-motion="control" type="button">{i + 1}</button>)}
       </div>
     </div>
   </section>

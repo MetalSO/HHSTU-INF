@@ -10,7 +10,7 @@ import { groups } from '../lib/campus'
   <PageHero path="faq" label="新生答疑" title="新生" accent="答疑">了解报到、住宿、用餐和取快递的常见问题。</PageHero>
   <div class="wrap faq">
     {groups.map(({ title, items }) => (
-      <section>
+      <section data-reveal>
         <h2>{title}</h2>
         <div>
           {items.map(({ id, question, answer, link, path }) => (

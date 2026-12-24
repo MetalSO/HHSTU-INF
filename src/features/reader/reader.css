@@ -1,0 +1,53 @@
+article strong { display: inline; font: inherit; font-weight: bold }
+.book { padding: 96px 0 var(--space-lg); color: var(--muted); font-size: var(--text-ui) }
+.book h1 { margin: var(--space-sm) 0 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.35; color: var(--fg); text-wrap: balance }
+.return { display: inline-flex; align-items: center; min-height: var(--touch); margin-right: var(--space-md); color: var(--accent) }
+body:has(.reader) .logo, body:has(.reader) .active { color: var(--accent) }
+:where(body:has(.reader)) .tabs .active::after { width: 16px; height: 2px; border-radius: 3px }
+.progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--accent); transform-origin: left; z-index: 9; box-shadow: 0 0 8px var(--accent) }
+.reader { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 32px; padding-bottom: 72px }
+aside, article { border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 70%, var(--bg)); border-radius: var(--radius-md); overflow-wrap: anywhere }
+aside { position: sticky; top: 104px; align-self: start; padding: 16px }
+.reader svg:not(.cover svg, [data-lesson] svg) { width: 16px; height: 16px; stroke: var(--accent); stroke-width: 1.7; fill: none }
+.toc { position: relative; max-height: calc(100dvh - 212px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin-top: 10px }
+.toc a { display: flex; align-items: center; gap: 12px; border-radius: var(--radius-sm); padding: 10px 11px; line-height: 1.45; font-size: var(--text-ui); color: var(--muted); border: 1px solid transparent }
+.toc a:hover, .toc [aria-current='page'] { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 30%, transparent) }
+.toc span { flex: none; white-space: nowrap; font: 12px monospace }
+.toc .marked:after { content: ''; margin-left: auto; flex: none; width: 7px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%) }
+article { padding: var(--space-lg) 5%; font-size: 17px; line-height: 1.95 }
+.paper { max-width: 736px; margin: auto }
+article h2 { line-height: 1.5; margin: 0 0 22px; font-size: 24px }
+.resume { padding: 0; color: var(--accent); margin-bottom: 24px; font-size: var(--text-ui) }
+.resume { display: block }
+#intro > .btn { font-size: var(--text-ui); text-align: left }
+.files { margin: 24px 0; font-size: var(--text-ui) }
+.files a { overflow-wrap: anywhere }
+.related { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px }
+.related .btn { min-height: 44px; border-radius: 12px; text-align: left; overflow-wrap: anywhere }
+.pager { display: flex; justify-content: space-between; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px }
+article blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--accent); color: var(--muted) }
+article p { margin: 1em 0 }
+article table, pre { display: block; overflow: auto; border-collapse: collapse }
+td, th { padding: 9px; border: 1px solid var(--line) }
+article img { max-width: 100%; height: auto }
+.body h2, .body section, #intro { scroll-margin-top: 56px }
+.tools { /* Keep repeated clicks on sticky reading controls at a stable position. */ --btn-hover: none; --btn-press: none;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 78px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 24px; font-size: var(--text-ui);
+  z-index: 1 }
+.bookmark .temporary { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.tools .bookmark { margin: 0 auto 0 0 }
+.body section + section { margin-top: 32px }
+.files a { display: block; padding: 10px 0; border-top: 1px solid var(--line) }
+@media(max-width:800px){
+  .book { padding-bottom: var(--space-md) }
+  aside { position: sticky; top: 104px; z-index: 2; padding: 6px; margin-bottom: 16px; background: var(--paper) }
+  .toc { max-height: 42vh }
+  article { padding: 12px; font-size: 16px; scroll-margin-top: 48px }
+  .tools .btn { --inset: 1px; min-width: var(--touch); font-size: inherit; white-space: nowrap }
+  .tools { top: 168px; padding: 4px; gap: 2px; margin-bottom: var(--space-md); font-size: var(--text-sm) }
+  @media (max-width: 350px) { .tools { font-size: 12px; margin-inline: -8px } }
+  .body h2, .body section, #intro { scroll-margin-top: 124px }
+.reader{display:block}
+}
+@media(max-width:600px){  .book { padding-top: 102px }}

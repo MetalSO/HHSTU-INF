@@ -1,4 +1,5 @@
 ---
+import '../../features/reader/reader.css'
 import Lesson from '../../features/visualization/DemoFrame.astro'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
@@ -76,6 +77,6 @@ const related = posts.filter(post => post.category === p.category && post.id !==
     </article>
   </div>
   <script>
-    import '../../scripts/reader'
+    import '../../features/reader/reader'
   </script>
 </Layout>

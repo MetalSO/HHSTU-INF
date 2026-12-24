@@ -5,12 +5,9 @@
               radial-gradient(ellipse 45% 45% at 4% 10%, #f9d78229, transparent);
 }
 .story .scene {
-  --wash: #ffb563;
   position:relative;
   isolation:isolate;
 }
-.story .scene:nth-child(2) { --wash:#55bfff }
-.story .scene:nth-child(3) { --wash:#ab8bff }
 .scene::before,.scene::after { position:absolute; z-index:-1; pointer-events:none }
 .scene::before {
   content:""; inset:0 -50vw;
@@ -33,13 +30,12 @@
   .story .baseline span:last-child { animation:hint 1.6s ease-in-out 3 }
   @keyframes hint { 50% { translate:0 4px } }
   @supports (animation-timeline:view()) {
-    .story .scene, .story .opening, .guide-hero, .hero:has(.water) { view-timeline-name:--panel }
+    .story .scene, .story .opening { view-timeline-name:--panel }
     .scene::after {
       animation:drift linear both;
       animation-timeline:--panel;
     }
-    .scene .plate, .scene .shortcut, .scene h2, .publishing h2, .author-banner,
-    .memo > div, .chronology > div, .faq > section, .entries > a, .invite {
+    [data-reveal] {
       animation:unfold linear backwards;
       animation-timeline:view();
       animation-range:entry 0% entry 38%;

@@ -24,9 +24,7 @@ const max = Math.max(...(bars?.flat() ?? [1]))
       <summary>自定义权值</summary>
       <form>
         <input aria-label="权值" value={weights} maxlength="32" required />
-        <button class="btn btn-primary btn-sm" type="submit">
-          生成
-        </button>
+        <Button variant="primary" size="sm" type="submit">生成</Button>
       </form>
       <div role="alert"></div>
     </details>

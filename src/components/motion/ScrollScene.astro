@@ -1,0 +1,16 @@
+---
+interface Props {
+  index: number
+  wash: string
+}
+const { index, wash } = Astro.props
+---
+
+<section class="scene" data-number={String(index + 1).padStart(2, '0')} style={`--wash:${wash}`}>
+  <div class="plate" data-reveal aria-hidden="true">
+    <slot name="art" />
+  </div>
+  <div class="scene-content">
+    <slot />
+  </div>
+</section>

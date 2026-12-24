@@ -16,7 +16,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
       {topics.map((topic) => <option>{topic}</option>)}
     </select>
     <input type="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签" />
-    <button type="submit">搜索</button>
+    <button data-motion="control" type="submit">搜索</button>
   </form>
   <div class="article-list">
     {posts.map((p) => (
@@ -34,7 +34,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
           <p>{p.summary.match(/^.*?[。！？]/)?.[0] ?? p.summary}</p>
           <div class="actions">
             <a href={p.url}>阅读全文 <span>↗</span></a>
-            <button type="button" hidden>同主题文章 <span>↗</span></button>
+            <button data-motion="control" type="button" hidden>同主题文章 <span>↗</span></button>
           </div>
         </div>
       </div>
@@ -42,7 +42,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   </div>
   <p role="status" class="empty" hidden>
     <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
-    没有匹配的文章。<button type="button">查看全部文章</button>
+    没有匹配的文章。<button data-motion="control" type="button">查看全部文章</button>
   </p>
 </section>
 <script>
@@ -114,7 +114,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   .entry:is(:hover, :focus-within) h3 a { background-size: 100% 1px }
   .entry:is(:hover, :focus-within) b { opacity: 1; color: var(--accent) }
   .actions :is(a, button):hover span { transform: translate(2px, -2px) }
-  @media (prefers-reduced-motion: no-preference) { .entry, .entry:before, .entry:after, h3 a, .actions span, form button { transition: all 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) } }
+  @media (prefers-reduced-motion: no-preference) { .entry, .entry:before, .entry:after, h3 a, .actions span, form button { transition: color var(--duration-fast), background-size var(--duration-normal), opacity var(--duration-normal), transform var(--duration-normal) var(--action-ease) } }
   @media (max-width: 650px) {
     form { grid-template-columns: 1fr auto }
     select { grid-column: 1/-1 }
