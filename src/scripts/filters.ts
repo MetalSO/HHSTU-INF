@@ -63,19 +63,20 @@ export function bindFilters(query: HTMLInputElement, search: (tag: string) => vo
   query.addEventListener('input', persist)
   el('#reset').onclick = () => {
     query.value = ''
-    history.replaceState(history.state, '', location.pathname + location.search)
+    history.pushState(null, '', location.pathname + location.search)
     applyTag('')
     query.focus()
   }
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-tag]')) {
     link.addEventListener('click', (event) => {
-      if (modified(event) || !new URLSearchParams(location.search).has('page')) return
+      if (modified(event)) return
       event.preventDefault()
       const url = new URL(link.href)
       url.searchParams.delete('page')
       history.pushState(null, '', url)
       restore()
-      link.scrollIntoView()
+      el('.listing').focus({ preventScroll: true })
+      el('.controls').scrollIntoView({block:'start'})
     })
   }
   addEventListener('popstate', restore)

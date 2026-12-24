@@ -65,11 +65,12 @@ test('history, PDF and attachments', async ({ page }) => {
 })
 test('filter by tag and reset', async ({ page }) => {
   await page.goto('resources/')
+  await page.locator('.categories').getByText('AI').click()
   await page.getByRole('button', { name: '智能体', exact: true }).click()
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
   await page.getByText('全部标签').click()
-  await expect(page.locator('.card:visible')).toHaveCount(9)
+  await expect(page.locator('.card:visible')).toHaveCount(2)
 })
 
 test('search inside a book without the legacy footer', async ({ page }) => {
@@ -106,8 +107,8 @@ test('reset combined filters and handle unavailable index on narrow screens', as
   await expect(page.locator('#reset')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.locator('#reset').click()
-  await expect(page.locator('.card:visible')).toHaveCount(9)
-  await expect(page.locator('.file-row:visible')).toHaveCount(3)
+  await expect(page.locator('.subject:visible')).toHaveCount(5)
+  await expect(page.locator('.card:visible, .file-row:visible')).toHaveCount(0)
   await expect(page.getByLabel('筛选资源')).toBeFocused()
 })
 
@@ -181,9 +182,12 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
   await expect(tabs.locator('[aria-current]')).toHaveText('主页')
   await tabs.getByText('资源中心').click()
+  await expect(page.locator('.subject:visible')).toHaveCount(5)
+  await expect(page.locator('.card:visible, .file-row:visible')).toHaveCount(0)
   await page.locator('.categories').getByText('毛概').click()
   await expect(page.locator('.card:visible')).toHaveCount(1)
   await expect(page.locator('.file-row:visible')).toHaveCount(2)
+  await page.locator('#reset').click()
   await page.locator('.categories').getByText('AI').click()
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('.file-row:visible')).toHaveCount(0)
@@ -253,7 +257,7 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
 })
 
 test('resource sort, filtering and pagination', async ({ page }) => {
-  await page.goto('resources/')
+  await page.goto('resources/#all')
   await expect(page.locator('footer')).toHaveCount(0)
   await expect(page.locator('.pagination p')).toHaveText('第 1 页 / 共 2 页 · 12 项/页')
   await expect(page.locator('.pagination .prev')).toBeDisabled()
@@ -267,6 +271,7 @@ test('resource sort, filtering and pagination', async ({ page }) => {
   expect(await dates()).toEqual([...original].sort().reverse())
   await page.locator('#sort').selectOption('default')
   expect(await dates()).toEqual(original)
+  await page.locator('#reset').click()
   await page.locator('.categories').getByText('毛概').click()
   await expect(cards).toHaveCount(1)
   await expect(cards.first()).toHaveCSS('grid-column-start', 'auto')
@@ -280,7 +285,7 @@ test('paginate articles and files together, reset on filtering', async ({ page }
     const card = html.match(/<a class="card"[^>]*>[\s\S]*?<\/a>/)![0]
     await route.fulfill({ response, body: html.replace(card, () => card.repeat(6)) })
   })
-  await page.goto('resources/')
+  await page.goto('resources/#all')
   await expect(page.locator('.card:visible')).toHaveCount(12)
   await page.locator('.pagination .next').click()
   await expect(page.locator('.card:visible')).toHaveCount(2)

@@ -46,6 +46,7 @@ test('buttons lift on hover, settle on exit and respect reduced motion', async (
 test('card motion follows hover and search stays accessible with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('resources/')
+  await page.locator('.subject').first().click()
   const card = page.locator('.card:visible').first()
   const cover = card.locator('.cover svg')
   await card.hover()

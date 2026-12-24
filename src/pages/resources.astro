@@ -7,6 +7,13 @@ import Layout from '../layouts/Layout.astro'
 import Cover from '../components/library/Cover.astro'
 import '../styles/resources.css'
 import '../styles/choice.css'
+const subjects: Record<string, [string, string, string]> = {
+  数据结构: ['链表、树与图遍历', '#86e0ab', 'M80 25 40 76m40-51 40 51M40 76l-22 44m22-44 22 44m58-44-22 44m22-44 22 44'],
+  数据库: ['关系建模与 SQL 查询', '#b6b5fc', 'M22 32a58 20 0 1 0 116 0a58 20 0 1 0-116 0v78a58 20 0 0 0 116 0V32M22 71a58 20 0 0 0 116 0'],
+  计算机网络: ['五层模型与子网划分', '#8bd5fc', 'M18 76a62 62 0 1 0 124 0a62 62 0 1 0-124 0M80 14c-67 0-67 124 0 124s67-124 0-124M18 76h124M30 40q50 25 100 0M30 112q50-25 100 0'],
+  毛概: ['考试要求与章节复习', '#ffb492', 'M80 42Q51 18 12 26v88q39-8 68 16 29-24 68-16V26Q109 18 80 42v88M28 49l33 7m-33 14 33 7m38-21 33-7m-33 28 33-7'],
+  AI: ['智能体实践与任务设计', '#efdc82', 'M80 12Q85 70 144 76 85 82 80 140 75 82 16 76 75 70 80 12Z'],
+}
 const resources = [...posts, ...files]
 const library = await Promise.all(posts.map(async p => {
   const { id, title, legacy, legacyChapters, url } = p
@@ -20,9 +27,26 @@ const library = await Promise.all(posts.map(async p => {
 <Layout>
   <PageHero path="resources" label="资源中心" title="课程资料与" accent="技术文章">
     <span class="total">{resources.length} 项资源</span>
-    浏览 {posts.length} 篇文章，按章节阅读，或直接下载 {files.length} 份课程附件。
+    选择板块，阅读笔记、操作演示或下载配套资料。
   </PageHero>
   <div class="wrap shelf">
+    <div class="categories" hidden role="group" aria-label="资源分类">
+      {categories.map((category, i) => {
+        const [summary, ink, path] = subjects[category] ?? ['学习资料', '#86e0ab', subjects.AI[2]]
+        const count = files.filter(f => f.category === category).length
+        return (
+          <Button class="subject" id={categoryId(category)} data-tag={category} href={'#' + encodeURIComponent(categoryId(category))} style={`--ink:${ink};--order:${i}`}>
+            <small>0{i+1} / {posts.filter(p => p.category === category).length} 篇文章{count ? ' · ' + count + ' 份资料' : ''}</small>
+            <strong>{category}</strong><span>{summary}</span>
+            <svg viewBox="0 0 160 152" aria-hidden="true">
+              <path d={path} />
+              {category === '数据结构' && [[80,25],[40,76],[120,76],[18,120],[62,120],[98,120],[142,120]].map(([x,y]) => <circle cx={x} cy={y} r="10" />)}
+            </svg>
+            <b aria-hidden="true">↗</b>
+          </Button>
+        )
+      })}
+    </div>
     <div class="controls" hidden>
       <div>
         <label for="resource-query">搜索文章与附件</label>
@@ -37,14 +61,6 @@ const library = await Promise.all(posts.map(async p => {
           <option value="title">按标题排序</option>
         </select>
       </label>
-    </div>
-    <div class="filters categories" role="group" aria-label="资源分类" hidden>
-      {['', ...categories].map((category) => (
-        <Button id={categoryId(category)} data-tag={category} href={'#' + encodeURIComponent(categoryId(category))}>
-          {category || '全部分类'}{' '}
-          <span>{resources.filter((r) => !category || r.category === category).length}</span>
-        </Button>
-      ))}
     </div>
     <div class="filters tags" role="group" aria-label="资源标签" hidden>
       <Button variant="outline" size="sm" data-filter="" aria-pressed="true">全部标签</Button>
@@ -63,11 +79,13 @@ const library = await Promise.all(posts.map(async p => {
       <div></div>
       <Button variant="ghost" size="sm" id="clear-history" title="同时清除阅读位置，保留书签和阅读偏好">清除历史</Button>
     </details>
-    <div class="listing">
+    <div class="results" hidden>
+    <div class="listing" id="all" tabindex="-1">
       <span class="tag">全部资源</span>
-      <Button variant="ghost" size="sm" id="reset" hidden>清空筛选</Button>
+      <Button variant="ghost" size="sm" id="reset" hidden>返回板块</Button>
       <span class="stats">共 {resources.length} 项</span>
     </div>
+    <div class="collection">
     <div class="grid">
       {posts.map((p) => (
         <a class="card" data-search={[p.title, p.summary, p.category, p.date].join(' ')} data-category={p.category} data-tags={JSON.stringify(p.tags)} href={p.url}>
@@ -82,8 +100,8 @@ const library = await Promise.all(posts.map(async p => {
         </a>
       ))}
     </div>
-    <section class="attachments">
-      <h2>附件</h2>
+    <details class="attachments" open>
+      <summary>配套资料</summary>
       {files.map((f) => (
         <div class="asset">
           <a class="file-row" data-search={[f.name, f.type, f.category].join(' ')} data-category={f.category} href={f.url} download>
@@ -99,7 +117,8 @@ const library = await Promise.all(posts.map(async p => {
           )}
         </div>
       ))}
-    </section>
+    </details>
+    </div>
     <p class="empty" hidden>
       <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
       没有匹配的资源。试试更短的关键词，或清空筛选。
@@ -110,6 +129,11 @@ const library = await Promise.all(posts.map(async p => {
       <Button variant="outline" class="next">下一页　›</Button>
       <p aria-live="polite"></p>
     </div>
+    </div>
+    <noscript>{categories.map(category => <details><summary>{category}</summary>
+      {posts.filter(p => p.category === category).map(p => <p><a href={p.url}>{p.title}</a></p>)}
+      {files.filter(f => f.category === category).map(f => <p><a href={f.url} download>{f.name}</a></p>)}
+    </details>)}</noscript>
   </div>
 </Layout>
 <script>

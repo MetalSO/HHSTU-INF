@@ -17,7 +17,7 @@ export function paginate(page = 1) {
   if (url.href !== location.href) history.replaceState(history.state, '', url)
   el('.grid').hidden = !el('.card:not([hidden])')
   el('.attachments').hidden = !el('.file-row:not([hidden])')
-  el('.pagination').hidden = !count
+  el('.pagination').hidden = pages <= 1
   const range = pages > 1 ? start + 1 + '–' + Math.min(count, start + pageSize) : count
   el('.stats').textContent = '共 ' + items.length + ' 项 · 显示 ' + range + ' 项'
   el('.pagination span').textContent = String(page)

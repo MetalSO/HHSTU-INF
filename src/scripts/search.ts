@@ -115,7 +115,16 @@ async function search(field: HTMLInputElement, direct = new Set<string | null>()
   if (field === query) {
     setFiltering(false)
     const category = decodeHash()
-    const active = tags.find((t) => t.id === category) || tags[0]
+    const active = tags.find((t) => t.id === category)
+    const browsing = Boolean(active || q || tag || category === 'all' || new URLSearchParams(location.search).has('page'))
+    el('.categories').hidden = browsing
+    el('.results').hidden = !browsing
+    el('.controls label:has(select)').hidden = !browsing
+    el('.tags').hidden = !browsing
+    const labels = new Set(cards.filter(card => !active || card.dataset.category === active?.dataset.tag)
+      .flatMap(card => JSON.parse(card.dataset.tags || '[]') as string[]))
+    for (const button of document.querySelectorAll<HTMLElement>('[data-filter]'))
+      button.hidden = Boolean(button.dataset.filter && !labels.has(button.dataset.filter) && button.dataset.filter !== tag)
     tags.forEach((t) => {
       if (t === active) t.setAttribute('aria-current', 'true')
       else t.removeAttribute('aria-current')
@@ -130,19 +139,19 @@ async function search(field: HTMLInputElement, direct = new Set<string | null>()
       const hit = byPath.get(path)
       const labels: string[] = JSON.parse(card.dataset.tags || '[]')
       const excluded = (!!tag && !labels.includes(tag)) ||
-        (!!active.dataset.tag && card.dataset.category !== active.dataset.tag) ||
+        (!!active?.dataset.tag && card.dataset.category !== active?.dataset.tag) ||
         (!hit && !matches(card.dataset.search + ' ' + labels.join(' '), q))
       card.toggleAttribute('data-excluded', excluded)
       if (card.matches('.card')) card.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
     }
     const count = paginate(Number(new URLSearchParams(location.search).get('page')))
     el('.empty').hidden = count > 0
-    el('#reset').hidden = !q && !tag && !active.dataset.tag
+    el('#reset').hidden = !browsing
     el('.listing .tag').textContent =
-      [active.dataset.tag, tag].filter(Boolean).join(' / ') || (q ? '搜索结果' : '全部资源')
+      [active?.dataset.tag, tag].filter(Boolean).join(' / ') || (q ? '搜索结果' : '全部资源')
     const output = el('output')
     output.textContent =
-      warning || String(count).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
+      warning || (browsing ? `${count} 项` : '')
     return
   }
   results.setAttribute('aria-busy', 'false')
