@@ -1,15 +1,17 @@
 ---
 interface Props {
   index: number
-  wash: string
+  href: string
+  label: string
 }
-const { index, wash } = Astro.props
+const { index, href, label } = Astro.props
 ---
 
-<section class="scene" data-number={String(index + 1).padStart(2, '0')} style={`--wash:${wash}`}>
-  <div class="plate" data-reveal aria-hidden="true">
+<section class="scene" style={`view-timeline-name: --panel, --chapter-${index}`}>
+  <a class="plate" href={href} aria-label={`打开${label}`}>
     <slot name="art" />
-  </div>
+    <span aria-hidden="true">↗</span>
+  </a>
   <div class="scene-content">
     <slot />
   </div>

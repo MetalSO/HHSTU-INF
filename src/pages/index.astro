@@ -9,18 +9,24 @@ import Rise from '../components/ui/Rise.astro'
 import Publishing from '../components/home/Publishing.astro'
 import { base, categories, categoryId, posts, files } from '../lib/catalog'
 
+const chapters = [
+  ['初到黄科大', 'ARRIVAL', [1, 3]],
+  ['在校园里', 'CAMPUS', [0, 2]],
+  ['从复习到实践', 'STUDY', [4, 5]],
+] as const
+
 const services = [
-  ['校园地图', '查找校门、教学楼、宿舍和体育场馆，放大地图看细节，也可以下载原图。', 'campus/',
+  ['校园地图', '查校门、教学楼、宿舍和场馆，下载高清地图。', 'campus/',
     'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15'],
-  ['新生报到路线', '按学部找到报到处，提前看好开车进出校园的路线。', 'campus/#arrival',
+  ['新生报到路线', '按学部找报到处，查看车辆进出路线。', 'campus/#arrival',
     'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
-  ['快递与食堂', '按快递公司查取件点，在同一张地图上找附近的食堂。', 'campus/#services',
+  ['快递与食堂', '查快递取件点，顺路找附近的食堂。', 'campus/#services',
     'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5'],
-  ['新生答疑', '家人送我从哪个门进？怎么找宿舍？按问题查看解答和对应地图。', 'faq/',
+  ['新生答疑', '家人送我从哪个门进？怎么找宿舍？', 'faq/',
     'M21 11a9 9 0 0 1-13 8l-5 2 1-6a9 9 0 1 1 17-4z M10 9a2 2 0 1 1 3 2q-1 .5-1 2m0 2v.2'],
-  ['公共课复习', '从毛概期末复习大纲了解考试要求，按章节读笔记，下载配套课件。', 'resources/maogai/',
+  ['公共课复习', '看毛概考试大纲，按章节读笔记、下载课件。', 'resources/maogai/',
     'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
-  ['AI 技术文章', '学习如何给 AI 智能体安排任务、判断模型能力并验证工作成果。', 'resources/ai/',
+  ['AI 技术文章', '分配智能体任务，验证模型输出。', 'resources/ai/',
     'M7 7l-5 5 5 5m10-10 5 5-5 5M14 3l-4 18'],
 ]
 ---
@@ -37,7 +43,7 @@ const services = [
     <section class="hero opening">
       <div class="wrap intro">
         <div>
-          <div class="tag">主页 / HHSTU</div>
+          <div class="tag">主页 / 黄河科技学院</div>
           <h1>
             黄科大
             <br />
@@ -49,30 +55,26 @@ const services = [
             在这里找路线、读笔记、下载课件。
           </p>
           <div class="quick-links" role="group" aria-label="常用入口">
-            <Button variant="primary" href={base + 'campus/'}>
+            <Button size="sm" variant="primary" href={base + 'campus/'}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
                 <path d={services[0][3]} />
               </svg>
               校园地图
             </Button>
-            <Button variant="secondary" href={base + 'campus/#arrival'}>报到路线</Button>
-            <Button variant="secondary" href={base + 'resources/'}>学习资料</Button>
+            <Button size="sm" variant="secondary" href={base + 'campus/#arrival'}>报到路线</Button>
+            <Button size="sm" variant="secondary" href={base + 'resources/'}>学习资料</Button>
           </div>
         </div>
         <Particles />
       </div>
       <div class="wrap baseline">
-        <span>黄河科技学院</span>
+        <span>报到路线　 /　 校园生活　 /　 学习资源</span>
         <span>向下浏览 ↓</span>
       </div>
     </section>
     <div class="wrap">
-      {[
-        ['初到黄科大', 'ARRIVAL', [1, 3]],
-        ['在校园里', 'CAMPUS', [0, 2]],
-        ['从复习到实践', 'STUDY', [4, 5]],
-      ].map(([name, label, ids], index) => (
-        <ScrollScene index={index} wash={['#ffb563','#55bfff','#ab8bff'][index]}>
+      {chapters.map(([name, label, ids], index) => (
+        <ScrollScene index={index} href={base + services[ids[0]][2]} label={services[ids[0]][0]}>
           <Fragment slot="art">
             {index === 0 ? (
               <Landscape />
@@ -90,8 +92,8 @@ const services = [
             )}
           </Fragment>
             <small>0{index + 1} / {label}</small>
-            <h2 data-reveal><Rise text={String(name)} /></h2>
-            {(ids as number[]).map((id) => {
+            <h2 data-reveal><Rise text={name} /></h2>
+            {ids.map((id) => {
               const [title, description, path, icon] = services[id]
               return (
                 <a class="shortcut" data-reveal href={base + path}>
@@ -109,16 +111,16 @@ const services = [
         </ScrollScene>
       ))}
       <Publishing />
-      <section class="author-banner" data-reveal>
+      <section class="author-banner">
         <div>
-          <a class="tag" href={base + 'about/'}>关于我 ↗</a>
           <h2>
-            我是 MetalSO，
+            我是 MetalSO
             <br />
             <Rise text="一起聊聊。" />
           </h2>
           <p>我在黄科大读网络空间安全专业，也在这里分享学习笔记和校园指南。想补充资料或交流项目，欢迎联系我。</p>
-          <Button variant="outline" size="lg" href={base + 'contact/'}>联系我　↗</Button>
+          <Button size="sm" variant="outline" href={base + 'contact/'}>联系我 ↗</Button>
+          <a class="more" href={base + 'about/'}>关于我 ↗</a>
         </div>
         <img src={base + 'fold.svg'} loading="lazy" alt="" width="600" height="360" />
       </section>
@@ -131,24 +133,22 @@ const services = [
     .quick-links :global(.btn) { --inset: 0; flex: 1 }
     .quick-links :global(.btn-primary) { flex: 1.25 }
   }
-  .author-banner { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
-    gap: 4%; padding: clamp(32px, 4vw, 60px); margin: clamp(36px, 4vw, 64px) auto; border: 1px solid transparent;
-    border-radius: clamp(22px, 2vw, 34px); background: radial-gradient( ellipse 47% 110% at 95% 0%, color-mix(in srgb, var(--accent) 21%, var(--tint)), var(--tint) ) padding-box, linear-gradient(145deg, var(--line) 55%, var(--accent) 76%, var(--line) 90%) border-box }
-  .author-banner::before, .author-banner::after { content: ''; position: absolute; width: 14px; height: 14px; border: solid var(--accent); border-width: 1px 0 0 1px; left: 16px; top: 16px }
-  .author-banner::after { inset: auto 16px 16px auto; transform: rotate(180deg) }
-  .author-banner img { width: 100%; height: auto; filter: drop-shadow(0 14px 14px #103a3314) }
-  .author-banner p { max-width: 30em; margin-bottom: 28px; font-size: 16px }
-  .author-banner .tag { display: inline-flex; align-items: center; color: var(--muted); font: 14px monospace }
-  .author-banner .tag:hover { color: var(--accent) }
-  .author-banner :global(.btn) { background: var(--paper); border-color: var(--muted) }
-  .author-banner :global(.btn:hover) { background: var(--accent); color: var(--paper) }
+  .author-banner { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; align-items: center; padding: clamp(44px, 6vw, 96px) 0; view-timeline-name: --closing }
+  .author-banner img { width: 100%; height: auto }
+  .author-banner p { max-width: 30em; margin-bottom: 24px; font-size: 16px }
+  .more { display: inline-block; margin-left: 24px; padding: 10px 0 }
   @media (max-width: 760px) {
-    .author-banner { grid-template-columns: 1fr; gap: 18px; padding: 36px 24px 24px }
-    .author-banner img { max-width: 360px; justify-self: center }
-    .author-banner h2 { font-size: clamp(26px, 7.5vw, 40px) }
+    .author-banner { grid-template-columns: 1fr; gap: 18px }
+    .author-banner img { max-width: 320px; justify-self: center }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .author-banner img { transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.2, 1) }
-    .author-banner:hover img { transform: translateY(-6px) rotate(-2deg) }
+    @supports (animation-timeline: view()) {
+      .author-banner img {
+        animation: settle ease-out both;
+        animation-timeline: --closing;
+        animation-range: entry 0% cover 48%;
+      }
+      @keyframes settle { from { transform: translate(9%, 12%) rotate(7deg); opacity: .4 } }
+    }
   }
 </style>

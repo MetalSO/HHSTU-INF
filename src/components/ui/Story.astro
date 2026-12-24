@@ -30,32 +30,21 @@ import Entrance from './Entrance.astro'
   .story .opening p { font-size: clamp(16px, 1.4vw, 21px); max-width: 29em }
   .story .baseline.wrap, .story .outro { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap }
   .story .baseline.wrap { padding: 20px 0; border: 0; border-top: 1px solid var(--line); color: var(--muted); font: 13px monospace }
-  .story .scene, .story .memo { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 8%; padding: clamp(64px, 9vw, 144px) 0; min-height: min(78svh, 840px); border-bottom: 1px solid var(--line) }
-  @media (min-width: 761px) {
-    .story .scene { grid-template-columns: 1fr 1.28fr; grid-template-rows: auto auto 1fr 1fr; gap: 16px; min-height: 0; padding: clamp(68px, 7vw, 120px) 0 }
-    .scene-content { display: contents }
-    .scene-content small, .story .scene h2 { grid-column: 1/-1; margin: 0 }
-    .story .scene h2 { margin-bottom: 28px }
-    .story .scene .plate { grid-area: 3/1/5/2; align-self: stretch; aspect-ratio: auto; min-height: 320px }
-    .story .scene:nth-child(even) { grid-template-columns: 1.28fr 1fr }
-    .story .scene:nth-child(even) .plate { grid-column: 2 }
-    .story .scene .shortcut { height: 100%; align-content: center; border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 44px); background: var(--paper); transition: border-color 0.4s }
-    .story .scene .shortcut:hover { border-color: var(--accent) }
-  }
+  .story .memo { display: grid; gap: 8%; padding: clamp(64px, 9vw, 144px) 0; border-bottom: 1px solid var(--line) }
   .story small, .chronology time { font: 600 13px monospace; color: var(--accent); letter-spacing: 0.12em }
   .story h2 { font-size: clamp(30px, 3.5vw, 52px); line-height: 1.25; margin: 16px 0 32px; letter-spacing: -0.04em }
   .story h3 { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.5; margin: 0 0 8px }
   .story p { color: var(--muted); line-height: 1.85 }
-  .story .shortcut { border-top: 1px solid var(--line); padding: 24px 0; display: grid; grid-template-columns: auto 1fr auto; gap: 16px }
+  .story .shortcut { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: auto 1fr auto; gap: 16px }
   .shortcut svg { margin-top: 5px; color: var(--accent) }
   .story .shortcut span, .chronology span { font-size: 22px; transition: transform 0.35s }
   .story .shortcut:hover span, .chronology a:hover span { transform: translate(4px, -4px) }
-  .story .plate { aspect-ratio: 1.23; display: grid; align-items: end; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 24px; background: radial-gradient(circle at 65% 40%, var(--paper), transparent 44%), var(--tint) }
-  .plate .landscape { width: 125%; margin-left: -12% }
+  .story .plate { aspect-ratio: 1.5; display: grid; align-items: end; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 24px; background: radial-gradient(circle at 65% 40%, var(--paper), transparent 44%), var(--tint) }
+  .plate .landscape { width: 134%; margin-left: -17% }
   .plate img { position: absolute; width: 100%; height: 100%; object-fit: cover; transition: transform 1s }
   .plate:hover img { transform: scale(1.07) }
   .dark .plate img, .dark .plate .landscape { filter: brightness(0.75) }
-  .sheets { position: absolute; inset: 14% 29%; font: 12px monospace }
+  .sheets { position: absolute; inset: 13% 32%; font: 12px monospace }
   .sheets div { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; background: var(--accent); transform: rotate(17deg); box-shadow: 0 16px 34px #001c1426; padding: 10%; transition: transform 0.7s }
   .sheets div:nth-child(2) { background: #87bfa0; transform: rotate(4deg) }
   .sheets div:last-child { background: var(--paper); transform: rotate(-9deg); border-left: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between }
@@ -90,20 +79,18 @@ import Entrance from './Entrance.astro'
     .orbit:before { animation-direction: reverse }
   }
   @media (max-width: 760px) {
-    .story .intro.wrap, .story .bio .intro, .story .scene, .story .memo { grid-template-columns: 100%; gap: 30px; min-height: 0 }
+    .story .intro.wrap, .story .bio .intro, .story .memo { grid-template-columns: 100%; gap: 30px; min-height: 0 }
     .story .intro.wrap { padding: 124px 0 32px }
     .story .intro h1 { font-size: clamp(44px, 10vw, 68px) }
     .story .intro .object { max-width: 360px }
     .story .orbit { width: 156px }
-    .story .scene:nth-child(even) .plate { order: 0 }
-    .story .plate { width: 100%; max-width: 460px; justify-self: center }
     .story .shortcut { gap: 10px; padding: 18px 0 }
     .story .baseline.wrap { font-size: 11px; gap: 6px }
     .story .archive, .story .outro { padding: 62px 0 }
     .chronology:before { left: 6px }
     .chronology > div:nth-child(n) { width: 100%; padding: 0 0 24px 30px }
     .chronology > div:nth-child(n):before { left: 0 }
-    .sheets { font-size: 10px; inset: 14% 26% }
+    .sheets { font-size: 10px; inset: 12% 30% }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .story :is(.opening, .chronology a, .outro, .shortcut) { position: relative; isolation: isolate }

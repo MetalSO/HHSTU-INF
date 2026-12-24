@@ -1,40 +1,69 @@
-/* A continuous wash behind each chapter, with a separate timeline for its artwork. */
-.story .opening:not(.bio) {
-  background: radial-gradient(ellipse 42% 65% at 83% 38%, #73dca537, transparent),
-              radial-gradient(ellipse 40% 50% at 53% 85%, #76bafe26, transparent),
-              radial-gradient(ellipse 45% 45% at 4% 10%, #f9d78229, transparent);
+/* Each chapter drives the same page background as its leading edge crosses the viewport. */
+body:has(.scene) {
+  --mint: color-mix(in srgb, #64d89e 12%, var(--bg));
+  --sand: color-mix(in srgb, #ffbc60 17%, var(--bg));
+  --sky: color-mix(in srgb, #71beff 18%, var(--bg));
+  --iris: color-mix(in srgb, #aa95ff 16%, var(--bg));
+  background-color: var(--mint);
 }
+@supports (animation-range: entry-crossing 30%) and (timeline-scope: --chapter-0) {
+  @media (prefers-reduced-motion: no-preference) {
+    body:has(.scene) {
+      timeline-scope: --chapter-0, --chapter-1, --chapter-2, --journal, --closing;
+      animation-name: arrival, campus, study, journal, closing;
+      animation-duration: auto;
+      animation-fill-mode: forwards;
+      animation-timing-function: ease-in-out;
+      animation-timeline: --chapter-0, --chapter-1, --chapter-2, --journal, --closing;
+      animation-range: entry-crossing 30% entry-crossing 84%;
+    }
+    @keyframes arrival { from { background-color: var(--mint) } to { background-color: var(--sand) } }
+    @keyframes campus { from { background-color: var(--sand) } to { background-color: var(--sky) } }
+    @keyframes study { from { background-color: var(--sky) } to { background-color: var(--iris) } }
+    @keyframes journal { from { background-color: var(--iris) } to { background-color: var(--bg) } }
+    @keyframes closing { from { background-color: var(--bg) } to { background-color: var(--mint) } }
+  }
+}
+.story .hero.opening:not(.bio) { background: none }
+.story .hero.opening:not(.bio)::before { mask-image: radial-gradient(ellipse at 74% 48%, black, transparent 55%) }
+.story .hero.opening:not(.bio) h1 { font-size: clamp(46px, 7.8vw, 104px); line-height: 1.12 }
+.story .hero.opening:not(.bio) .intro { min-height: min(88svh, 880px) }
 .story .scene {
-  position:relative;
-  isolation:isolate;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding: clamp(44px, 5vw, 88px) 0;
 }
-.scene::before,.scene::after { position:absolute; z-index:-1; pointer-events:none }
-.scene::before {
-  content:""; inset:0 -50vw;
-  background:linear-gradient(165deg,transparent 12%,color-mix(in srgb,var(--wash) 16%,transparent) 60%,transparent 92%);
+.story .scene:nth-child(2) { grid-template-columns: 1fr 1.45fr }
+.scene:nth-child(2) .plate { grid-area: 1/2 }
+.story .scene h2 { margin: 10px 0 28px; font-size: clamp(32px, 4.25vw, 60px) }
+.story .scene h3 { font-size: clamp(18px, 1.5vw, 22px); margin: 0 }
+.story .scene p { margin: 4px 0 0; font-size: 14px; line-height: 1.65 }
+.story .scene .plate { background: linear-gradient(155deg, #8fc8e9, #fff2c7 74%) }
+.story .scene:nth-child(3) .plate { background: linear-gradient(135deg, #8f83cd55, #b4a1eb99) }
+.plate > span {
+  position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; background: var(--paper); color: var(--fg); font-size: 22px;
 }
-.scene::after {
-  content:attr(data-number);
-  right:0; top:4%; font:900 clamp(88px,14vw,215px)/1 Arial,sans-serif;
-  letter-spacing:-.07em; color:color-mix(in srgb,var(--wash) 32%,transparent);
-}
-.story .scene .plate {
-  background:radial-gradient(circle at 65% 38%,var(--paper), transparent 56%),
-    color-mix(in srgb,var(--wash) 40%,var(--paper));
+.plate:is(:hover,:focus-visible) > span { background: var(--accent); color: var(--paper) }
+@media(max-width:760px) {
+  .story .hero.opening:not(.bio) .intro { min-height: 0; gap: 14px }
+  .story .hero.opening:not(.bio) h1 { font-size: min(13vw, 70px); margin: 14px 0 20px }
+  .story .hero.opening .object { max-width: min(85vw, 340px) }
+  .story .scene:nth-child(n) { grid-template-columns: 100%; gap: 0; padding: 34px 0 }
+  .scene-content { display: contents }
+  .scene-content small { grid-row: 1 }
+  .story .scene h2 { grid-row: 2; margin-bottom: 22px }
+  .story .scene .plate { grid-area: 3/1; margin-bottom: 10px }
+  .scene .shortcut:first-of-type { border: 0 }
 }
 .story .bio { background:radial-gradient(ellipse 46% 72% at 78% 60%,#ad86ff30,transparent),radial-gradient(ellipse at 15% 90%,#63de9128,transparent) }
-@media(max-width:760px){
-  .scene::after { top:auto; bottom:20%; font-size:120px; opacity:.45 }
-}
 @media(prefers-reduced-motion:no-preference) {
   .story .baseline span:last-child { animation:hint 1.6s ease-in-out 3 }
   @keyframes hint { 50% { translate:0 4px } }
   @supports (animation-timeline:view()) {
-    .story .scene, .story .opening { view-timeline-name:--panel }
-    .scene::after {
-      animation:drift linear both;
-      animation-timeline:--panel;
-    }
+    .story .opening { view-timeline-name:--panel }
     [data-reveal] {
       animation:unfold linear backwards;
       animation-timeline:view();
@@ -64,7 +93,6 @@
       animation-timeline:--panel;
       animation-range:exit 0% exit 95%;
     }
-    @keyframes drift { from { translate:0 45% } to { translate:0 -25% } }
     @keyframes unfold { from { translate:0 24px; opacity:.45 } to { translate:0 0; opacity:1 } }
     @keyframes underline { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
     @keyframes pan { from { scale:1.16; translate:-4% 4% } to { scale:1.16; translate:4% 0 } }

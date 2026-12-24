@@ -65,9 +65,9 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
   }
 </script>
 <style>
-  .publishing { padding: clamp(64px, 7vw, 128px) 0; border-bottom: 1px solid var(--line) }
+  .publishing { padding: clamp(40px, 5vw, 80px) 0; view-timeline-name: --journal }
   .columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6%; align-items: start }
-  .record { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5em; padding: 24px 0; align-items: baseline; border-top: 1px solid var(--line) }
+  .record { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5em; padding: 14px 0; align-items: baseline; border-top: 1px solid var(--line) }
   .record:is(:hover, :focus-visible) h3 { color: var(--accent) }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .record div, .record span { transition: transform 200ms ease-out }
@@ -88,6 +88,9 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
   button[aria-pressed='true'], button[data-day]:enabled:is(:hover, [aria-pressed='true']) { color: var(--paper); background: var(--accent) }
   .all { display: block; margin-top: 18px }
   .all { color: var(--accent) }
+  @media (min-width: 761px) and (min-height: 630px) {
+    .dates { position: sticky; top: 96px }
+  }
   @media (max-width: 760px) {
     .columns { grid-template-columns: 100%; gap: 32px }
     .dates { grid-row: 1 }

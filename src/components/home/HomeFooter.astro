@@ -89,9 +89,19 @@ const { sections } = Astro.props
   a:hover, .brand a:hover { color: var(--accent) }
   .back:hover span { color: var(--paper); background: var(--accent) }
   @media (max-width: 680px) { .word { stroke-width: 2.8 } }
-  .word:hover { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 5%, transparent) }
   @media (prefers-reduced-motion: no-preference) {
-    a, .back span, .word { transition: 0.36s }
+    a, .back span { transition: color .25s, transform .35s }
+    @supports (animation-timeline: view()) {
+      .word {
+        animation: imprint ease-out both;
+        animation-timeline: view(block 0);
+        animation-range: entry 0% entry 100%;
+      }
+      @keyframes imprint {
+        from { transform: translateY(16%); opacity: .25 }
+        to { fill: color-mix(in srgb, var(--accent) 10%, transparent) }
+      }
+    }
     .directory a:hover { transform: translateX(4px) }
     .back:hover span { transform: translateY(-4px) }
   }
