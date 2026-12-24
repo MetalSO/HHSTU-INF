@@ -56,9 +56,9 @@ export function categoryId(name: string) {
 export const categories = courses.map(c=>c.title)
 
 export async function renderPost({ entry, legacyChapters }: typeof posts[number]) {
-  const { Content, headings } = await render(entry)
+  const { Content, headings, remarkPluginFrontmatter } = await render(entry)
   const chapters = headings.filter(h => h.depth === 2)
   for (const key of legacyChapters)
     if (!chapters.some(h => h.slug === key)) throw Error('Missing legacy chapter ' + key)
-  return { Content, chapters }
+  return { Content, chapters, demos: remarkPluginFrontmatter.demos }
 }

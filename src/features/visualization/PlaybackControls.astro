@@ -1,0 +1,24 @@
+---
+import Button from '../../components/ui/Button.astro'
+---
+
+<div class="actions">
+  <Button size="sm" data-action="prev" aria-label="上一步">
+    ←
+  </Button>
+  <Button size="sm" data-action="play" variant="primary">
+    播放
+  </Button>
+  <Button size="sm" data-action="next" aria-label="下一步">
+    →
+  </Button>
+  <Button size="sm" data-action="reset" variant="ghost">
+    重置
+  </Button>
+  <select aria-label="演示速度">
+    <option value="1">1×</option>
+    <option value="0.5">0.5×</option>
+    <option value="2">2×</option>
+  </select>
+</div>
+<input class="timeline" type="range" min="0" value="0" aria-label="演示进度" />

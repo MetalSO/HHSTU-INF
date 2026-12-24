@@ -1,0 +1,255 @@
+[data-lesson] {
+  & {
+    margin: 20px 0;
+    padding: clamp(12px, 3vw, 24px);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    font:
+      15px/1.65 Arial,
+      sans-serif;
+  }
+  figcaption,
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 600;
+  }
+  small {
+    white-space: nowrap;
+    color: var(--accent);
+    font: 13px monospace;
+  }
+  & svg {
+    stroke: var(--accent);
+    stroke-width: 1.7;
+    fill: none;
+    width: 100%;
+    height: auto;
+    max-width: clamp(280px, 48svh, 420px);
+    display: block;
+    margin: 12px auto;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  circle {
+    fill: var(--paper);
+  }
+  text {
+    stroke: none;
+    fill: var(--fg);
+    font: bold 17px monospace;
+  }
+  [data-edge] text {
+    font-size: 14px;
+  }
+  .hot circle {
+    fill: var(--accent);
+  }
+  .hot text {
+    fill: var(--paper);
+  }
+  .off {
+    opacity: 0;
+  }
+  .row {
+    display: flex;
+    align-items: stretch;
+    margin: 30px auto;
+    gap: 5px;
+  }
+  .row span {
+    position: relative;
+    text-align: center;
+    flex: 1;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 0;
+    font-size: clamp(12px, 2.2vw, 16px);
+    display: grid;
+    align-content: center;
+  }
+  .row:not(.bars) .hot {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .linked {
+    gap: 16px;
+  }
+  .linked span + span::before {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    left: -17px;
+    width: 16px;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  .bars span {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    padding: 0 0 6px;
+    height: 168px;
+  }
+  .bars b {
+    display: grid;
+    align-items: end;
+    padding-bottom: 4px;
+    height: calc(26px + var(--ratio) * 104px);
+    background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+    border-radius: 8px;
+    margin: 4px;
+  }
+  .bars .hot b {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .paths {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .paths button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .trace line {
+    stroke-width: 4;
+  }
+  .note {
+    min-height: 3.4em;
+    color: var(--muted);
+  }
+  .actions {
+    justify-content: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .actions .btn {
+    min-width: 44px;
+    min-height: 44px;
+    --inset: 8px;
+  }
+  @media (max-width: 800px), (max-height: 760px) {
+    & {
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    & svg {
+      margin: 6px auto;
+      max-width: 320px;
+    }
+    .row {
+      margin: 14px auto;
+    }
+    .paths {
+      margin: 6px 0;
+    }
+    .actions {
+      margin-top: 6px;
+    }
+  }
+  @media (max-width: 480px) {
+    .paths span {
+      flex-basis: 100%;
+      text-align: center;
+    }
+    .note {
+      min-height: 6em;
+    }
+    .row span {
+      font-size: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-node],
+    [data-edge],
+    circle {
+      transition:
+        opacity 260ms,
+        fill 240ms;
+    }
+    line {
+      stroke-dasharray: 1;
+      transition: stroke-dashoffset 380ms ease-out;
+    }
+    .off line {
+      stroke-dashoffset: 1;
+    }
+    .row:not([hidden]) span {
+      animation: appear 250ms ease-out;
+    }
+    .bars b {
+      transform-origin: bottom;
+      animation: grow 320ms ease-out;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0.45;
+        translate: 0 5px;
+      }
+    }
+    @keyframes grow {
+      from {
+        transform: scaleY(0.6);
+      }
+    }
+  }
+
+  .settings summary {
+    min-height: 32px;
+    color: var(--accent);
+  }
+  .settings form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .settings input {
+    min-width: 0;
+    flex: 1;
+    background: var(--paper);
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    padding: 6px;
+  }
+  .timeline {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    display: block;
+  }
+  select {
+    background: var(--paper);
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    height: 40px;
+    cursor: pointer;
+  }
+  @media (max-width: 480px) {
+    .actions {
+      gap: 2px;
+    }
+    .actions .btn {
+      --inset: 5px;
+    }
+    .note {
+      min-height: 4.5em;
+    }
+    .paths span {
+      display: none;
+    }
+  }
+}

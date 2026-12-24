@@ -1,4 +1,4 @@
-import { mountLessons } from './lessons'
+import { mountLessons } from '../features/visualization/player'
 import { el, decodeHash, modified } from './dom'
 import { get, list, save, saveSetting, warnStorage, resetKey, legacyKey, chapterId, recentIds, bookmarks } from './storage'
 const root = el('.reader')

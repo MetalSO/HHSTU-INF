@@ -15,6 +15,8 @@ attachments: [structure-bank]
 
 应用第 1 题用长度为 5 的数组。约定 front 指向队头，rear 指向下一次写入的位置，每移动一次都对 5 取模。
 
+::demo{type="queue"}
+
 | 操作 | front | rear | 从队头到队尾 |
 | --- | --- | --- | --- |
 | 入 a、b、c、d | 0 | 4 | a b c d |
@@ -28,6 +30,8 @@ attachments: [structure-bank]
 ## 删除连续相同的结点 {#delete}
 
 第五部分第 11 题要求删除所有值为 x 的结点。让 p 始终指向待检查结点的前驱，从头结点开始。四处空依次对应循环条件、保存待删结点、绕过它、释放它。
+
+::demo{type="delete"}
 
 ```c
 while (p->next != NULL) {
@@ -46,6 +50,8 @@ while (p->next != NULL) {
 ## 原地逆置先保存后继 {#reverse}
 
 第五部分第 12 题先让 p 指向原首元，再置 `L->next = NULL`。只要 p 非空，就把它移到新表最前面。
+
+::demo{type="reverse"}
 
 ```c
 while (p != NULL) {

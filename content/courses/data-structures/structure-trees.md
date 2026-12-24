@@ -15,6 +15,8 @@ attachments: [structure-bank]
 
 应用第 5 题给出先序 ABDCE、中序 DBACE。先序首字母 A 是根。在中序的 A 两侧，DB 属于左子树，CE 属于右子树。
 
+::demo{type="tree"}
+
 - 左子树先序 BD，中序 DB，所以 B 的左孩子是 D。
 - 右子树先序 CE，中序 CE，所以 C 的右孩子是 E。
 
@@ -26,6 +28,8 @@ attachments: [structure-bank]
 
 应用第 9、11 题共用权值 2、3、4、7。每轮都把合并后的新权值放回候选集合，再取最小的两个。
 
+::demo{type="huffman" weights="2,3,4,7"}
+
 1. 2 + 3 = 5，剩下 4、5、7。
 2. 4 + 5 = 9，剩下 7、9。
 3. 7 + 9 = 16，得到根。
@@ -35,6 +39,8 @@ attachments: [structure-bank]
 ## 图遍历要记录什么 {#graph}
 
 深度优先遍历用递归调用栈或显式栈记录回退路径。广度优先遍历用队列保存等待展开的顶点，首次入队就标记已访问，避免多个邻居把同一顶点重复入队。
+
+::demo{type="graph"}
 
 若 A 连 B、C，B 连 D，按字母顺序访问邻居，从 A 出发，DFS 得到 A、B、D、C，BFS 得到 A、B、C、D。图不连通时，还要从未访问顶点继续。
 

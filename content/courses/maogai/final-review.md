@@ -18,6 +18,8 @@ legacyChapters: ["exam","intro-course","chapter-one","chapter-two","chapter-thre
 
 **闭卷，100 分钟。** PPT 列出的题量和分值如下。
 
+::demo{type="exam"}
+
 | 题型 | 题量 | 每题 | 小计 |
 | --- | ---: | ---: | ---: |
 | 单选 | 10 | 2 分 | 20 分 |

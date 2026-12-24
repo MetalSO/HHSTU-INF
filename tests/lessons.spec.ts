@@ -55,13 +55,35 @@ test('Huffman playback pauses, reverses and resets with reduced motion', async (
 })
 
 test('Huffman path fits below the mobile reading toolbar', async ({ page }) => {
-  await page.setViewportSize({width: 320, height: 720})
+  await page.setViewportSize({ width: 320, height: 720 })
   await page.goto('read/structure-trees/#huffman')
   const figure = page.locator('[data-lesson=huffman]')
-  await figure.getByRole('button',{name:'3',exact:true}).click()
+  await figure.getByRole('button', { name: '3', exact: true }).click()
   await expect(figure.locator('.note')).toContainText('111')
-  await figure.evaluate(el => el.scrollIntoView({block:'end'}))
+  await figure.evaluate((el) => el.scrollIntoView({ block: 'end' }))
   const toolbar = (await page.locator('.tools').boundingBox())!
-  expect((await figure.locator('svg').boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y+toolbar.height)
-  await expect(figure.locator('.actions')).toBeInViewport({ratio:1})
+  expect((await figure.locator('svg').boundingBox())!.y).toBeGreaterThanOrEqual(
+    toolbar.y + toolbar.height,
+  )
+  await expect(figure.locator('.actions')).toBeInViewport({ ratio: 1 })
+})
+
+test('custom Huffman weights regenerate the timeline and reject invalid input', async ({ page }) => {
+  await page.goto('read/structure-trees/#huffman')
+  const demo = page.locator('[data-lesson=huffman]')
+  await demo.getByText('自定义权值').click()
+  const input = demo.getByRole('textbox', { name: '权值' })
+  await input.fill('1，1，2')
+  await input.press('Enter')
+  await expect(demo.locator('.paths button')).toHaveCount(3)
+  await demo.getByLabel('演示速度').selectOption('2')
+  const timeline = demo.getByRole('slider')
+  await timeline.press('End')
+  await expect(demo.locator('.note')).toContainText('= 6。')
+  await timeline.press('ArrowLeft')
+  await expect(demo.locator('.note')).toContainText('WPL = 2 + 4 = 6')
+  await input.fill('0,1')
+  await input.press('Enter')
+  await expect(demo.getByRole('alert')).toContainText('请输入')
+  await expect(demo.locator('.note')).toContainText('WPL = 2 + 4 = 6')
 })

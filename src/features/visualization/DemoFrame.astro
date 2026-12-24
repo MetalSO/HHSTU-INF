@@ -1,0 +1,56 @@
+---
+import Button from '../../components/ui/Button.astro'
+import PlaybackControls from './PlaybackControls.astro'
+import type { Lesson } from './types'
+import './demo.css'
+type Props = Partial<Lesson> & { chapter: string; index: number; title: string; weights?: string }
+const { chapter, index, title, tree, rows, bars, linked, visible, highlights, notes, weights } =
+  Astro.props
+const max = Math.max(...(bars?.flat() ?? [1]))
+---
+
+<figure
+  data-lesson={chapter}
+  data-slot={index}
+  data-model={JSON.stringify({ tree, notes, visible, highlights })}
+  aria-label={title}
+  hidden
+>
+  <figcaption>
+    {title} <small></small>
+  </figcaption>
+  {weights && (
+    <details class="settings">
+      <summary>自定义权值</summary>
+      <form>
+        <input aria-label="权值" value={weights} maxlength="32" required />
+        <button class="btn btn-primary btn-sm" type="submit">
+          生成
+        </button>
+      </form>
+      <div role="alert"></div>
+    </details>
+  )}
+  {(tree || weights) && <svg aria-hidden="true"></svg>}
+  {rows?.map((row, n) => (
+    <div class:list={['row', { linked, bars }]} hidden>
+      {row.map((item, i) => (
+        <span class:list={{ hot: (highlights?.[n] ?? [n]).includes(i) }}>
+          {bars && <b style={`--ratio:${bars[n][i] / max}`}>{bars[n][i]}</b>}
+          {item}
+        </span>
+      ))}
+    </div>
+  ))}
+
+  {weights && (
+    <div class="paths" role="group" aria-label="查看叶结点编码">
+      <span>选权值看编码</span>
+      <template>
+        <Button size="sm" aria-pressed="false" />
+      </template>
+    </div>
+  )}
+  <div class="note" aria-live="polite"></div>
+  <PlaybackControls />
+</figure>

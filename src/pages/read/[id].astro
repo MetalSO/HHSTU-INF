@@ -1,6 +1,6 @@
 ---
-import Lesson from '../../components/library/Lesson.astro'
-import { lessons } from '../../lib/lessons'
+import Lesson from '../../features/visualization/DemoFrame.astro'
+import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
 import { posts, renderPost } from '../../lib/catalog'
 import Layout from '../../layouts/Layout.astro'
@@ -8,7 +8,7 @@ export function getStaticPaths() {
   return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
 }
 const { p } = Astro.props
-const { Content, chapters } = await renderPost(p)
+const { Content, chapters, demos } = await renderPost(p)
 const related = posts.filter(post => post.category === p.category && post.id !== p.id)
 ---
 
@@ -66,7 +66,7 @@ const related = posts.filter(post => post.category === p.category && post.id !==
           )}
         </div>
         <div class="body" data-pagefind-body><Content /></div>
-        {lessons[p.id]?.map(lesson => <Lesson {...lesson} />)}
+        {resolveDemos(demos).map((demo,index) => <Lesson {...demo} index={index} />)}
         <div class="pager" hidden>
           <a>← 上一章</a>
           <a href="#intro">介绍</a>

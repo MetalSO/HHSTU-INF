@@ -22,12 +22,23 @@ export function chapters() {
     }
     visit(tree)
     if (file) {
+      const demos = []
       const sections = [{ anchor: 'intro', chapter: '', text: '' }]
       for (const node of tree.children) {
         if (node.type === 'heading' && node.depth === 2) {
           sections.push({ anchor: node.data.hProperties.id, chapter: plainText(node), text: '' })
+        } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {
+          const match = /^::demo\{type="([a-z][a-z0-9-]*)"(?: weights="([^"]+)")?\}$/.exec(
+            plainText(node).replace(/[“”]/g,'"'),
+          )
+          if (!match || sections.length === 1) throw Error('Invalid demo directive: ' + plainText(node))
+          const chapter = sections.at(-1).anchor
+          node.data = { hProperties: { 'data-demo-slot': String(demos.length) } }
+          node.children = []
+          demos.push({ chapter, type: match[1], weights: match[2] })
         } else sections.at(-1).text += plainText(node) + ' '
       }
+      file.data.astro.frontmatter.demos = demos
       file.data.astro.frontmatter.searchSections = sections
     }
   }
