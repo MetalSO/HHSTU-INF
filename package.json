@@ -16,10 +16,13 @@
     "build": "node scripts/build.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "test:unit": "vitest run tests/unit",
+    "pretest": "npm run test:unit",
     "test": "playwright test"
   },
   "type": "module",
   "devDependencies": {
-    "@types/node": "^24.19.5"
+    "@types/node": "^24.19.5",
+    "vitest": "^4.1.12"
   }
 }

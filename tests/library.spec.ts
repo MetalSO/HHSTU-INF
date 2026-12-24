@@ -1,3 +1,4 @@
+import courses from '../content/courses.json' with { type: 'json' }
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
@@ -107,7 +108,7 @@ test('reset combined filters and handle unavailable index on narrow screens', as
   await expect(page.locator('#reset')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.locator('#reset').click()
-  await expect(page.locator('.subject:visible')).toHaveCount(5)
+  await expect(page.locator('.subject:visible')).toHaveCount(courses.length)
   await expect(page.locator('.card:visible, .file-row:visible')).toHaveCount(0)
   await expect(page.getByLabel('筛选资源')).toBeFocused()
 })
@@ -182,7 +183,7 @@ test('resource categories and freshman FAQ navigation', async ({ page }) => {
   expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBeTruthy()
   await expect(tabs.locator('[aria-current]')).toHaveText('主页')
   await tabs.getByText('资源中心').click()
-  await expect(page.locator('.subject:visible')).toHaveCount(5)
+  await expect(page.locator('.subject:visible')).toHaveCount(courses.length)
   await expect(page.locator('.card:visible, .file-row:visible')).toHaveCount(0)
   await page.locator('.categories').getByText('毛概').click()
   await expect(page.locator('.card:visible')).toHaveCount(1)
@@ -259,7 +260,8 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
 test('resource sort, filtering and pagination', async ({ page }) => {
   await page.goto('resources/#all')
   await expect(page.locator('footer')).toHaveCount(0)
-  await expect(page.locator('.pagination p')).toHaveText('第 1 页 / 共 2 页 · 12 项/页')
+  const total = (await (await page.request.get('resources.json')).json()).length
+  await expect(page.locator('.pagination p')).toHaveText(`第 1 页 / 共 ${Math.ceil(total / 12)} 页 · 12 项/页`)
   await expect(page.locator('.pagination .prev')).toBeDisabled()
   await expect(page.locator('.pagination .next')).toBeEnabled()
   const cards = page.locator('.card:visible')
