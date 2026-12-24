@@ -8,10 +8,11 @@ interface Props {
   accent: string
 }
 const { path, label, title, accent } = Astro.props
+const tones: Record<string,string> = {campus:'#78b7ff', faq:'#ffae61', contact:'#bb96fc', resources:'#78dfa1'}
 ---
 
 {path !== 'resources' && <Entrance />}
-<div class:list={['hero', { 'guide-hero': path !== 'resources' }]}>
+<div style={`--tone:${tones[path] ?? "#78dfa1"}`} class:list={['hero', { 'guide-hero': path !== 'resources' }]}>
   <div class:list={['wrap', { illustrated: Astro.slots.has('art') }]}>
     <slot name="art"><div class="water" aria-hidden="true">{label}</div></slot>
     <div class="terminal"><em>~</em>/{path}</div>
@@ -23,6 +24,11 @@ const { path, label, title, accent } = Astro.props
 </div>
 
 <style>
+  .hero { background:radial-gradient(ellipse 56% 125% at 82% 85%,color-mix(in srgb,var(--tone) 36%, transparent),transparent),radial-gradient(ellipse 48% 90% at 20% 100%,color-mix(in srgb,var(--accent) 12%, transparent),transparent) }
+  @media(prefers-reduced-motion:no-preference){
+    .water { animation:water-in .7s var(--action-ease) backwards }
+    @keyframes water-in { from { translate:4% 12%; opacity:0 } }
+  }
   .guide-hero h1 { font-size: clamp(44px, 4.8vw, 68px); letter-spacing: -0.05em; margin: 26px 0 }
   .guide-hero p { font-size: clamp(16px, 1.4vw, 21px); max-width: 29em }
   @media (max-width: 760px) { .guide-hero h1 { font-size: clamp(40px, 11vw, 68px) } }

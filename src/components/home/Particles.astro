@@ -22,11 +22,7 @@
   span, .pause { font: 13px monospace; letter-spacing: 0.08em }
   .pause { position: absolute; bottom: -10px; right: 3%; height: var(--touch); width: var(--touch); border: 1px solid var(--line); border-radius: 50% }
   .pause:hover { background: var(--paper) }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    button { transition: transform 180ms ease-out, background-color 160ms }
-    button:hover { transform: translateY(-2px) }
-    button:active { transform: scale(0.98) }
-  }
+  button:first-child { --btn-shadow:none; --btn-press:scale(.985) }
 </style>
 <script>
   const canvas = document.querySelector('.object canvas') as HTMLCanvasElement

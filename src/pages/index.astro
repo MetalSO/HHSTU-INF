@@ -71,7 +71,7 @@ const services = [
         ['在校园里', 'CAMPUS', [0, 2]],
         ['从复习到实践', 'STUDY', [4, 5]],
       ].map(([name, label, ids], index) => (
-        <section class="scene">
+        <section class="scene" data-number={String(index + 1).padStart(2, "0")}>
           <div class="plate" aria-hidden="true">
             {index === 0 ? (
               <Landscape />

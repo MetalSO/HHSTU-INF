@@ -1,0 +1,85 @@
+/* A continuous wash behind each chapter, with a separate timeline for its artwork. */
+.story .opening:not(.bio) {
+  background: radial-gradient(ellipse 42% 65% at 83% 38%, #73dca537, transparent),
+              radial-gradient(ellipse 40% 50% at 53% 85%, #76bafe26, transparent),
+              radial-gradient(ellipse 45% 45% at 4% 10%, #f9d78229, transparent);
+}
+.story .scene {
+  --wash: #ffb563;
+  position:relative;
+  isolation:isolate;
+}
+.story .scene:nth-child(2) { --wash:#55bfff }
+.story .scene:nth-child(3) { --wash:#ab8bff }
+.scene::before,.scene::after { position:absolute; z-index:-1; pointer-events:none }
+.scene::before {
+  content:""; inset:0 -50vw;
+  background:linear-gradient(165deg,transparent 12%,color-mix(in srgb,var(--wash) 16%,transparent) 60%,transparent 92%);
+}
+.scene::after {
+  content:attr(data-number);
+  right:0; top:4%; font:900 clamp(88px,14vw,215px)/1 Arial,sans-serif;
+  letter-spacing:-.07em; color:color-mix(in srgb,var(--wash) 32%,transparent);
+}
+.story .scene .plate {
+  background:radial-gradient(circle at 65% 38%,var(--paper), transparent 56%),
+    color-mix(in srgb,var(--wash) 40%,var(--paper));
+}
+.story .bio { background:radial-gradient(ellipse 46% 72% at 78% 60%,#ad86ff30,transparent),radial-gradient(ellipse at 15% 90%,#63de9128,transparent) }
+@media(max-width:760px){
+  .scene::after { top:auto; bottom:20%; font-size:120px; opacity:.45 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .story .baseline span:last-child { animation:hint 1.6s ease-in-out 3 }
+  @keyframes hint { 50% { translate:0 4px } }
+  @supports (animation-timeline:view()) {
+    .story .scene, .story .opening, .guide-hero, .hero:has(.water) { view-timeline-name:--panel }
+    .scene::after {
+      animation:drift linear both;
+      animation-timeline:--panel;
+    }
+    .scene .plate, .scene .shortcut, .scene h2, .publishing h2, .author-banner,
+    .memo > div, .chronology > div, .faq > section, .entries > a, .invite {
+      animation:unfold linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 38%;
+    }
+    .scene .shortcut:last-child { animation-range:entry 0% entry 56% }
+    .story .scene .rise path {
+      stroke-dasharray:1;
+      animation:underline linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% cover 23%;
+    }
+    .scene .plate .landscape, .scene .plate img {
+      animation:pan linear both;
+      animation-timeline:--panel;
+    }
+    .scene .sheets div {
+      animation:fan linear backwards;
+      animation-timeline:--panel;
+      animation-range:entry 10% cover 54%;
+    }
+    .sheets div:first-child { --turn:-24deg }
+    .sheets div:nth-child(2) { --turn:-11deg }
+    .sheets div:last-child { --turn:2deg }
+    .opening .object canvas, .opening .orbit img {
+      animation:recede linear both;
+      animation-timeline:--panel;
+      animation-range:exit 0% exit 95%;
+    }
+    @keyframes drift { from { translate:0 45% } to { translate:0 -25% } }
+    @keyframes unfold { from { translate:0 24px; opacity:.45 } to { translate:0 0; opacity:1 } }
+    @keyframes underline { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+    @keyframes pan { from { scale:1.16; translate:-4% 4% } to { scale:1.16; translate:4% 0 } }
+    @keyframes fan { from { rotate:var(--turn); translate:0 15% } to { rotate:0deg; translate:0 0 } }
+    @keyframes recede { to { scale:.82; rotate:9deg; opacity:.54 } }
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .story .shortcut:hover span, .chronology a:hover, .chronology a:hover span,
+  .story .plate:hover img { transform:none }
+  .plate:hover .sheets div:first-child { transform:rotate(17deg) }
+  .plate:hover .sheets div:last-child { transform:rotate(-9deg) }
+  .halo { display:none }
+}

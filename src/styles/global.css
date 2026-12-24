@@ -31,7 +31,6 @@ kbd { font-size: 11px; border: 1px solid var(--line); padding: 0 4px; border-rad
 .water { position: absolute; right: 0; bottom: -0.29em; font: bold min(19vw, 272px)/1 sans-serif; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 20%, transparent); z-index: -1; pointer-events: none }
 .halo, .water::after { pointer-events: none; opacity: 0; transition: opacity 0.2s }
 .halo { position: fixed; left: 0; top: 0; width: 340px; height: 340px; z-index: 8; background: radial-gradient( closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent ) }
-.halo::before { content: ''; position: absolute; inset: 152px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 20%, transparent) }
 .water::after { content: attr(data-text); position: absolute; inset: 0; -webkit-text-stroke-color: var(--accent); color: color-mix(in srgb, var(--accent) 9%, transparent); mask-image: radial-gradient(circle 175px at var(--x) var(--y), black 15%, transparent) }
 .halo.lit, .water.lit::after { opacity: 1 }
 .terminal, .tag, time, .label { font: 12px monospace; color: var(--muted) }

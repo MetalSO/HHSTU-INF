@@ -16,8 +16,35 @@
   .btn:not(:disabled):hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--paper)) }
   .btn:is(.btn-primary, .btn-contrast, [aria-pressed='true'], [aria-current='true']):hover:not( :disabled ) { background: color-mix(in srgb, var(--accent) 65%, var(--fg)); color: var(--paper) }
 }
+/* Native controls and links share press timing. Button provides the visual variants. */
+:root {
+  --action-ease: cubic-bezier(.2,.8,.2,1);
+  --action-release: 210ms cubic-bezier(.2,.9,.32,1.18);
+  --action-press: 70ms ease-out;
+}
+:where(a[href],button:enabled,select,summary,.choices label):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(a[href],button:enabled,select,summary,.choices label):active { opacity:.78 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 180ms ease-out, transform 210ms cubic-bezier(.2,.9,.32,1.28) }
-  @media (hover: hover) { .btn:hover:not(:disabled) { transform: var(--btn-hover, translateY(-2px)); box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent) } }
-  .btn:active:not(:disabled) { transform: var(--btn-press, translateY(1px) scale(.985,.96)); box-shadow: none; transition: transform 70ms ease-out, box-shadow 70ms ease-out }
+  :where(a[href],button:enabled,select,summary,.choices label), .btn {
+    transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 180ms ease-out,
+      opacity 120ms, scale var(--action-release), transform var(--action-release);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled), button:not(.btn):enabled:hover {
+      transform: var(--btn-hover, translateY(-2px));
+      box-shadow: var(--btn-shadow, 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent));
+    }
+    summary:hover, select:hover { color:var(--accent) }
+    .file-row b { transition: translate 200ms var(--action-ease) 35ms }
+    .file-row:hover b { translate:0 3px }
+  }
+  .btn:active:not(:disabled), button:not(.btn):enabled:active {
+    transform: var(--btn-press, translateY(1px) scale(.975,.96));
+    box-shadow:none;
+    transition:transform var(--action-press), box-shadow var(--action-press), opacity var(--action-press);
+  }
+  :is(a[href]:not(.btn),summary,select,.choices label):active { scale:.985; transition-duration:70ms }
 }

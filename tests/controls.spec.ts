@@ -97,3 +97,24 @@ test('actions keep native semantics and accessible names across pages', async ({
     }
   }
 })
+
+test('press cancellation, scroll scenes and reduced motion', async ({page}) => {
+  await page.emulateMedia({ reducedMotion:'no-preference' })
+  await page.goto('./')
+  const button = page.locator('#theme')
+  await button.hover()
+  await page.mouse.down()
+  await expect(button).toHaveCSS('opacity','0.78')
+  await page.mouse.move(10,10)
+  await page.mouse.up()
+  await expect(button).toHaveCSS('transform','none')
+  await expect(button).toHaveAttribute('aria-pressed','false')
+  await expect(page.locator('.halo')).toHaveClass(/lit/)
+  expect(await page.locator('.halo').evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none')
+  const sheets = page.locator('.sheets div').first()
+  await sheets.scrollIntoViewIfNeeded()
+  await expect(sheets).toHaveCSS('animation-name','fan')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(sheets).toHaveCSS('animation-name','none')
+  await expect(page.locator('.halo')).toBeHidden()
+})
