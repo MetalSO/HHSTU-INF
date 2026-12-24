@@ -207,7 +207,8 @@ test('about links and page headers', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   for (const name of ['主页', '校园导航', '新生答疑', '关于']) {
     await page.locator('.tabs').getByText(name).click()
-    await expect(page.locator('.hero .tag')).toContainText(name)
+    if (name === '主页') await expect(page.locator('.hero h1')).toHaveText('你好，黄科大。')
+    else await expect(page.locator('.hero .tag')).toContainText(name)
     await expect(page.locator('.tabs [aria-current]')).toHaveText(name)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   }
@@ -241,14 +242,17 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     }
     expect(await tabs.evaluate(e => e.scrollWidth <= e.clientWidth)).toBeTruthy()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    expect(await page.locator('.hero h1').evaluate(h => h.scrollWidth <= h.clientWidth)).toBeTruthy()
   }
-  await expect(page.locator('.scene .landscape')).toBeVisible()
+  await expect(page.locator('.hero .landscape')).toBeVisible()
   await expect(page.locator('.logo img')).toHaveAttribute('src', /\/cat-small\.webp$/)
   await expect(page.locator('.logo img')).toHaveJSProperty('naturalWidth', 112)
   await expect(page.locator('.hero a')).toHaveText(['校园地图', '报到路线', '学习资料'])
-  await expect(page.locator('.scene')).toHaveCount(3)
-  await page.getByRole('button', { name: '切换粒子形态' }).click()
-  await expect(page.locator('.object')).toContainText('翻开的书')
+  const cat = page.getByRole('button', { name: '摸摸小黑猫' })
+  await cat.click()
+  await expect(cat.getByText('喵！')).toBeVisible()
+  await cat.click()
+  await expect(cat.getByText('喵！')).toBeHidden()
   await page.mouse.move(240, 180)
   await expect(page.locator('.halo')).toHaveClass(/lit/)
   await page.locator('#theme').click()

@@ -1,0 +1,27 @@
+---
+import Cat from './Cat.astro'
+---
+<div class="mail">
+  <div class="messenger"><Cat /></div>
+  <svg viewBox="0 0 340 180" aria-hidden="true">
+    <ellipse cx="173" cy="167" rx="154" ry="8" fill="#30594b" opacity=".14"/>
+    <g transform="translate(128 74) rotate(-7)">
+      <rect width="150" height="102" rx="6" fill="#eda75a"/>
+      <path fill="#ffda90" d="M0 2L75 69 150 2Z"/>
+      <path fill="#fff8dc" d="M0 1H150L82 56Q75 62 68 56Z"/>
+      <path fill="#ffc772" d="M1 99L62 54L75 64L88 54L149 99Z"/>
+      <circle fill="#d86b50" cx="75" cy="58" r="13"/>
+      <path d="M75 53Q66 47 68 57L75 64L82 57Q84 47 75 53" fill="#fff7da"/>
+    </g>
+    <path d="M45 166Q8 162 9 132Q40 132 45 166M43 154Q17 130 34 106Q55 121 43 154M276 166Q295 121 331 130Q321 163 276 166" fill="#42876b"/>
+    <path d="M281 153Q273 105 310 97Q312 126 281 153M296 164Q318 145 333 158Q322 175 296 164" fill="#8ab96b"/>
+    <path d="M149 31Q180 7 198 26C220 47 175 54 183 31Q195 6 241 20" fill="none" stroke="#549982" stroke-width="2" stroke-dasharray="5 5"/>
+    <path fill="#4c9d82" d="M231 20L293 4L261 40L252 24Z"/>
+    <path fill="#215e57" d="M247 23L293 4L252 24L249 35Z"/>
+  </svg>
+</div>
+<style>
+  .mail { position: relative }
+  .messenger { width: 50%; position: absolute; bottom: 5%; left: 10% }
+  svg { position: relative; display: block; width: 100% }
+</style>

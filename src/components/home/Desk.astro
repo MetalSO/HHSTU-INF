@@ -1,0 +1,31 @@
+<div class="desk">
+  <svg viewBox="0 0 340 160" aria-hidden="true">
+    <ellipse cx="170" cy="148" rx="162" ry="7" fill="#30594b" opacity=".14"/>
+    <g stroke-linejoin="round">
+      <path d="M55 105Q64 47 37 18M54 100Q58 66 87 47" fill="none" stroke="#347961" stroke-width="4"/>
+      <path fill="#479472" d="M54 83Q49 54 12 53Q19 84 54 83M51 49Q58 14 28 4Q21 29 51 49M61 72Q98 75 100 38Q67 39 61 72"/>
+      <path fill="#8ab96b" d="M55 66Q51 31 73 20Q85 50 55 66M54 94Q75 70 92 79Q83 103 54 94"/>
+      <path fill="#dc8353" d="M26 94H85L77 146H34Z"/>
+      <path fill="#ffbb79" d="M22 90H89V102H22ZM32 105H63L58 146H38Z"/>
+      {['#206955','#e8a24d','#428985'].map((color,i) => (
+        <g transform={'translate('+(92+i%2*13)+' '+(122-i*24)+')'}>
+          <path d="M151 2H9Q-4 12 9 22H151" fill="#fff5d8" stroke={color} stroke-width="5"/>
+          <path d="M11 10H138M28 15H145" stroke="#e0c7a6" stroke-width="2"/>
+          <path d="M12 1H71V23H12Q-3 12 12 1" fill={color}/>
+          <path d="M20 3V21M26 3V21" stroke="#fff7df" stroke-width="3"/>
+        </g>
+      ))}
+      <path d="M216 108H229V136L222 130L216 136Z" fill="#df694e"/>
+      <path d="M273 119L266 52M275 121L299 61M281 123L282 47" stroke="#e9a54a" stroke-width="7"/>
+      <path d="M266 52L265 43M299 61L302 54M282 47V40" stroke="#315552" stroke-width="5"/>
+      <path d="M291 106H307Q329 122 296 133" fill="none" stroke="#39846c" stroke-width="8"/>
+      <path d="M253 94H302V138Q302 147 290 147H265Q253 147 253 138Z" fill="#39846c"/>
+      <path d="M253 94H289V146H265Q253 146 253 138Z" fill="#65ac8d"/>
+      <path d="M264 119L271 126L282 112" fill="none" stroke="#fff3c6" stroke-width="4"/>
+    </g>
+  </svg>
+</div>
+<style>
+  .desk { position: relative }
+  svg { display: block; width: 100%; position: relative }
+</style>

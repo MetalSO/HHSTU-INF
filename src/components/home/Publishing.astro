@@ -1,17 +1,17 @@
 ---
 import { posts, base } from '../../lib/catalog'
-import Rise from '../ui/Rise.astro'
+
 const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
 ---
 
 {posts.length > 0 && (
   <section class="publishing">
-    <small>站内发布 / JOURNAL</small>
-    <h2 data-reveal>最新文章与 <Rise text="发布日历" /></h2>
+
+    <h2>最近更新</h2>
     <div class="columns">
       <div>
         {posts.map((p, i) => (
-          <a class="record" data-category={p.category} data-date={p.date} href={p.url}>
+          <a class="record" hidden={i >= 5} data-category={p.category} data-date={p.date} href={p.url}>
             <small>{String(i + 1).padStart(2, '0')}</small>
             <div>
               <time>{p.date}　 /　{p.category}</time>
@@ -41,11 +41,11 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
     const month = controls.querySelector('select')!
     const days = [...controls.querySelectorAll<HTMLButtonElement>('button:not(.reset)')]
     const dates = new Set([...records].map((record) => record.dataset.date))
-    function filter(day = '') {
-      for (const link of records) link.hidden = !!day && day !== link.dataset.date
+    function filter(day = '', limit = false) {
+      records.forEach((link, i) => { link.hidden = day ? day !== link.dataset.date : limit && i >= 5 })
       for (const button of days) button.ariaPressed = String(button.dataset.day === day)
     }
-    function calendar() {
+    function calendar(initial = false) {
       const first = new Date(month.value + '-01T00:00:00Z')
       days[0].style.gridColumnStart = String(((first.getUTCDay() + 6) % 7) + 1)
       first.setUTCMonth(first.getUTCMonth() + 1, 0)
@@ -57,11 +57,11 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
         button.setAttribute('aria-label', date)
         button.onclick = () => filter(button.ariaPressed === 'true' ? '' : date)
       })
-      filter()
+      filter('', initial)
     }
     controls.querySelector<HTMLButtonElement>('button.reset')!.onclick = () => filter()
-    month.onchange = calendar
-    calendar()
+    month.onchange = () => calendar()
+    calendar(true)
   }
 </script>
 <style>
@@ -74,11 +74,11 @@ const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]
     .record:hover div { transform: translateX(4px) }
     .record:hover span { transform: translate(3px,-3px); transition-delay: 35ms }
   }
-  .story .record h3 { font-size: clamp(18px, 1.5vw, 23px); margin: 6px 0 }
+  .record h3 { font-size: clamp(18px, 1.5vw, 23px); margin: 6px 0 }
   time { font: 13px monospace; color: var(--muted) }
   .dates { background: var(--paper); border: 1px solid var(--line); padding: clamp(14px, 2vw, 32px); border-radius: 20px }
   .dates { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; align-items: center; font: 14px monospace }
-  button { font: inherit; color: inherit; border: 0; background: none }
+  button { cursor: pointer; font: inherit; color: inherit; border: 0; background: none }
   .dates button:not(.reset) { aspect-ratio: 1; padding: 0; border-radius: 50% }
   .dates span { padding: 12px 0; color: var(--muted) }
   select.reset { color: inherit; background: var(--paper); border: 1px solid var(--line); padding: 6px; margin-bottom: 8px }

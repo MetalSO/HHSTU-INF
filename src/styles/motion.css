@@ -1,136 +1,3 @@
-/* Each chapter drives the same page background as its leading edge crosses the viewport. */
-body:has(.scene) {
-  --mint: color-mix(in srgb, #94dabc 6%, var(--bg));
-  --sand: color-mix(in srgb, #ffb04f 28%, var(--bg));
-  --sky: color-mix(in srgb, #64bdff 31%, var(--bg));
-  --iris: color-mix(in srgb, #9986ff 30%, var(--bg));
-  background-color: var(--mint);
-  --fg: #141416;
-  --muted: #434348;
-  --accent: #1749dc;
-  --line: #16161c30;
-}
-.dark body:has(.scene) {
-  --fg: #fafafa;
-  --muted: #d1d1d8;
-  --line: #ffffff40;
-  --accent: #b5cbff;
-  --sand: #342616;
-  --sky: #122938;
-  --iris: #272039;
-}
-.story .scene:nth-child(1) { --accent: #913b0b }
-.story .scene:nth-child(2) { --accent: #074e93 }
-.story .scene:nth-child(3) { --accent: #52329a }
-.dark .story .scene:nth-child(1) { --accent: #ffbd80 }
-.dark .story .scene:nth-child(2) { --accent: #93d4ff }
-.dark .story .scene:nth-child(3) { --accent: #d9baff }
-.story .scene h2 span {
-  display: inline-block;
-}
-@supports (animation-range: entry-crossing 30%) and (timeline-scope: --chapter-0) {
-  @media (prefers-reduced-motion: no-preference) {
-    body:has(.scene) {
-      timeline-scope: --chapter-0, --chapter-1, --chapter-2, --journal, --closing, --overview;
-      animation-name: arrival, campus, study, journal, closing, night;
-      animation-duration: auto;
-      animation-fill-mode: forwards;
-      animation-timing-function: ease-in-out;
-      animation-timeline: --chapter-0, --chapter-1, --chapter-2, --journal, --closing, --overview;
-      --crossing: entry-crossing 30% entry-crossing 84%;
-      --nightfall: entry 24% entry 70%;
-      animation-range: var(--crossing), var(--crossing), var(--crossing), var(--crossing), var(--crossing), var(--nightfall);
-    }
-    body:has(.scene) footer { background: transparent; view-timeline: --overview block 0 }
-    .author-banner, .overview h2 {
-      animation: reverse-ink steps(1, jump-end) both;
-      animation-timeline: --overview;
-      animation-range: var(--nightfall);
-    }
-    .dark .author-banner, .dark .overview h2 { animation: none }
-    .author-banner :is(p, .rise, .btn) { color: inherit }
-    .author-banner .btn { border-color: currentColor }
-    .author-banner .btn:hover { background: var(--accent); color: var(--paper) }
-    @keyframes night { from { background-color: var(--mint) } to { background-color: #101010 } }
-    @keyframes reverse-ink {
-      0% { color: #101010 }
-      50%, 100% { color: white }
-    }
-    @keyframes arrival { from { background-color: var(--mint) } to { background-color: var(--sand) } }
-    @keyframes campus { from { background-color: var(--sand) } to { background-color: var(--sky) } }
-    @keyframes study { from { background-color: var(--sky) } to { background-color: var(--iris) } }
-    @keyframes journal { from { background-color: var(--iris) } to { background-color: var(--bg) } }
-    @keyframes closing { from { background-color: var(--bg) } to { background-color: var(--mint) } }
-  }
-}
-.story .hero.opening:not(.bio) { background: none }
-.story .hero.opening:not(.bio)::before { mask-image: radial-gradient(ellipse at 74% 48%, black, transparent 55%) }
-.story .hero.opening:not(.bio) h1 { font-size: clamp(46px, 7.8vw, 104px); line-height: 1.12 }
-.story .hero.opening:not(.bio) .intro { min-height: min(88svh, 880px) }
-.story .scene {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  align-items: center;
-  gap: 6%;
-  padding: clamp(44px, 5vw, 88px) 0;
-}
-.story .scene:nth-child(2) { grid-template-columns: 1fr 1.45fr }
-.scene:nth-child(2) .plate { grid-area: 1/2 }
-.story .scene h2 { margin: 10px 0 28px; font-size: clamp(32px, 4.25vw, 60px) }
-.story .scene h3 { font-size: clamp(18px, 1.5vw, 22px); margin: 0 }
-.story .scene p { margin: 4px 0 0; font-size: 14px; line-height: 1.65 }
-.story .scene .plate { background: linear-gradient(155deg, #8fc8e9, #fff2c7 74%) }
-.story .scene:nth-child(3) .plate { background: #19172a; color: #181622 }
-.story .scene:nth-child(3) .sheets div {
-  display: flex; flex-direction: column; justify-content: space-between;
-  background: #fcae62; border-left: 6px solid #0003; padding: 9%;
-  box-shadow: 0 16px 34px #0004;
-}
-.story .scene .sheets div:nth-child(2) { background: #ad9afe }
-.story .scene .sheets div:last-child { background: #faf9f4 }
-.scene .sheets em { color: #4e3889; font-style: normal }
-@media (min-width: 761px) {
-  .story .scene:nth-child(odd) {
-    grid-template-columns: 1fr 1fr;
-    gap: 0 4%;
-  }
-  .scene:nth-child(odd) .scene-content { display: contents }
-  .scene:nth-child(odd) small { grid-area: 1/1/2/-1 }
-  .story .scene:nth-child(odd) h2 {
-    grid-area: 2/1/3/-1; font-size: clamp(56px, 7vw, 98px);
-    line-height: 1.1; letter-spacing: -.065em;
-  }
-  .story .scene:nth-child(odd) .plate {
-    grid-area: 3/1/4/-1; aspect-ratio: 2.16;
-    border-radius: 14px; margin: 6px 0 12px;
-  }
-  .story .scene:nth-child(odd) .shortcut { border-top: none }
-  .scene .plate .landscape { width: 100%; margin: 0; transform-origin: 50% 12% }
-  .scene:nth-child(3) :is(h2,small) { text-align: center }
-  .scene .sheets { inset: 15% 39% }
-  .scene .sheets div:first-child { translate: 122% 2%; transform: rotate(9deg) }
-  .scene .sheets div:nth-child(2) { translate: -122% 2%; transform: rotate(-9deg) }
-  .scene .sheets div:last-child { transform: rotate(0) }
-  .scene .sheets b { font-size: clamp(20px, 2.55vw, 36px); letter-spacing: -.06em }
-  .scene .sheets div:not(:last-child) b { margin-bottom: 46% }
-}
-
-.plate > span {
-  position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center;
-  width: 44px; height: 44px; border-radius: 50%; background: var(--paper); color: var(--fg); font-size: 22px;
-}
-.plate:is(:hover,:focus-visible) > span { background: var(--accent); color: var(--paper) }
-@media(max-width:760px) {
-  .story .hero.opening:not(.bio) .intro { min-height: 0; gap: 14px }
-  .story .hero.opening:not(.bio) h1 { font-size: min(13vw, 70px); margin: 14px 0 20px }
-  .story .hero.opening .object { max-width: min(85vw, 340px) }
-  .story .scene:nth-child(n) { grid-template-columns: 100%; gap: 0; padding: 34px 0 }
-  .scene-content { display: contents }
-  .scene-content small { grid-row: 1 }
-  .story .scene h2 { grid-row: 2; margin-bottom: 22px }
-  .story .scene .plate { grid-area: 3/1; margin-bottom: 10px }
-  .scene .shortcut:first-of-type { border: 0 }
-}
 .story .bio { background:radial-gradient(ellipse 46% 72% at 78% 60%,#ad86ff30,transparent),radial-gradient(ellipse at 15% 90%,#63de9128,transparent) }
 @media(prefers-reduced-motion:no-preference) {
   .story .baseline span:last-child { animation:hint 1.6s ease-in-out 3 }
@@ -142,47 +9,16 @@ body:has(.scene) {
       animation-timeline:view();
       animation-range:entry 0% entry 38%;
     }
-    .scene .shortcut:last-child { animation-range:entry 0% entry 56% }
-    .scene h2 { overflow: clip; padding-bottom: .08em }
-    .scene h2 span {
-      animation: typeset cubic-bezier(.2,.7,.25,1) backwards;
-      animation-timeline: --panel;
-      animation-range: entry calc(2% + var(--i) * 2%) entry calc(32% + var(--i) * 2%);
-    }
-    .scene .plate {
-      animation: open-frame cubic-bezier(.22,.65,.28,1) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 84%;
-    }
-    @keyframes typeset { from { transform: translateY(105%) rotate(6deg) } }
-    @keyframes open-frame { from { clip-path: inset(8% 14% round 60px) } to { clip-path: inset(0 round 12px) } }
-    .scene .plate .landscape, .scene .plate img {
-      animation:pan linear both;
-      animation-timeline:--panel;
-    }
-    .scene .sheets div {
-      animation:fan linear backwards;
-      animation-timeline:--panel;
-      animation-range:entry 10% cover 42%;
-    }
-    .sheets div:first-child { --turn:-24deg }
-    .sheets div:nth-child(2) { --turn:-11deg }
-    .sheets div:last-child { --turn:2deg }
-    .opening .object canvas, .opening .orbit img {
+    .opening .orbit img {
       animation:recede linear both;
       animation-timeline:--panel;
       animation-range:exit 0% exit 95%;
     }
     @keyframes unfold { from { translate:0 24px; opacity:.45 } to { translate:0 0; opacity:1 } }
-    @keyframes pan { from { scale:1.04; translate:-1% 1% } to { scale:1.02; translate:1% 0 } }
-    @keyframes fan { from { rotate:var(--turn); translate:0 15% } }
     @keyframes recede { to { scale:.82; rotate:9deg; opacity:.54 } }
   }
 }
 @media(prefers-reduced-motion:reduce){
-  .story .shortcut:hover span, .chronology a:hover, .chronology a:hover span,
-  .story .plate:hover img { transform:none }
-  .plate:hover .sheets div:first-child { transform:rotate(17deg) }
-  .plate:hover .sheets div:last-child { transform:rotate(-9deg) }
+  .chronology a:hover, .chronology a:hover span { transform:none }
   .halo { display:none }
 }

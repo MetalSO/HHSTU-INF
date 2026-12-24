@@ -1,9 +1,16 @@
 ---
+import Cat from './Cat.astro'
 const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 ---
 
+<div class="panorama">
 <svg class="landscape" viewBox="0 0 840 400" fill="none" aria-hidden="true">
   <defs>
+    <g id="daisy">
+      <path d="M0 0Q4 9-2 23" stroke="#6baf72" stroke-width="2" />
+      {range(5).map(i => <ellipse cy="-4" rx="2.6" ry="4" fill="#fffce5" transform={'rotate('+i*72+')'} />)}
+      <circle r="3" fill="#ffb73e"/>
+    </g>
     <linearGradient id="roof" x2="0" y2="1">
       <stop stop-color="#57988b" />
       <stop offset="1" stop-color="#225959" />
@@ -43,8 +50,8 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   <circle cx="628" cy="139" r="88" fill="#ffe3a1" />
   <path fill="#fff" opacity=".84" d="M79 143q4-12 30-14c3-33 54-40 68-8q29-8 43 11 27 0 38 11zm530-35q9-12 32-12 17-32 45-18 25-53 72-8 27-8 43 22 29 0 45 16z" />
   <path stroke="#37776d" stroke-width="2.6" stroke-linecap="round" d="M271 89q9 0 14 7 3-9 14-12m-64 32q7-1 11 5 3-7 10-8m59-49q6 0 9 4 3-6 9-7" />
-  <path fill="#bbdfce" d="M0 286Q93 266 160 217T319 217L574 250Q725 146 840 168V400H0" />
-  <path fill="#8fcab5" d="M0 306Q180 234 325 273L681 250Q790 191 840 223V400H0" />
+  <path fill="#bbdfce" d="M-150 368Q93 266 160 217T319 217L574 250Q725 146 840 168V400H-150" />
+  <path fill="#8fcab5" d="M-165 378Q180 234 325 273L681 250Q790 191 840 223V400H-165" />
   <use href="#wing" x="230" y="209" />
   <use href="#wing" x="519" y="209" />
   <g transform="translate(478 0)">
@@ -67,7 +74,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
     <circle cy="249" r="8" fill="#d39969" />
     {range(4).map((i) => <rect y={338 + i * 5} x={-99 - i * 6} width={198 + i * 12} height="5" fill={i % 2 ? '#d1ab87' : '#fff0cb'} />)}
   </g>
-  <path fill="#aed48e" d="M0 344Q220 325 381 355H575Q730 322 840 331V400H0" />
+  <path fill="#aed48e" d="M-1500 350Q-870 308-620 355Q-426 389-165 342Q220 325 381 355H575Q730 322 840 331V400H-1500" />
   <path fill="#fff0cc" d="M407 358H548L697 400H229Z" />
   {[
     [108, 331, 1],
@@ -84,8 +91,36 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   ].map(([x, y, s], i) => (
     <use href={[1, 4, 7, 8].includes(i) ? '#poplar' : '#tree'} transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'} />
   ))}
-  <path fill="#539e70" d="M0 364Q120 307 378 362L0 400ZM840 328Q775 322 579 366L840 400Z" />
+  <path fill="#539e70" d="M-1500 330Q-880 390-560 379T-150 355Q120 307 378 362L0 400H-1500ZM840 328Q775 322 579 366L840 400Z" />
+  <path fill="#216e60" d="M-1500 375Q-640 414-395 397T51 370V400H-1500"/>
   {range(24).map((i) => (
     <circle cx={i < 12 ? i * 25 : 840 - (i - 12) * 19} cy={388 + Math.sin(i * 8) * 11} r={33 - (i % 12) * 1.6} fill={i % 3 ? '#216e60' : '#368968'} />
   ))}
+  {range(35).map(i => (
+    <use href="#daisy" transform={'translate('+(i<25 ? i*39-680 : 653+(i-25)*19)+' '+(383+Math.sin(i*7)*12)+') scale('+(.55+i%4*.19)+')'} />
+  ))}
 </svg>
+<button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
+  <Cat />
+  <span aria-hidden="true">喵！</span>
+</button>
+</div>
+<script>
+  const cat = document.querySelector<HTMLButtonElement>('.panorama button')!
+  cat.hidden = false
+  cat.onclick = () => { cat.ariaPressed = String(cat.ariaPressed !== 'true') }
+</script>
+<style>
+  .panorama { position: absolute; bottom: 0; right: 0; width: min(67%, 1060px) }
+  .landscape { display: block; width: 100%; overflow: visible }
+  button { position: absolute; left: 43%; bottom: 1%; width: 10%; min-width: 44px; border: 0; padding: 0; background: none; cursor: pointer }
+  span { display: none; position: absolute; left: 76%; bottom: 97%; background: #fff; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
+  [aria-pressed=true] span { display: block }
+  @media (prefers-reduced-motion: no-preference) {
+    .landscape { animation: daylight .8s ease-out }
+    .landscape > circle:first-of-type { animation: sunrise 1s ease-out }
+    @keyframes daylight { from { opacity: .35 } }
+    @keyframes sunrise { from { transform: translateY(80px) } }
+  }
+  @media (max-width: 760px) { .panorama { position: relative; width: 110%; margin: 0 0 0 -10% } }
+</style>

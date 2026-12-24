@@ -1,0 +1,81 @@
+---
+import { courses } from '../../lib/courses'
+import { base, posts, files } from '../../lib/catalog'
+import Desk from './Desk.astro'
+---
+<section class="study">
+  <div class="wrap">
+    <h2>学习资料</h2>
+    <div class="shelf">
+      <div class="subjects" aria-label="选择课程" role="group">
+        {courses.map(course => <a href={course.url}>{course.title}</a>)}
+      </div>
+      <div class="preview" aria-live="polite">
+        {courses.map((course, i) => (
+          <div class="course" hidden={i !== 0}>
+            <h3>{course.title}</h3>
+            <p>{course.description}</p>
+            {posts.filter(p => p.course.id === course.id).slice(0, 2).map(p =>
+              <a class="resource" href={p.url}><small>阅读</small>{p.title}</a>
+            )}
+            {files.filter(f => f.category === course.title).slice(0, 3).map(f =>
+              <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
+            )}
+            <a class="all" href={course.url}>查看全部{course.title}资料</a>
+          </div>
+        ))}
+      </div>
+      <div class="books"><Desk /></div>
+    </div>
+    <div class="links">
+      <a href={base + 'resources/maogai/'}>公共课复习</a>
+      <a href={base + 'resources/ai/'}>AI 技术文章</a>
+      <a href={base + 'resources/'}>资源中心</a>
+    </div>
+  </div>
+</section>
+<script>
+  const panels = document.querySelectorAll<HTMLElement>('.shelf .course')
+  const choices = [...document.querySelectorAll<HTMLAnchorElement>('.subjects a')].map((link, i) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = link.textContent
+    button.ariaPressed = String(i === 0)
+    button.onclick = () => {
+      choices.forEach((choice, index) => {
+        choice.ariaPressed = String(i === index)
+        panels[index].hidden = i !== index
+      })
+    }
+    link.replaceWith(button)
+    return button
+  })
+</script>
+<style>
+  .study { background: var(--tint); padding-block: clamp(36px,5vw,76px) }
+  .shelf { display: grid; grid-template-columns: 18% 1fr 23%; gap: 4%; align-items: start }
+  .subjects { display: grid; gap: 6px }
+  .subjects :global(button), .subjects a { color: inherit; font: inherit; background: none; border: none; text-align: left; padding: 12px 20px; border-radius: 30px; cursor: pointer }
+  .subjects :global(button:hover) { background: var(--paper) }
+  .subjects :global(button[aria-pressed=true]) { background: #145c48; color: white }
+  .preview { min-height: 310px; overflow-wrap: anywhere }
+  h3 { font-size: 24px; margin: 4px 0 }
+  p { color: var(--muted); margin-bottom: 18px }
+  .resource { display: flex; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--line); gap: 15px }
+  small { color: var(--accent); flex: none }
+  .all { display: inline-block; margin-top: 18px; font-weight: bold; color: var(--accent) }
+  .books { align-self: center }
+  .links { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; margin-top: 20px }
+  @media (prefers-reduced-motion:no-preference) {
+    .course { animation: read .2s ease-out }
+    @keyframes read { from { opacity: .4 } }
+  }
+  @media (max-width: 760px) {
+    .wrap { position: relative }
+    .shelf { grid-template-columns: 100%; gap: 12px }
+    .subjects { display: flex; overflow: auto; padding: 5px; white-space: nowrap }
+    .subjects :global(button), .subjects a { padding: 10px 16px }
+    .books { position: absolute; width: 120px; top: -16px; right: 0 }
+    .links { gap: 16px }
+  }
+</style>

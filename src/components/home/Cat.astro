@@ -1,0 +1,26 @@
+<svg viewBox="0 0 126 110" aria-hidden="true" fill="#203637">
+  <ellipse cx="62" cy="102" rx="60" ry="6" fill="#153e37" opacity=".17"/>
+  <path d="M70 93Q108 110 112 86T96 69" fill="none" stroke="#203637" stroke-width="10" stroke-linecap="round"/>
+  <path d="M24 99Q23 86 34 53L70 50Q102 100 77 102H28Z"/>
+  <path d="M37 99L39 78M58 99L57 78" stroke="#446062" stroke-width="3" stroke-linecap="round"/>
+  <path d="M29 56Q45 65 74 55" fill="none" stroke="#ed8453" stroke-width="7"/>
+  <circle cx="47" cy="64" r="6" fill="#ffda6d"/>
+  <g class="head">
+    <path d="M15 29L17 3Q18 0 36 14Q51 10 64 14Q83-2 84 4L85 30C100 69 1 69 15 29"/>
+    <path fill="#e69980" d="M21 21L22 10L31 17ZM71 17L80 10V21Z"/>
+    {[34,63].map(x => <g>
+      <ellipse cx={x} cy="34" rx="7" ry="8" fill="#ffdc76"/>
+      <ellipse cx={x-2} cy="34" rx="3" ry="6"/>
+      <circle cx={x} cy="31" r="1.6" fill="white"/>
+    </g>)}
+    <path d="M45 41H52L48 45Z" fill="#ffbaa4"/>
+    <path d="M22 42L3 39M23 46L5 49M76 42L97 39M76 46L95 49" stroke="#203637" stroke-width="2"/>
+  </g>
+</svg>
+<style>
+  svg { display: block; width: 100% }
+  @media (prefers-reduced-motion: no-preference) {
+    .head { transform-origin: 50px 55px; transition: transform .25s }
+    svg:hover .head { transform: translateY(-3px) rotate(-9deg) }
+  }
+</style>

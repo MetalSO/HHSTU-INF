@@ -8,7 +8,7 @@ const links = [...results.querySelectorAll('a')]
 const campusLinks = [...el<HTMLTemplateElement>('#campus-links').content.querySelectorAll('a')]
 const base = document.body.dataset.base!
 
-el('#search').hidden = false
+
 function open() {
   dialog.showModal()
   input.focus()
@@ -31,7 +31,10 @@ dialog.addEventListener('keydown', (event) => {
   const step = event.key === 'ArrowDown' ? 1 : -1
   items[(current + step + items.length) % items.length].focus()
 })
-el('#search').onclick = open
+for (const trigger of document.querySelectorAll<HTMLElement>('#search, [data-open-search]')) {
+  trigger.hidden = false
+  trigger.onclick = open
+}
 el('[data-close-search]').onclick = () => dialog.close()
 document.addEventListener('keydown', (e) => {
   if (dialog.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'k')
