@@ -93,6 +93,15 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   ))}
   <path fill="#539e70" d="M-1500 330Q-880 390-560 379T-150 355Q120 307 378 362L0 400H-1500ZM840 328Q775 322 579 366L840 400Z" />
   <path fill="#216e60" d="M-1500 375Q-640 414-395 397T51 370V400H-1500"/>
+  <g class="stone">
+    <ellipse cx="121" cy="89" rx="125" ry="9" fill="#22554a" opacity=".44"/>
+    <path fill="#8c887b" d="M0 84 9 37 39 15 105 9 148 0 211 10 233 30 244 87 187 92 24 91Z"/>
+    <path fill="#d3c8af" d="M0 84 9 37 39 15 105 9 148 0 211 10 223 34 227 77 154 87 52 84Z"/>
+    <path fill="#f6ecd6" d="M9 37 39 15 105 9 148 0 211 10 150 9 109 19 45 23Z"/>
+    <path fill="#e6dbc3" d="M9 37 45 23 109 19 150 9 211 10 208 57 182 74 29 76Z"/>
+    <path fill="#ada38d" d="M0 84 9 37 19 75 68 84ZM220 83 231 54 244 87 187 92Z"/>
+    <text x="118" y="61" text-anchor="middle" fill="#a33525" font-size="36" font-weight="bold" font-family="LXGW WenKai,Kaiti SC,KaiTi,serif">敢为天下先</text>
+  </g>
   {range(24).map((i) => (
     <circle cx={i < 12 ? i * 25 : 840 - (i - 12) * 19} cy={388 + Math.sin(i * 8) * 11} r={33 - (i % 12) * 1.6} fill={i % 3 ? '#216e60' : '#368968'} />
   ))}
@@ -113,6 +122,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 <style>
   .panorama { position: absolute; bottom: 0; right: 0; width: min(67%, 1060px) }
   .landscape { display: block; width: 100%; overflow: visible }
+  .stone { transform: translate(32px, 277px) }
   button { position: absolute; left: 43%; bottom: 1%; width: 10%; min-width: 44px; border: 0; padding: 0; background: none; cursor: pointer }
   span { display: none; position: absolute; left: 76%; bottom: 97%; background: #fff; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
   [aria-pressed=true] span { display: block }
@@ -122,5 +132,8 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
     @keyframes daylight { from { opacity: .35 } }
     @keyframes sunrise { from { transform: translateY(80px) } }
   }
-  @media (max-width: 760px) { .panorama { position: relative; width: 110%; margin: 0 0 0 -10% } }
+  @media (max-width: 760px) {
+    .panorama { position: relative; width: 110%; margin: 0 0 0 -10% }
+    .stone { transform: translate(94px, 277px) }
+  }
 </style>

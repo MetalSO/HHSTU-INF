@@ -77,6 +77,6 @@ test('only the selected map loads and home uses a lightweight preview', async ({
   const preview = page.locator('.plate img[src*="/maps/"]')
   await preview.scrollIntoViewIfNeeded()
   await preview.evaluate((img: HTMLImageElement) => img.decode())
-  expect(images).toContain('campus-preview.webp')
+  expect(images).toContain('campus-guide.svg')
   expect(images).not.toContain('campus.png')
 })

@@ -5,7 +5,7 @@ import Desk from './Desk.astro'
 ---
 <section class="study">
   <div class="wrap">
-    <h2>学习资料</h2>
+    <div class="heading"><h2>学习资料</h2><a href={base + 'resources/'}>资源中心</a></div>
     <div class="shelf">
       <div class="subjects" aria-label="选择课程" role="group">
         {courses.map(course => <a href={course.url}>{course.title}</a>)}
@@ -13,24 +13,26 @@ import Desk from './Desk.astro'
       <div class="preview" aria-live="polite">
         {courses.map((course, i) => (
           <div class="course" hidden={i !== 0}>
-            <h3>{course.title}</h3>
-            <p>{course.description}</p>
+            <div class="cover"><h3>{course.title}</h3>
+            <p>{course.description}</p></div>
+            <div class="contents">
             {posts.filter(p => p.course.id === course.id).slice(0, 2).map(p =>
-              <a class="resource" href={p.url}><small>阅读</small>{p.title}</a>
+              <a class="resource" href={p.url}><small>笔记</small>{p.title}</a>
             )}
             {files.filter(f => f.category === course.title).slice(0, 3).map(f =>
               <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
             )}
             <a class="all" href={course.url}>查看全部{course.title}资料</a>
+            </div>
           </div>
         ))}
+        <div class="books"><Desk /></div>
       </div>
-      <div class="books"><Desk /></div>
     </div>
     <div class="links">
       <a href={base + 'resources/maogai/'}>公共课复习</a>
       <a href={base + 'resources/ai/'}>AI 技术文章</a>
-      <a href={base + 'resources/'}>资源中心</a>
+
     </div>
   </div>
 </section>
@@ -52,30 +54,44 @@ import Desk from './Desk.astro'
   })
 </script>
 <style>
-  .study { background: var(--tint); padding-block: clamp(36px,5vw,76px) }
-  .shelf { display: grid; grid-template-columns: 18% 1fr 23%; gap: 4%; align-items: start }
-  .subjects { display: grid; gap: 6px }
-  .subjects :global(button), .subjects a { color: inherit; font: inherit; background: none; border: none; text-align: left; padding: 12px 20px; border-radius: 30px; cursor: pointer }
+  .study { background: var(--tint); padding-block: clamp(36px,4vw,60px) }
+  .heading, .links, .subjects { display: flex; align-items: baseline }
+  .heading { justify-content: space-between }
+  .heading a, .all { color: var(--accent); font-weight: bold }
+  .subjects { gap: 8px; overflow: auto; white-space: nowrap; padding: 4px; margin: -4px -4px 18px }
+  .subjects :global(button), .subjects a {
+    color: inherit; font: inherit; font-weight: bold; background: none; border: none;
+    padding: 11px clamp(16px,2vw,30px); border-radius: 24px; cursor: pointer
+  }
   .subjects :global(button:hover) { background: var(--paper) }
   .subjects :global(button[aria-pressed=true]) { background: #145c48; color: white }
-  .preview { min-height: 310px; overflow-wrap: anywhere }
-  h3 { font-size: 24px; margin: 4px 0 }
-  p { color: var(--muted); margin-bottom: 18px }
-  .resource { display: flex; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--line); gap: 15px }
-  small { color: var(--accent); flex: none }
-  .all { display: inline-block; margin-top: 18px; font-weight: bold; color: var(--accent) }
-  .books { align-self: center }
-  .links { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; margin-top: 20px }
+  .preview { position: relative; background: var(--paper); border-radius: 20px; overflow-wrap: anywhere }
+  .course { display: grid; grid-template-columns: 36% 1fr; min-height: 346px }
+  .cover {
+    color: #fff; background: #145c48; border-radius: 20px 0 0 20px;
+    padding: clamp(24px,3vw,44px) 8% 172px 12%; position: relative
+  }
+  .cover::before { content: ''; position: absolute; inset: 0 auto 0 5%; border-left: 2px solid #ffffff33 }
+  h3 { font-size: clamp(30px,3vw,44px); margin: 0 0 6px; line-height: 1.25 }
+  p { color: #d4efe1; font-size: 16px }
+  .books { position: absolute; bottom: 6%; left: 4%; width: 28%; max-width: 310px; pointer-events: none }
+  .contents { padding: 24px 7%; display: flex; flex-direction: column; justify-content: center }
+  .resource { display: flex; align-items: baseline; padding-block: 15px; border-bottom: 1px solid var(--line); gap: 16px; font-size: clamp(16px,1.35vw,20px); font-weight: 600 }
+  small { color: var(--accent); flex: none; font-size: 14px }
+  .all { margin-top: 22px; width: fit-content }
+  .links { gap: 24px; font-size: 14px; margin-top: 18px }
   @media (prefers-reduced-motion:no-preference) {
-    .course { animation: read .2s ease-out }
+    .contents { animation: read .2s ease-out }
     @keyframes read { from { opacity: .4 } }
   }
   @media (max-width: 760px) {
-    .wrap { position: relative }
-    .shelf { grid-template-columns: 100%; gap: 12px }
-    .subjects { display: flex; overflow: auto; padding: 5px; white-space: nowrap }
-    .subjects :global(button), .subjects a { padding: 10px 16px }
-    .books { position: absolute; width: 120px; top: -16px; right: 0 }
-    .links { gap: 16px }
+    .course { grid-template-columns: 100%; grid-template-rows: 130px auto }
+    .cover { border-radius: 20px 20px 0 0; padding: 24px 0 0 9% }
+    .books { width: 35%; max-width: 195px; bottom: calc(100% - 118px); left: auto; right: 3% }
+    h3 { font-size: clamp(23px,5.8vw,30px) }
+    p { font-size: 13px; width: 55% }
+    .subjects { gap: 2px }
+    .contents { padding: 8px 6% 24px; justify-content: start }
+    .resource { gap: 10px }
   }
 </style>

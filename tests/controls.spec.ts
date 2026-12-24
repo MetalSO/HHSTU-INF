@@ -142,6 +142,23 @@ test('home search, course previews and campus artwork work with reduced motion',
   await expect(page).toHaveURL(/campus\/$/)
   await expect(page.locator('.campus img').first()).toBeVisible()
 })
+test('home inscription, matching cat logos and latest publication shortcut', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.stone text')).toHaveText('敢为天下先')
+  const logo = page.locator('.logo img')
+  const footer = page.locator('.brand img')
+  await expect(footer).toHaveAttribute('src', (await logo.getAttribute('src'))!)
+  await expect(footer).toHaveCSS('border-radius', '50%')
+  await expect(footer).toHaveCSS('filter', 'none')
+  const records = page.locator('.record')
+  const latest = await records.first().getAttribute('data-date')
+  await page.getByRole('button', { name: '看最新发布' }).click()
+  await expect(page.locator('.dates .day[aria-pressed=true]')).toHaveAttribute('data-day', latest!)
+  await expect(page.locator('.record:visible')).toHaveCount(await page.locator(`.record[data-date="${latest}"]`).count())
+  await page.getByRole('button', { name: '显示全部文章' }).click()
+  await expect(page.locator('.record:visible')).toHaveCount(await records.count())
+})
+
 test('home overview describes every navigation destination', async ({ page }) => {
   await page.goto('./')
   const links = page.locator('.overview a')

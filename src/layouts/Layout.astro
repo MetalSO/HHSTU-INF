@@ -43,7 +43,7 @@ const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWit
       <nav>
         <div class="start">
           <a class="logo" href={base} aria-label="HHSTU 首页" title="跟小黑猫回首页">
-            <img src={base + 'cat-small.webp'} width="34" height="34" alt="" />
+            <img class="site-cat" src={base + 'cat-small.webp'} width="34" height="34" alt="" />
             <span>HHSTU</span>
           </a>
           <Button variant="outline" size="sm" id="search" hidden aria-haspopup="dialog" aria-keyshortcuts="K" aria-label="搜索文章与校园信息">

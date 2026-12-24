@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" fill="none">
+  <defs>
+    <path id="sheet" d="M53 96 162 66 272 98 375 70 430 288 287 331 154 294 6 329Z"/>
+    <clipPath id="edge"><use href="#sheet"/></clipPath>
+    <g id="pine">
+      <path d="M0 4 22 0 27 4 0 9Z" fill="#387159" opacity=".22"/>
+      <path d="M0 5V-13" stroke="#7d654a" stroke-width="4"/>
+      <path fill="#4e9c71" d="M0-50-15-8Q0-2 15-8Z"/>
+      <path fill="#226957" d="M0-50V-5L15-8Z"/>
+    </g>
+    <g id="hall">
+      <path fill="#ffe8ad" d="M0 0 63 14V45L0 31Z"/>
+      <path fill="#d88b61" d="M63 14 92 3V34L63 45Z"/>
+      <path fill="#458e7c" d="M-5 0 13-18 79-5 66 16Z"/>
+      <path fill="#255c51" d="M66 16 79-5 97 4Z"/>
+      <path stroke="#387272" stroke-width="6" d="M10 10V24M24 13V27M38 16V30M52 19V33M74 18V32M85 14V28"/>
+    </g>
+  </defs>
+  <use href="#sheet" transform="translate(3 11)" fill="#216e60" opacity=".15"/>
+  <use href="#sheet" fill="#bee1a3" stroke="#fffdf0" stroke-width="16" stroke-linejoin="round"/>
+  <g clip-path="url(#edge)">
+    <path fill="#90cfbf" d="M33 268Q102 245 154 263T283 278L434 234V350H0Z"/>
+    <path fill="#85c5df" d="M-5 320Q88 252 161 286T313 296L445 254V285L320 321Q240 348 157 307T-5 354Z"/>
+    <path d="M27 155 159 121 276 153 407 116M19 242 157 209 281 246 422 201M111 52 78 330M219 64 222 327M316 54 355 336" stroke="#fff9df" stroke-width="16"/>
+    <path fill="#387659" opacity=".14" d="M162 66 154 294 287 331 272 98Z"/>
+    <path d="M162 66 154 294M272 98 287 331" stroke="#fff" stroke-width="2" opacity=".6"/>
+    <path d="M80 285 93 224 157 209 221 228 220 145" stroke="#247460" stroke-width="5" stroke-dasharray="5 10" stroke-linecap="round"/>
+    <circle cx="80" cy="285" r="10" fill="#206955" stroke="white" stroke-width="4"/>
+  </g>
+  <use href="#hall" transform="translate(99 135) scale(.84)"/>
+  <use href="#hall" transform="translate(261 208) scale(.71)"/>
+  <use href="#pine" x="54" y="210"/>
+  <use href="#pine" transform="translate(77 194) scale(.72)"/>
+  <use href="#pine" x="133" y="101"/>
+  <use href="#pine" x="370" y="177"/>
+  <use href="#pine" transform="translate(347 187) scale(.72)"/>
+  <use href="#pine" x="180" y="271"/>
+  <use href="#pine" transform="translate(158 263) scale(.72)"/>
+  <ellipse cx="219" cy="152" rx="30" ry="9" fill="#19483f" opacity=".28"/>
+  <path fill="#dc6043" d="M219 152C202 126 163 94 163 62A56 56 0 1 1 275 62C275 94 236 126 219 152Z"/>
+  <path fill="#f78358" d="M219 152C202 126 163 94 163 62A56 56 0 0 1 246 13Q283 60 219 152Z"/>
+  <circle cx="219" cy="61" r="25" fill="#fffbed"/>
+</svg>

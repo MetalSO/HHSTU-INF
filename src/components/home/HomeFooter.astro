@@ -13,7 +13,7 @@ const { sections } = Astro.props
     <div class="directory">
       <div class="brand">
         <a href={base}>
-          <img src={base + 'cat-small.webp'} alt="" width="48" height="48" />
+          <img class="site-cat" src={base + 'cat-small.webp'} alt="" width="34" height="34" />
           <div>黄科大<small>HHSTU</small></div>
         </a>
         <p>黄河科技学院校园指南、课程资料与学习笔记。</p>
@@ -66,8 +66,7 @@ const { sections } = Astro.props
   .directory, .credits { border-top: 1px solid var(--line); display: grid; gap: 32px }
   .directory { grid-template-columns: 1fr auto; padding: clamp(36px, 4vw, 68px) 0 }
   .brand a { font-size: 20px; font-weight: bold; color: var(--fg); line-height: 1.25 }
-  .brand img { background: #f7fffa; padding: 6px; border-radius: 12px; filter: invert(1) }
-  :global(.dark) .brand img { filter: none }
+  .brand img { background: #e4f1e9 }
   .brand small { display: block; font: 12px monospace; letter-spacing: 0.24em; margin-top: 6px }
   .brand p { margin-top: 22px; line-height: 1.9 }
   h2 { display: flex; gap: 12px; align-items: center; font: 14px monospace; letter-spacing: 0.18em; margin: 0 0 24px }
