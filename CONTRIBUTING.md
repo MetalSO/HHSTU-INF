@@ -1,5 +1,13 @@
 # 添加资料
 
+新增板块时，在 `content/courses.json` 的数组中插入一条记录。数组顺序决定卡片顺序。例如：
+
+```json
+{"id":"math","title":"高等数学","description":"微积分与例题","color":"#86e0ab","icon":"book"}
+```
+
+id 使用小写英文字母开头的稳定短名，允许数字和连字符，保留 all。title 与 id 分别唯一，文章及附件的 category 填 title。图标可选 tree、database、globe、book、spark。发布后地址为 `resources/math/`，修改标题时同步更新关联资料和旧标题链接。
+
 在 content 下任意子目录创建 UTF-8 Markdown 文件。文件名可用中文，网址使用固定 id。示例可保存为 content/courses/math/复习.md。
 
 ```markdown
@@ -25,8 +33,24 @@ draft: true
 - layout 默认 article，按章展示使用 book。可选封面写作 `cover: {type: 1, label: 微积分}`，样式编号为 0、1、2。
 - 二级标题仅用于顶层章节，引用块和列表内请使用三级或更低级标题。每个二级标题以空格和 `{#固定标识}` 结束。标识以小写英文字母开头，仅使用小写字母、数字和短横线。保留 intro、mode、minus、plus、spacing、theme、search 和 s 加数字的格式给系统。改标题或调整顺序时保留标识，已有文章的 legacy 与 legacyChapters 用于迁移旧链接，勿按新顺序重排。
 - 不需要再写一级标题。正文使用 Markdown，图片可用相对路径引用同目录文件。站内文章链接可写成 `[极限](../calculus-review/#limits)`。请勿嵌入原始 HTML。
-- 附件放在 public 下，并在 content/files.json 添加记录，如 `{"id":"math-pdf","category":"高等数学","file":"高等数学/大纲.pdf"}`。在相关文章头部添加 `attachments: [math-pdf]`。未关联的记录仍在首页展示。public 的文件会直接公开。
+- 附件放在 public 下，并在 content/files.json 添加记录，如 `{"id":"math-pdf","category":"高等数学","file":"高等数学/大纲.pdf"}`。在相关文章头部添加 `attachments: [math-pdf]`。未关联的记录仍在所属板块展示。public 的文件会直接公开。
 - 确认资料允许公开分享，标明作者、来源和授权信息。提交前按 README 运行检查、构建与测试。
+
+## 在文章中插入图解
+
+在二级标题后独立成段，指令前后各空一行。例如：
+
+```markdown
+## 哈夫曼树 {#example}
+
+每轮选出最小的一对权值。
+
+::demo{type="huffman" weights="2,3,4,7"}
+```
+
+哈夫曼树支持 2 到 6 个 1–99 的整数。固定演示只写 `::demo{type="queue"}`，type 是 `src/features/visualization/demos/` 下的文件名。现有类型包括 tree、graph、queue、delete、reverse、blocks、layers、keys、maximum、exam、evals、verification。保留正文中的解题过程，让禁用脚本的读者也能理解。
+
+新增固定演示可复制同类文件，默认导出符合 Lesson 的数据。notes 的长度决定步数，rows、bars、visible、highlights 若存在就必须逐步对应。自定义算法和测试见[架构说明](docs/architecture.md)。
 
 ## 交互组件
 
@@ -39,5 +63,5 @@ draft: true
 ```
 
 - 主操作用 `primary`，次操作默认 `secondary`，强对比入口用 `contrast`，筛选和分页用 `outline`，轻量工具用 `ghost`。尺寸为 `sm`、`md`（默认）、`lg`。
-- 图标按钮必须提供 `aria-label`。切换状态使用 `aria-pressed`，当前分类使用 `aria-current="true"`，不可用的按钮使用 `disabled`。事件绑定使用稳定的属性，避免依赖元素顺序。
+- 图标按钮必须提供 `aria-label`。切换状态使用 `aria-pressed`，当前导航使用 `aria-current="page"`，不可用的按钮使用 `disabled`。事件绑定使用稳定的属性，避免依赖元素顺序。
 - 搜索框使用 `SearchField.astro`，通过 `label` 提供可访问名称，默认插槽可以放结果计数或关闭按钮。

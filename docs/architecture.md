@@ -1,0 +1,26 @@
+# 项目架构
+
+站点由 Astro 生成静态文件并部署到 GitHub Pages。页面负责组装，功能模块持有交互状态，共用组件只依赖展示参数和设计变量。URL 一律相对于 BASE_URL 生成。
+
+## 内容与构建
+
+1. content.config.ts 校验 Markdown 元数据，lib/courses.ts 校验板块。lib/catalog.ts 过滤草稿，校验资源 ID、附件路径与关联，生成文章链接。
+2. scripts/chapters.mjs 在 Markdown 语法树上一次提取固定锚点、正文和演示指令。解析脚本内容参与 Astro 缓存版本，修改插件后会重新解析。
+3. catalog.json 包含已发布的章节文本，library.json 提供书签和最近阅读所需的章节标题。二者均公开可读，不得写入私有数据。
+4. scripts/postbuild.mjs 调度 legacy-redirects、validate-links 和 search-index。构建输出 resources.json 保留旧格式。Pagefind 按章节建立索引，HTML 检查只负责资源链接和锚点。新增页面时同步考虑 sitemap。
+5. scripts/build.mjs 将构建、预览图生成和后处理置于同一构建锁内。生产测试读取 dist，测试期间禁止覆盖。
+
+## 页面与状态
+
+- resources/index.astro 生成板块入口，resources/[category].astro 生成各板块及 all 聚合页。旧分类锚点保留查询参数并跳转。入口首次跨板块查询时才按需读取聚合页的 .collection，这个片段由同一个 Shelf 生成。修改片段结构时同步检查 controller.ts。
+- features/resources/state.ts 实现网址读写、排序和分页边界。controller.ts 收集用户输入，丢弃过期的异步结果，统一更新网址和视图。分类由当前静态路由确定。
+- features/search/engine.ts 共用分词检索、超时和部分失败处理。dialog.ts 管理快捷键、焦点与结果列表。全站弹窗保留本地标题和校园信息作为降级路径。
+- features/reader/reader.ts 将正文按二级标题分章，保留无脚本阅读。scripts/storage.ts 管理历史、设置、跨版本书签和旧章节映射。更改 ID 之前先规划迁移。
+
+## 演示扩展
+
+固定演示使用自动发现的 demos/*.ts 和行、柱、树渲染器。新算法可以参考 huffman.ts，将纯计算与 DOM 分开。registry.ts 在构建阶段识别指令并验证参数，DemoFrame 负责布局，PlaybackControls 和 player.ts 统一处理单步、暂停、倍速和进度。图形渲染使用 SVG 或原生元素。
+
+新增交互类型时先给输入、边界、每步结果写 Vitest，再用 Playwright 从真实文章测试操作、窄屏、键盘和减少动态效果。测试文件分别放在 tests/unit 和 tests 下。CI 执行 npm test 时会自动运行两套测试。
+
+具体内容写法见[贡献指南](../CONTRIBUTING.md)，控件与动画见[设计系统](design-system.md)。
