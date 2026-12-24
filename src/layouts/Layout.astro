@@ -19,7 +19,7 @@ const sections = [
   ['关于', base + 'about/'],
   ['联系方式', base + 'contact/'],
 ]
-const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resources/' : Astro.url.pathname
+const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWith(base+prefix)) ? base + 'resources/' : Astro.url.pathname
 ---
 
 <!doctype html>
@@ -68,7 +68,7 @@ const current = Astro.url.pathname.startsWith(base + 'read/') ? base + 'resource
     <SearchDialog />
     <script>
       import '../scripts/layout'
-      import '../scripts/search'
+      import '../features/search/dialog'
       import '../scripts/glow.js'
     </script>
   </body>

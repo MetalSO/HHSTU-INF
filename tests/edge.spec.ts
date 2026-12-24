@@ -75,7 +75,7 @@ test('map follows hash and back navigation', async ({ page }) => {
 })
 
 test('resource filtering prevents opening a previous match while waiting', async ({ page }) => {
-  await page.goto('resources/')
+  await page.goto('resources/all/')
   await page.getByLabel('筛选资源').fill('pptx')
   await expect(page.locator('.grid')).toHaveAttribute('inert', '')
   await expect(page.locator('.attachments')).toHaveAttribute('aria-busy', 'false')

@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Button from '../../components/ui/Button.astro'
+import PageHero from '../../components/ui/PageHero.astro'
+import Shelf from '../../features/resources/Shelf.astro'
+import { posts, files, categoryId } from '../../lib/catalog'
+import { courses, icons } from '../../lib/courses'
+---
+
+<Layout>
+  <PageHero path="resources" label="资源中心" title="课程资料与" accent="技术文章">
+    <span class="total">{posts.length + files.length} 项资源</span>
+    选择板块，阅读笔记、操作演示或下载配套资料。
+  </PageHero>
+
+  <Shelf>
+    <div class="categories" role="group" aria-label="资源分类">
+      {courses.map(({ title: category, description: summary, color: ink, icon, url }, i) => {
+        const path = icons[icon]
+        const count = files.filter((f) => f.category === category).length
+        return (
+          <Button
+            class="subject"
+            id={categoryId(category)}
+            data-tag={category}
+            href={url}
+            style={`--ink:${ink};--order:${i}`}
+          >
+            <small>
+              0{i + 1} / {posts.filter((p) => p.category === category).length} 篇文章
+              {count ? ' · ' + count + ' 份资料' : ''}
+            </small>
+            <strong>{category}</strong>
+            <span>{summary}</span>
+            <svg viewBox="0 0 160 152" aria-hidden="true">
+              <path d={path} />
+              {icon === 'tree' &&
+                [
+                  [80, 25],
+                  [40, 76],
+                  [120, 76],
+                  [18, 120],
+                  [62, 120],
+                  [98, 120],
+                  [142, 120],
+                ].map(([x, y]) => <circle cx={x} cy={y} r="10" />)}
+            </svg>
+            <b aria-hidden="true">↗</b>
+          </Button>
+        )
+      })}
+    </div>
+  </Shelf>
+</Layout>

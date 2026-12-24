@@ -2,7 +2,7 @@
 import Lesson from '../../components/library/Lesson.astro'
 import { lessons } from '../../lib/lessons'
 import Button from '../../components/ui/Button.astro'
-import { posts, base, renderPost, categoryId } from '../../lib/catalog'
+import { posts, renderPost } from '../../lib/catalog'
 import Layout from '../../layouts/Layout.astro'
 export function getStaticPaths() {
   return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
@@ -15,7 +15,7 @@ const related = posts.filter(post => post.category === p.category && post.id !==
 <Layout {...p}>
   <div class="progress"></div>
   <div class="wrap book">
-    <a class="return" href={base + 'resources/#' + encodeURIComponent(categoryId(p.category))}>← 返回资源中心</a>
+    <a class="return" href={p.course.url}>← 返回{p.category}</a>
     <span>{p.category} · {chapters.length} 章</span>
     <h1>{p.title}</h1>
     {related.length > 0 && (

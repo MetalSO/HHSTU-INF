@@ -1,0 +1,145 @@
+---
+import SearchField from '../../components/search/SearchField.astro'
+import Button from '../../components/ui/Button.astro'
+import Cover from '../../components/library/Cover.astro'
+import { base, categories, posts as articles, files as attachments } from '../../lib/catalog'
+import '../../styles/resources.css'
+import '../../styles/choice.css'
+interface Props {
+  category?: string
+  all?: boolean
+}
+const { category = '', all = false } = Astro.props
+const posts = articles.filter((p) => !category || all || p.category === category)
+const files = attachments.filter((f) => !category || all || f.category === category)
+const resources = [...posts, ...files]
+---
+
+<div class="wrap shelf" data-course={category}>
+  <slot />
+  <div class="controls" hidden>
+    <div>
+      <label for="resource-query">搜索文章与附件</label>
+      <SearchField id="resource-query" label="筛选资源">
+        <output aria-live="polite" />
+      </SearchField>
+    </div>
+    <label>
+      文章排序
+      <select class="choice" id="sort">
+        <option value="default">默认顺序</option>
+        <option value="new">最新发布</option>
+        <option value="old">最早发布</option>
+        <option value="title">按标题排序</option>
+      </select>
+    </label>
+  </div>
+  <div class="filters tags" role="group" aria-label="资源标签" hidden>
+    <Button variant="outline" size="sm" data-filter="" aria-pressed="true">
+      全部标签
+    </Button>
+    {[...new Set(posts.flatMap((p) => p.tags))]
+      .filter((tag) => !categories.includes(tag))
+      .map((tag) => (
+        <Button variant="outline" size="sm" data-filter={tag} aria-pressed="false">
+          {tag}
+        </Button>
+      ))}
+  </div>
+  <details class="saved" hidden>
+    <summary>我的书签</summary>
+    <div></div>
+  </details>
+  <details class="recent" hidden>
+    <summary>最近阅读</summary>
+    <div></div>
+    <Button variant="ghost" size="sm" id="clear-history" title="同时清除阅读位置，保留书签和阅读偏好">
+      清除历史
+    </Button>
+  </details>
+  <div class="results" hidden={!category}>
+    <div class="listing" id="all" tabindex="-1">
+      <span class="tag">{category || '全部资源'}</span>
+      <Button variant="ghost" size="sm" id="reset" href={base + 'resources/'}>
+        返回板块
+      </Button>
+      <span class="stats">共 {resources.length} 项</span>
+    </div>
+    <div class="collection">
+      {category && (
+        <>
+          <div class="grid">
+            {posts.map((p) => (
+              <a
+                class="card"
+                data-search={[p.title, p.summary, p.category, p.date].join(' ')}
+                data-category={p.category}
+                data-tags={JSON.stringify(p.tags)}
+                href={p.url}
+              >
+                <div class="artwork">
+                  <Cover {...p.cover} />
+                </div>
+                <div class="info">
+                  <small>{p.category}</small>
+                  <h2>{p.title}</h2>
+                  <p>{p.summary}</p>
+                  <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
+                  <b class="read-action" aria-hidden="true">
+                    ↗
+                  </b>
+                </div>
+              </a>
+            ))}
+          </div>
+          <details class="attachments" open hidden={!files.length}>
+            <summary>配套资料</summary>
+            {files.map((f) => (
+              <div class="asset">
+                <a
+                  class="file-row"
+                  data-search={[f.name, f.type, f.category].join(' ')}
+                  data-category={f.category}
+                  href={f.url}
+                  download
+                >
+                  <span>{f.type}</span>
+                  <div>
+                    {f.name}
+                    <small>
+                      {f.category} · {f.size} KB
+                    </small>
+                  </div>
+                  <b>↓</b>
+                </a>
+                {f.type === 'PDF' && (
+                  <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener">
+                    预览
+                  </Button>
+                )}
+              </div>
+            ))}
+          </details>
+        </>
+      )}
+    </div>
+    <p class="empty" hidden>
+      <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
+      没有匹配的资源。试试更短的关键词，或清空筛选。
+    </p>
+    <div class="pagination" role="navigation" aria-label="资源分页" hidden>
+      <Button variant="outline" class="prev">
+        ‹　上一页
+      </Button>
+      <span aria-current="page"></span>
+      <Button variant="outline" class="next">
+        下一页　›
+      </Button>
+      <p aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<script>
+  import './controller'
+  import '../../scripts/library'
+</script>

@@ -1,8 +1,10 @@
+import { courses } from '../lib/courses'
 import { posts, base } from '../lib/catalog'
 export function GET({ site }: { site: URL }) {
   const urls = [
     base,
     base + 'resources/',
+    ...courses.map(c=>c.url),
     base + 'campus/',
     base + 'faq/',
     base + 'about/',

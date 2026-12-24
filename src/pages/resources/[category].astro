@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import PageHero from '../../components/ui/PageHero.astro'
+import Shelf from '../../features/resources/Shelf.astro'
+import { courses } from '../../lib/courses'
+export function getStaticPaths() {
+  return [
+    ...courses,
+    {
+      id: 'all',
+      title: '全部资源',
+      description: '搜索全部课程笔记、技术文章与配套资料。',
+      color: '#78dfa1',
+    },
+  ].map((course) => ({ params: { category: course.id }, props: { course } }))
+}
+const { course } = Astro.props
+---
+
+<Layout title={course.title + ' · 资源中心'} summary={course.description}>
+  <PageHero path="resources" label="资源中心" title="" accent={course.title} tone={course.color}>
+    {course.description}
+  </PageHero>
+  <Shelf category={course.title} all={course.id === 'all'} />
+</Layout>

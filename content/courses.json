@@ -1,0 +1,37 @@
+[
+  {
+    "id": "data-structures",
+    "title": "数据结构",
+    "description": "链表、树与图遍历",
+    "color": "#86e0ab",
+    "icon": "tree"
+  },
+  {
+    "id": "database",
+    "title": "数据库",
+    "description": "关系建模与 SQL 查询",
+    "color": "#b6b5fc",
+    "icon": "database"
+  },
+  {
+    "id": "computer-networks",
+    "title": "计算机网络",
+    "description": "五层模型与子网划分",
+    "color": "#8bd5fc",
+    "icon": "globe"
+  },
+  {
+    "id": "maogai",
+    "title": "毛概",
+    "description": "考试要求与章节复习",
+    "color": "#ffb492",
+    "icon": "book"
+  },
+  {
+    "id": "ai",
+    "title": "AI",
+    "description": "智能体实践与任务设计",
+    "color": "#efdc82",
+    "icon": "spark"
+  }
+]

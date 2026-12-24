@@ -6,13 +6,14 @@ interface Props {
   label: string
   title: string
   accent: string
+  tone?:string
 }
 const { path, label, title, accent } = Astro.props
 const tones: Record<string,string> = {campus:'#78b7ff', faq:'#ffae61', contact:'#bb96fc', resources:'#78dfa1'}
 ---
 
 {path !== 'resources' && <Entrance />}
-<div style={`--tone:${tones[path] ?? "#78dfa1"}`} class:list={['hero', { 'guide-hero': path !== 'resources' }]}>
+<div style={`--tone:${Astro.props.tone ?? tones[path] ?? "#78dfa1"}`} class:list={['hero', { 'guide-hero': path !== 'resources' }]}>
   <div class:list={['wrap', { illustrated: Astro.slots.has('art') }]}>
     <slot name="art"><div class="water" aria-hidden="true">{label}</div></slot>
     <div class="terminal"><em>~</em>/{path}</div>

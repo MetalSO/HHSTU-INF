@@ -1,3 +1,4 @@
+import {courseFor,courses} from './courses'
 import { getCollection, render } from 'astro:content'
 import { statSync } from 'node:fs'
 import records from '../../content/files.json'
@@ -10,7 +11,7 @@ function reserve(id: string) {
 }
 export const files = records.map(({ id, category, file }) => {
   reserve(id)
-  category = category.trim()
+  category = courseFor(category.trim()).title
   if (!/^[a-z][a-z0-9-]*$/.test(id) || !category || file.split('/').some((s) => !s || s === '..' || s.includes('\\')))
     throw Error(file)
   const stat = statSync('public/' + file)
@@ -30,6 +31,7 @@ export const posts = (await getCollection('library'))
   .map((entry, i) => {
     const d = entry.data
     reserve(d.id)
+    const course = courseFor(d.category)
     const downloads = d.attachments.map((id) => {
       const f = files.find((f) => f.id === id)
       if (!f) throw Error(entry.id + ': unknown attachment ' + id)
@@ -37,7 +39,7 @@ export const posts = (await getCollection('library'))
     })
     return {
       ...d,
-      entry,
+      entry, course,
       downloads,
       url: href('read/' + d.id + '/'),
       cover: { type: i % 3, label: '学习笔记', ...d.cover, i },
@@ -51,7 +53,7 @@ export function categoryId(name: string) {
     ? 'category-' + encodeURIComponent(name)
     : name
 }
-export const categories = [...new Set([...posts, ...files].map((p) => p.category))]
+export const categories = courses.map(c=>c.title)
 
 export async function renderPost({ entry, legacyChapters }: typeof posts[number]) {
   const { Content, headings } = await render(entry)
