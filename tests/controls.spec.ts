@@ -138,3 +138,17 @@ test('home chapters share a reversible background and link their artwork', async
   await expect(page).toHaveURL(/campus\/#arrival$/)
   await expect(page.locator('.arrival img')).toBeVisible()
 })
+
+test('home overview describes every navigation destination', async ({ page }) => {
+  await page.goto('./')
+  const links = page.locator('.overview a')
+  const tabs = page.locator('.tabs a')
+  await expect(links).toHaveCount(await tabs.count())
+  for (const [i, link] of (await links.all()).entries()) {
+    await expect(link).toHaveAttribute('href', (await tabs.nth(i).getAttribute('href'))!)
+    await expect(link.locator('h3')).toContainText(await tabs.nth(i).innerText())
+    await expect(link.locator('p')).not.toBeEmpty()
+  }
+  await links.nth(2).click()
+  await expect(page).toHaveURL(/campus\/$/)
+})

@@ -74,7 +74,7 @@ const services = [
     </section>
     <div class="wrap">
       {chapters.map(([name, label, ids], index) => (
-        <ScrollScene index={index} href={base + services[ids[0]][2]} label={services[ids[0]][0]}>
+        <ScrollScene index={index} href={base + (index === 2 ? 'resources/' : services[ids[0]][2])} label={index === 2 ? '资源中心' : services[ids[0]][0]}>
           <Fragment slot="art">
             {index === 0 ? (
               <Landscape />
@@ -82,8 +82,8 @@ const services = [
               <img loading="lazy" decoding="async" src={base + (import.meta.env.PROD ? 'maps/campus-preview.webp' : 'maps/campus.png')} alt="" />
             ) : (
               <div class="sheets">
-                <div>AI / 02</div>
-                <div>HHSTU / 01</div>
+                <div>02 / AI<b>智能体实践</b></div>
+                <div>01 / CS<b>计算机基础</b></div>
                 <div>
                   HHSTU　 /　 NOTES<b>学习笔记</b>
                   <em>{posts.length} 篇文章　{files.length} 份附件</em>
@@ -92,7 +92,7 @@ const services = [
             )}
           </Fragment>
             <small>0{index + 1} / {label}</small>
-            <h2 data-reveal><Rise text={name} /></h2>
+            <h2>{Array.from(name).map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</h2>
             {ids.map((id) => {
               const [title, description, path, icon] = services[id]
               return (

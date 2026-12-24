@@ -1,0 +1,78 @@
+---
+interface Props { sections: string[][] }
+const { sections } = Astro.props
+const entries = [
+  ['从报到路线到期末复习，快速找到校园常用服务和最新文章。', '#c1fa69', 'M0 -55 C68 -55 68 55 0 55 C-68 55 -68 -55 0 -55Z'],
+  ['按课程找复习大纲、章节笔记和课件，也可以继续上次的阅读。', '#aca0ff', 'M-48 -48 H48 V48 H-48Z'],
+  ['放大校园地图，查报到处、宿舍、食堂和快递取件点。', '#62ceff', 'M0 -76 L21 0 0 76 -21 0Z'],
+  ['家人送我从哪个门进？到校后怎么走？按问题查答案和路线。', '#ffad55', 'M0 -64 A33 33 0 1 1 -1 -64Z'],
+  ['认识维护者 MetalSO，按时间和主题浏览他的学习笔记。', '#ff8bca', 'M-60 0 Q0 -68 60 0 Q0 68 -60 0Z'],
+  ['发现路线有变、想补充资料，或有项目想交流？这里可以找到我。', '#6fe3bf', 'M-50 50 L0 -70 50 50Z'],
+]
+---
+<section class="overview wrap" aria-labelledby="overview-title">
+  <h2 id="overview-title">全站导览</h2>
+  <div class="stack">
+    {sections.map(([name, href], index) => {
+      const [description, color, shape] = entries[index]
+      return (
+        <a href={href} style={`--swatch:${color}; --index:${index}`}>
+          <h3><small aria-hidden="true">0{index + 1}</small>{name}</h3>
+          <p>{description}</p>
+          <span aria-hidden="true">进入{name}　↗</span>
+          <svg viewBox="-100 -85 200 170" fill="none" stroke="currentColor" aria-hidden="true">
+            <g>
+              {Array.from({length: 16}, (_, i) => (
+                <path d={shape} transform={`rotate(${i * (index === 3 ? 22.5 : 11.25)}) scale(${.6 + i * .028})`} />
+              ))}
+            </g>
+          </svg>
+        </a>
+      )
+    })}
+  </div>
+</section>
+<style>
+  .overview { padding: clamp(64px, 8vw, 128px) 0 }
+  h2 { text-align: center; font-size: clamp(48px, 8vw, 114px); color: white; margin: 0 0 .65em; line-height: 1.15; letter-spacing: -.06em }
+  .stack { display: grid; gap: 14px }
+  a {
+    background: var(--swatch); color: #101010; display: grid;
+    grid-template-columns: 1fr 1fr 1.1fr; grid-template-rows: 1fr auto;
+    gap: 20px; padding: 12px; border-radius: 18px; align-items: start;
+    view-timeline-name: --card;
+  }
+  h3 { display: flex; gap: .48em; align-items: baseline; margin: 0; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.1; letter-spacing: -.05em }
+  small { font: bold .56em Arial; letter-spacing: -.04em }
+  h3, p { padding: clamp(10px, 1.5vw, 26px) }
+  p { margin: 0; font-size: clamp(16px, 1.42vw, 21px); line-height: 1.55; font-weight: 600 }
+  span { grid-area: 2/2; justify-self: start; margin: 0 0 20px 1.5vw; font-size: 14px; border-bottom: 1px solid }
+  svg { grid-area: 1/3/3; width: 100%; background: #101010; color: var(--swatch); border-radius: 10px; height: 100% }
+  a:is(:hover,:focus-visible) { color: #101010 }
+  a:focus-visible { outline: 3px solid white; outline-offset: 4px; z-index: 1 }
+  @media (max-width: 760px) {
+    a { grid-template-columns: 1fr 32%; grid-template-rows: auto 1fr auto; gap: 10px }
+    svg { grid-area: 1/2/4; height: 100% }
+    h3, p { padding: 4px }
+    h3 { font-size: clamp(21px, 6vw, 30px) }
+    p { font-size: 14px }
+    span { grid-area: 3/1; margin: 4px }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (min-height: 780px) and (min-width: 761px) {
+      a { position: sticky; top: calc(84px + var(--index) * 78px) }
+    }
+    @media (min-width: 761px) {
+      h3 { padding-top: 4px }
+      p { padding-top: 70px }
+      svg { max-height: 290px; align-self: center }
+    }
+    svg, span { transition: transform .55s cubic-bezier(.2,.75,.2,1) }
+    a:is(:hover,:focus-visible) svg { transform: scale(.97) }
+    a:is(:hover,:focus-visible) span { transform: translateX(6px) }
+    @supports (animation-timeline: view()) {
+      g { animation: spin linear both; animation-timeline: --card }
+      @keyframes spin { from { rotate: -70deg; scale: .65 } to { rotate: 100deg; scale: 1 } }
+    }
+  }
+</style>

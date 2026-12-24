@@ -1,4 +1,5 @@
 ---
+import Overview from './Overview.astro'
 import { base } from '../../lib/catalog'
 interface Props {
   sections: string[][]
@@ -7,6 +8,7 @@ const { sections } = Astro.props
 ---
 
 <footer>
+  <Overview sections={sections} />
   <div class="wrap">
     <div class="directory">
       <div class="brand">
@@ -15,17 +17,6 @@ const { sections } = Astro.props
           <div>黄科大<small>HHSTU</small></div>
         </a>
         <p>黄河科技学院校园指南、课程资料与学习笔记。</p>
-      </div>
-      <div>
-        <h2>导航</h2>
-        <div class="links">
-          {sections.map(([name, url], index) => (
-            <a href={url}>
-              <small>0{index + 1}</small>
-              {name}
-            </a>
-          ))}
-        </div>
       </div>
       <div class="contact">
         <h2>联系</h2>
@@ -64,9 +55,12 @@ const { sections } = Astro.props
   }
 </script>
 <style>
-  footer { color: var(--muted); overflow: clip }
+  footer {
+    --fg: #fff; --muted: #ccc; --accent: #bcff61; --line: #ffffff33; --paper: #101010;
+    color: var(--muted); background: var(--paper); overflow: clip;
+  }
   .directory, .credits { border-top: 1px solid var(--line); display: grid; gap: 32px }
-  .directory { grid-template-columns: 1.5fr 1fr 0.8fr; padding: clamp(36px, 4vw, 68px) 0 }
+  .directory { grid-template-columns: 1fr auto; padding: clamp(36px, 4vw, 68px) 0 }
   .brand a { font-size: 20px; font-weight: bold; color: var(--fg); line-height: 1.25 }
   .brand img { background: #f7fffa; padding: 6px; border-radius: 12px; filter: invert(1) }
   :global(.dark) .brand img { filter: none }
@@ -74,8 +68,8 @@ const { sections } = Astro.props
   .brand p { margin-top: 22px; line-height: 1.9 }
   h2 { display: flex; gap: 12px; align-items: center; font: 14px monospace; letter-spacing: 0.18em; margin: 0 0 24px }
   h2:before { content: ''; width: 24px; height: 1px; background: var(--accent) }
-  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
-  .links small { font: 12px monospace; opacity: 0.7 }
+
+
   a { display: flex; align-items: center; gap: 12px; width: fit-content; font-size: 16px }
   .contact svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round }
   .contact a + a { margin-top: 14px }
@@ -105,15 +99,11 @@ const { sections } = Astro.props
     .directory a:hover { transform: translateX(4px) }
     .back:hover span { transform: translateY(-4px) }
   }
-  @media (max-width: 900px) {
-    .directory { grid-template-columns: 1.6fr 1fr }
-    .brand { grid-column: 1/-1 }
-  }
   @media (max-width: 680px) {
     .credits { grid-template-columns: 1fr auto; gap: 14px }
     .back { grid-area: 1/2/3 }
     .directory { gap: 28px 12px }
-    .links { gap: 12px 6px }
+
     a { font-size: 14px; gap: 6px }
     .clock, .credits, .back { font-size: 12px }
   }
