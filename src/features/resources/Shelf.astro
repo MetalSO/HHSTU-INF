@@ -1,5 +1,5 @@
 ---
-import SearchField from '../../components/search/SearchField.astro'
+import SearchField from '../search/SearchField.astro'
 import Button from '../../components/ui/Button.astro'
 import ResourceCard from './ResourceCard.astro'
 import AttachmentRow from './AttachmentRow.astro'
@@ -7,7 +7,7 @@ import { base } from '../../lib/routes'
 import { categories } from '../../lib/courses'
 import { resourcesFor } from '../../lib/catalog'
 import './cards.css'
-import '../../styles/resources.css'
+import './resources.css'
 import '../../styles/choice.css'
 interface Props {
   category?: string
@@ -103,5 +103,5 @@ const resources = [...posts, ...files]
 </div>
 <script>
   import './controller'
-  import '../../scripts/library'
+  import '../reader/library'
 </script>

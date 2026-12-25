@@ -1,5 +1,6 @@
-import { el } from './dom'
-import { get, list, legacyKey, chapterId, clearHistory, recentIds, bookmarks } from './storage'
+import { el } from '../../scripts/dom'
+import { get, list } from '../../scripts/storage'
+import { legacyKey, chapterId, clearHistory, recentIds, bookmarks } from './storage'
 
 type Entry = {
   id: string

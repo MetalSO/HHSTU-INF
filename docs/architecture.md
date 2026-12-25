@@ -13,9 +13,9 @@
 ## 页面与状态
 
 - resources/index.astro 生成板块入口，resources/[category].astro 生成各板块及 all 聚合页。旧分类锚点保留查询参数并跳转。入口首次跨板块查询时才按需读取聚合页的 .collection，这个片段由同一个 Shelf 生成。修改片段结构时同步检查 controller.ts。
-- features/resources/state.ts 实现网址读写、排序和分页边界。controller.ts 收集用户输入，丢弃过期的异步结果，统一更新网址和视图。分类由当前静态路由确定。
+- features/resources/state.ts 实现网址读写、排序和分页边界。collection.ts 通过稳定 ID 关联静态链接与结构化元数据，filter.ts 计算筛选结果和命中章节。controller.ts 收集用户输入，丢弃过期的异步结果，统一更新网址和视图。分类由当前静态路由确定。
 - features/search/engine.ts 共用分词检索、超时和部分失败处理。dialog.ts 管理快捷键、焦点与结果列表。全站弹窗保留本地标题和校园信息作为降级路径。
-- features/reader/reader.ts 将正文按二级标题分章，保留无脚本阅读。scripts/storage.ts 管理历史、设置、跨版本书签和旧章节映射。更改 ID 之前先规划迁移。
+- features/reader/reader.ts 将正文按二级标题分章，保留无脚本阅读。scripts/storage.ts 封装通用浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。更改 ID 之前先规划迁移。
 
 ## 演示扩展
 

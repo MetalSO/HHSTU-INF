@@ -1,6 +1,7 @@
 import { mountLessons } from '../visualization/player'
 import { el, decodeHash, modified } from '../../scripts/dom'
-import { get, list, save, saveSetting, warnStorage, resetKey, legacyKey, chapterId, recentIds, bookmarks } from '../../scripts/storage'
+import { get, list, save, saveSetting, warnStorage } from '../../scripts/storage'
+import { resetKey, legacyKey, chapterId, recentIds, bookmarks } from './storage'
 const root = el('.reader')
 const links = [...root.querySelectorAll<HTMLAnchorElement>('.toc a')]
 const ids = links.map((a) => a.hash.slice(1))

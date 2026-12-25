@@ -50,13 +50,15 @@ scripts/             Node.js 构建脚本、Markdown 插件和构建后处理
 src/
   pages/             页面路由、RSS 和站点地图
   layouts/           全站布局与导航
-  components/
-    home/            首页专用区块
-    library/         文章列表和资源封面
-    search/          搜索框、图标和全站搜索弹窗
-    ui/              跨页面复用的界面组件
-    motion/          滚动场景组件
-  features/          资源筛选、搜索、阅读和可视化模块
+  components/        全站页脚、公共插画与可复用界面组件
+  features/          按功能组织组件、交互与专属样式
+    home/            首页与课程预览
+    about/           关于页插画与文章列表
+    contact/         联系页插画与交互
+    resources/       资源卡片、筛选、排序与分页
+    search/          全站搜索与搜索框
+    reader/          阅读器、历史与书签
+    visualization/   交互式教学演示
   lib/               校园数据、资源目录和搜索分词
   scripts/           浏览器交互和本地存储
   styles/            全局样式和共享样式
