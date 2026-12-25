@@ -1,52 +1,52 @@
 [
   {
     "id": "requirements",
-    "category": "毛概",
+    "courseId": "maogai",
     "file": "毛概/《概论》考试相关要求及复习概要.pptx"
   },
   {
     "id": "outline",
-    "category": "毛概",
+    "courseId": "maogai",
     "file": "毛概/概论1复习大纲.pdf"
   },
   {
     "id": "net-choice",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/01计算机网络-选择题专项复习2026.pdf"
   },
   {
     "id": "net-choice-key",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/01计算机网络-选择题专项复习-答案.pdf"
   },
   {
     "id": "net-judge",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/02计算机网络-判断题专项复习2026.pdf"
   },
   {
     "id": "net-judge-key",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/02计算机网络-判断专项复习-答案.pdf"
   },
   {
     "id": "net-practice",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/03计算机网络-综合题专项复习2026.pdf"
   },
   {
     "id": "net-practice-key",
-    "category": "计算机网络",
+    "courseId": "computer-networks",
     "file": "计算机网络/03计算机网络-综合题专项复习-答案.pdf"
   },
   {
     "id": "database-exercises",
-    "category": "数据库",
+    "courseId": "database",
     "file": "数据库/复习题.pdf"
   },
   {
     "id": "structure-bank",
-    "category": "数据结构",
+    "courseId": "data-structures",
     "file": "数据结构/题库（纯题目版）.docx"
   }
 ]

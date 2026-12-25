@@ -1,6 +1,8 @@
 ---
 import { courses } from '../../lib/courses'
-import { base, posts, files } from '../../lib/catalog'
+import { base, courseUrl } from '../../lib/routes'
+import { posts } from '../../lib/catalog'
+import { files } from '../../lib/attachments'
 import Button from '../ui/Button.astro'
 import Desk from './Desk.astro'
 ---
@@ -20,7 +22,7 @@ import Desk from './Desk.astro'
             {posts.filter(p => p.course.id === course.id).slice(0, 2).map(p =>
               <a class="resource" href={p.url}><small>笔记</small>{p.title}</a>
             )}
-            {files.filter(f => f.category === course.title).slice(0, 3).map(f =>
+            {files.filter(f => f.courseId === course.id).slice(0, 3).map(f =>
               <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
             )}
             <Button variant="primary" class="all" href={course.url}>查看全部{course.title}资料</Button>
@@ -31,8 +33,8 @@ import Desk from './Desk.astro'
       </div>
     </div>
     <div class="links">
-      <Button href={base + 'resources/maogai/'}>公共课复习</Button>
-      <Button href={base + 'resources/ai/'}>AI 技术文章</Button>
+      <Button href={courseUrl('maogai')}>公共课复习</Button>
+      <Button href={courseUrl('ai')}>AI 技术文章</Button>
     </div>
   </div>
 </section>

@@ -3,14 +3,15 @@ import '../../features/reader/reader.css'
 import Lesson from '../../features/visualization/DemoFrame.astro'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
-import { posts, renderPost } from '../../lib/catalog'
+import { posts } from '../../lib/catalog'
+import { renderPost } from '../../lib/markdown'
 import Layout from '../../layouts/Layout.astro'
 export function getStaticPaths() {
   return posts.map((p) => ({ params: { id: p.id }, props: { p } }))
 }
 const { p } = Astro.props
 const { Content, chapters, demos } = await renderPost(p)
-const related = posts.filter(post => post.category === p.category && post.id !== p.id)
+const related = posts.filter(post => post.courseId === p.courseId && post.id !== p.id)
 ---
 
 <Layout {...p}>

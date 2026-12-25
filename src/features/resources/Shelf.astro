@@ -2,17 +2,18 @@
 import SearchField from '../../components/search/SearchField.astro'
 import Button from '../../components/ui/Button.astro'
 import Cover from '../../components/library/Cover.astro'
-import { base, categories, posts as articles, files as attachments } from '../../lib/catalog'
+import { base } from '../../lib/routes'
+import { categories } from '../../lib/courses'
+import { resourcesFor } from '../../lib/catalog'
 import './cards.css'
 import '../../styles/resources.css'
 import '../../styles/choice.css'
 interface Props {
   category?: string
-  all?: boolean
+  courseId?: string
 }
-const { category = '', all = false } = Astro.props
-const posts = articles.filter((p) => !category || all || p.category === category)
-const files = attachments.filter((f) => !category || all || f.category === category)
+const { category = '', courseId } = Astro.props
+const { posts, files } = resourcesFor(courseId)
 const resources = [...posts, ...files]
 ---
 

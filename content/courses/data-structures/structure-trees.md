@@ -1,7 +1,7 @@
 ---
 id: structure-trees
 title: 数据结构｜二叉树还原、哈夫曼树与图遍历
-category: 数据结构
+courseId: data-structures
 date: "2026-12-23"
 summary: 按序列拆分子树，手算 WPL，比较 DFS、BFS 与图的存储方式。
 tags: [期末复习, 专项练习, 二叉树]

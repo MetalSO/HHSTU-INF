@@ -143,8 +143,9 @@ function update(change: Partial<ResourceState>, delay = 0) {
 function restore() {
   const url = new URL(location.href)
   if (!course) {
+    const hash = decodeHash()
     const target = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')].find(
-      (a) => a.id === decodeHash(),
+      (a) => a.id === hash || JSON.parse(a.dataset.aliases ?? "[]").includes(hash),
     )
     if (target || url.hash === '#all' || url.searchParams.has('page')) {
       url.pathname = target?.pathname ?? base + 'all/'

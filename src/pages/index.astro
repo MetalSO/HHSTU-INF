@@ -5,7 +5,8 @@ import Mail from '../components/home/Mail.astro'
 import Courses from '../components/home/Courses.astro'
 import Publishing from '../components/home/Publishing.astro'
 import SearchIcon from '../components/search/SearchIcon.astro'
-import { base, categories, categoryId } from '../lib/catalog'
+import { base } from '../lib/routes'
+import { courseAnchors } from '../lib/courses'
 
 const guides = [
   ['新生报到路线', '看学部报到处和车辆进出路线', 'campus/#arrival'],
@@ -16,11 +17,11 @@ const guides = [
 ---
 
 <Layout title="主页" summary="黄河科技学院师生的校园生活指南与学习资源入口，提供校园地图、新生报到路线、常见问题和课程复习资料。">
-  <script is:inline define:vars={{ base, categories: categories.map(categoryId) }}>
+  <script is:inline define:vars={{ base, categories: courseAnchors }}>
     let categoryHash = ''
     try { categoryHash = decodeURIComponent(location.hash.slice(1)) } catch {}
     if (['all', ...categories].includes(categoryHash)) {
-      location.replace(base + 'resources/' + location.hash)
+      location.replace(base + 'resources/' + location.search + location.hash)
     }
   </script>
   <div class="handbook">

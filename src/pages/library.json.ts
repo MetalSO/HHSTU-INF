@@ -1,4 +1,5 @@
-import { posts, renderPost } from '../lib/catalog'
+import { posts } from '../lib/catalog'
+import { renderPost } from '../lib/markdown'
 export async function GET() {
   const library = await Promise.all(
     posts.map(async (p) => {

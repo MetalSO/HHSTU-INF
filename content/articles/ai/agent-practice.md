@@ -1,7 +1,7 @@
 ---
 id: "agent-practice"
 title: "怎样把 AI 智能体用得出神入化"
-category: "AI"
+courseId: ai
 legacy: "AI/怎样把AI智能体用得出神入化.html"
 date: "2026-12-12"
 summary: "这是一份教你用智能体、让它们多发挥些本事的实战指南。如果你在创业、找工作，或是想加薪，这可能是眼下最值得学的一项技能。读到最后，你用 AI 的水平大概会超过 99.9% 的人。"

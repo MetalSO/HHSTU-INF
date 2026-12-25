@@ -8,7 +8,7 @@ const library = defineCollection({
   schema: z.object({
     id: key,
     title: label,
-    category: label,
+    courseId: key,
     summary: z.string().default(''),
     date: z.iso.date(),
     tags: z

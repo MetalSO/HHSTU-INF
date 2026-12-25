@@ -1,7 +1,7 @@
 ---
 id: network-exercises
 title: 计网专项复习｜选择、判断与综合计算
-category: 计算机网络
+courseId: computer-networks
 date: "2026-12-23"
 summary: 子网划分、IP 分片、TCP 确认号与应用层协议，附三套题及对应答案。
 tags: [期末复习, 专项练习, 子网划分]

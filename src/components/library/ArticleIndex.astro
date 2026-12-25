@@ -1,5 +1,6 @@
 ---
-import { base, posts } from '../../lib/catalog'
+import { base } from '../../lib/routes'
+import { posts } from '../../lib/catalog'
 import '../../styles/choice.css'
 const topics = [...new Set(posts.map((p) => p.category))]
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' })

@@ -1,7 +1,7 @@
 ---
 id: database-model
 title: 数据库设计｜从业务规则推导候选码与范式
-category: 数据库
+courseId: database
 date: "2026-12-23"
 summary: 用项目管理和图书借阅两道题练习函数依赖、3NF 分解与 E-R 建模。
 tags: [期末复习, 专项练习, 范式]

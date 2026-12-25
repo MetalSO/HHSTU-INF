@@ -5,20 +5,12 @@ import Button from '../components/ui/Button.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import '../styles/global.css'
 import '../styles/motion.css'
-import { base } from '../lib/catalog'
+import { base, sections } from '../lib/routes'
 interface Props {
   title?: string
   summary?: string
 }
 const { title = '资源中心', summary } = Astro.props
-const sections = [
-  ['主页', base],
-  ['资源中心', base + 'resources/'],
-  ['校园导航', base + 'campus/'],
-  ['新生答疑', base + 'faq/'],
-  ['关于', base + 'about/'],
-  ['联系方式', base + 'contact/'],
-]
 const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWith(base+prefix)) ? base + 'resources/' : Astro.url.pathname
 ---
 

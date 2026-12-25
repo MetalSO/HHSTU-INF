@@ -1,14 +1,10 @@
 import { courses } from '../lib/courses'
-import { posts, base } from '../lib/catalog'
+import { posts } from '../lib/catalog'
+import { sections } from '../lib/routes'
 export function GET({ site }: { site: URL }) {
   const urls = [
-    base,
-    base + 'resources/',
-    ...courses.map(c=>c.url),
-    base + 'campus/',
-    base + 'faq/',
-    base + 'about/',
-    base + 'contact/',
+    ...sections.map(([, url]) => url),
+    ...courses.map(c => c.url),
     ...posts.map((p) => p.url),
   ].map((url) => `<url><loc>${new URL(url, site)}</loc></url>`)
   return new Response(

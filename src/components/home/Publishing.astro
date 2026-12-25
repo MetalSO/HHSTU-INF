@@ -1,5 +1,6 @@
 ---
-import { posts, base } from '../../lib/catalog'
+import { posts } from '../../lib/catalog'
+import { base } from '../../lib/routes'
 import Cat from './Cat.astro'
 
 const months = [...new Set(posts.map((p) => p.date.slice(0, 7)))]

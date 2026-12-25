@@ -31,3 +31,9 @@ test('legacy topic links land on the canonical route with their filters', async 
   await expect(page.locator('#sort')).toHaveValue('old')
   await expect(page.locator('.tabs [aria-current]')).toHaveText('资源中心')
 })
+
+test('home legacy links preserve filters and unrelated parameters', async ({ page }) => {
+  await page.goto('?q=test&sort=old&ref=home#AI')
+  await expect(page).toHaveURL(/resources\/ai\/\?q=test&sort=old&ref=home$/)
+  await expect(page.locator('#resource-query')).toHaveValue('test')
+})

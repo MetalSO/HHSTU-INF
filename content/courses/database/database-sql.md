@@ -1,7 +1,7 @@
 ---
 id: database-sql
 title: 数据库编程｜从订单统计到 SQL 查询
-category: 数据库
+courseId: database
 date: "2026-12-23"
 summary: 用商品订购和酒店入住题练习连接、聚合、空值、视图和授权。
 tags: [期末复习, 专项练习, SQL]

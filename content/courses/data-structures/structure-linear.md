@@ -1,7 +1,7 @@
 ---
 id: structure-linear
 title: 数据结构｜循环队列与链表指针
-category: 数据结构
+courseId: data-structures
 date: "2026-12-23"
 summary: 通过队列回绕、连续删除和原地逆置练习手算与程序填空。
 tags: [期末复习, 专项练习, 链表]

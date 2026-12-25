@@ -1,5 +1,7 @@
 import { render } from 'astro:content'
-import { posts, files, base } from '../lib/catalog'
+import { posts } from '../lib/catalog'
+import { files } from '../lib/attachments'
+import { base } from '../lib/routes'
 
 // The same Markdown pass assigns chapter anchors and extracts searchable text.
 export async function GET() {

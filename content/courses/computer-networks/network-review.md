@@ -1,7 +1,7 @@
 ---
 id: network-review
 title: "一小时速通《计算机网络》｜五层模型与例题"
-category: "计算机网络"
+courseId: computer-networks
 date: "2026-12-23"
 summary: "从输入网址到网页显示，按五层模型梳理数据传输。含时延、CRC、滑动窗口、子网划分、路由算法和 TCP 拥塞控制例题，附原片时间点。"
 layout: book

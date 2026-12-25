@@ -3,7 +3,9 @@ import Layout from '../../layouts/Layout.astro'
 import Button from '../../components/ui/Button.astro'
 import PageHero from '../../components/ui/PageHero.astro'
 import Shelf from '../../features/resources/Shelf.astro'
-import { posts, files, categoryId } from '../../lib/catalog'
+import { posts } from '../../lib/catalog'
+import { files } from '../../lib/attachments'
+import { categoryId } from '../../lib/routes'
 import { courses, icons } from '../../lib/courses'
 ---
 
@@ -15,19 +17,20 @@ import { courses, icons } from '../../lib/courses'
 
   <Shelf>
     <div class="categories" role="group" aria-label="资源分类">
-      {courses.map(({ title: category, description: summary, color: ink, icon, url }, i) => {
+      {courses.map(({ id, legacyTitles, title: category, description: summary, color: ink, icon, url }, i) => {
         const path = icons[icon]
-        const count = files.filter((f) => f.category === category).length
+        const count = files.filter((f) => f.courseId === id).length
         return (
           <Button
             class="subject"
             id={categoryId(category)}
             data-tag={category}
+            data-aliases={JSON.stringify(legacyTitles.map(categoryId))}
             href={url}
             style={`--ink:${ink};--order:${i}`}
           >
             <small>
-              0{i + 1} / {posts.filter((p) => p.category === category).length} 篇文章
+              0{i + 1} / {posts.filter((p) => p.courseId === id).length} 篇文章
               {count ? ' · ' + count + ' 份资料' : ''}
             </small>
             <strong>{category}</strong>

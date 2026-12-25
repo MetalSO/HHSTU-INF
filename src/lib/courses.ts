@@ -1,3 +1,4 @@
+import { categoryId, courseUrl } from './routes'
 import { z } from 'astro/zod'
 import records from '../../content/courses.json'
 export const icons = {
@@ -14,6 +15,7 @@ const schema = z.object({
     .regex(/^[a-z][a-z0-9-]*$/)
     .refine((id) => id !== 'all'),
   title: z.string().trim().min(1),
+  legacyTitles: z.array(z.string().trim().min(1)).default([]),
   description: z.string().trim().min(1),
   color: z.string().regex(/^#[\da-f]{6}$/i),
   icon: z.enum(['tree', 'database', 'globe', 'book', 'spark']),
@@ -23,12 +25,16 @@ export const courses = schema
   .parse(records)
   .map((course) => ({
     ...course,
-    url: import.meta.env.BASE_URL + 'resources/' + course.id + '/',
+    url: courseUrl(course.id),
   }))
 for (const key of ['id', 'title'] as const)
   if (new Set(courses.map((c) => c[key])).size !== courses.length) throw Error('Duplicate course ' + key)
-export function courseFor(title: string) {
-  const course = courses.find((c) => c.title === title)
-  if (!course) throw Error('Unknown course: ' + title)
+export function courseFor(id: string) {
+  const course = courses.find((c) => c.id === id)
+  if (!course) throw Error('Unknown course: ' + id)
   return course
 }
+
+export const categories = courses.flatMap((c) => [c.title, ...c.legacyTitles])
+export const courseAnchors = categories.map(categoryId)
+if (new Set(courseAnchors).size !== courseAnchors.length) throw Error('Duplicate course anchor')

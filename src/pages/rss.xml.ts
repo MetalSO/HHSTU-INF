@@ -1,4 +1,5 @@
-import { posts, base } from '../lib/catalog'
+import { posts } from '../lib/catalog'
+import { base } from '../lib/routes'
 const xml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 export function GET({ site }: { site: URL }) {
   const items = posts.map((p) => {
