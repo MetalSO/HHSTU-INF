@@ -3,6 +3,7 @@ import '@fontsource-variable/manrope'
 import Button from '../components/ui/Button.astro'
 import Layout from '../layouts/Layout.astro'
 import Desk from '../components/Desk.astro'
+import Memory from '../components/Memory.astro'
 import Sketch from '../components/Sketch.astro'
 import ArticleIndex from '../components/library/ArticleIndex.astro'
 import { base } from '../lib/catalog'
@@ -84,21 +85,13 @@ const projects = [
         <Desk />
       </div>
     </section>
-    <section class="wrap life" aria-label="我的大学生活">
-      <div class="pictures" aria-hidden="true">
-        {chapters.map(([, , scene]) => (
-          <div>
-            <Sketch scene={scene} />
-          </div>
-        ))}
-      </div>
-      <div>
+    <section class="wrap life" aria-labelledby="life-title">
+      <h2 id="life-title">我的大学生活</h2>
+      <div class="memories">
         {chapters.map(([title, body, scene]) => (
           <div class="chapter">
-            <div class="mobile">
-              <Sketch scene={scene} />
-            </div>
-            <h2>{title}</h2>
+            <Memory scene={scene} />
+            <h3>{title}</h3>
             <p>{body}</p>
           </div>
         ))}
@@ -156,24 +149,7 @@ const projects = [
     </section>
   </div>
 </Layout>
-<script>
-  const chapters = [...document.querySelectorAll('.chapter')]
-  const pictures = document.querySelectorAll<HTMLElement>('.pictures > div')
-  const desktop = matchMedia('(min-width:801px)')
-  let active = -1
-  function updateScene() {
-    if (!desktop.matches) return
-    const next = chapters.findIndex((item) => item.getBoundingClientRect().bottom > innerHeight * 0.52)
-    const index = next < 0 ? chapters.length - 1 : next
-    if (active === index) return
-    pictures[active]?.classList.remove('shown')
-    pictures[index].classList.add('shown')
-    active = index
-  }
-  updateScene()
-  window.addEventListener('scroll', updateScene, { passive: true })
-  window.addEventListener('resize', updateScene)
-</script>
+
 <style>
   .about {
     font-family: 'Manrope Variable', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
@@ -187,7 +163,6 @@ const projects = [
     display: none;
   }
   .bio .intro,
-  .life,
   .project,
   .goodbye {
     display: grid;
@@ -195,7 +170,8 @@ const projects = [
     align-items: center;
   }
   .bio .intro {
-    min-height: min(94svh, 950px);
+    min-height: 100vh;
+    min-height: 100dvh;
     padding: 120px 0 60px;
     border: 0;
   }
@@ -224,30 +200,19 @@ const projects = [
   .goodbye {
     padding-block: clamp(60px, 8vw, 124px);
   }
-  .life,
+
   .project {
     grid-template-columns: 46% 46%;
     gap: 8%;
   }
-  .pictures {
-    position: sticky;
-    top: calc(52vh - min(15vw, 184px));
-    align-self: start;
+  .memories {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(42px, 5vw, 76px);
+    margin-top: 40px;
   }
-  .pictures > div {
-    grid-area: 1/1;
-    opacity: 0;
-  }
-  .pictures .shown,
-  .pictures:not(:has(.shown)) > :first-child {
-    opacity: 1;
-  }
-  .mobile {
-    display: none;
-  }
-  .chapter {
-    padding-block: clamp(66px, 11vh, 150px);
+  .chapter p {
+    max-width: 30em;
   }
   h2,
   h3 {
@@ -256,7 +221,8 @@ const projects = [
     letter-spacing: -0.045em;
     line-height: 1.3;
   }
-  .chapter h2 {
+  .chapter h3 {
+    margin-top: 24px;
     font-size: clamp(24px, 2.6vw, 34px);
   }
   .projects {
@@ -307,15 +273,6 @@ const projects = [
         clip-path: inset(0);
       }
     }
-    .pictures > div {
-      transition:
-        opacity 0.4s,
-        translate 0.45s;
-      translate: 0 12px;
-    }
-    .pictures .shown {
-      translate: 0;
-    }
     @supports (animation-timeline: view()) {
       .goodbye g {
         animation: fly linear both;
@@ -336,7 +293,6 @@ const projects = [
   }
   @media (max-width: 800px) {
     .bio .intro,
-    .life,
     .project,
     .goodbye {
       grid-template-columns: 100%;
@@ -344,7 +300,8 @@ const projects = [
     }
     .bio .intro {
       padding: 118px 0 36px;
-      min-height: 0;
+      align-content: center;
+      gap: clamp(14px, 5vh, 54px);
     }
     .bio h1 {
       font-size: clamp(36px, 10vw, 56px);
@@ -356,18 +313,8 @@ const projects = [
       --inset: 13px;
       font-size: 14px;
     }
-    .pictures {
-      display: none;
-    }
-    .mobile {
-      display: block;
-      margin-bottom: 24px;
-    }
-    .chapter {
-      padding: 0 0 52px;
-    }
-    .chapter:last-child {
-      padding: 0;
+    .memories {
+      grid-template-columns: 1fr;
     }
     .project:nth-of-type(even) > div {
       grid-area: auto;

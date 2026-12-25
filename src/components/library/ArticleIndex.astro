@@ -13,36 +13,41 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   <form role="search" aria-label="文章" hidden>
     <select class="choice" aria-label="文章主题">
       <option value="">全部文章</option>
-      {topics.map((topic) => <option>{topic}</option>)}
+      {topics.map((topic) => (
+        <option>{topic}</option>
+      ))}
     </select>
     <input type="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签" />
-    <button data-motion="control" type="submit">搜索</button>
+    <button data-motion="control" type="submit">
+      搜索
+    </button>
   </form>
   <div class="article-list chronology">
     {posts.map((p) => (
-      <div class="entry" data-category={p.category} data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}>
-        <span class="year">{p.date.slice(0, 4)}</span>
-        <div>
-          <div class="byline">
-            {p.category}
-            <b aria-hidden="true"></b>
-            {p.cover.label}
-          </div>
-          <h3><a href={p.url}>{p.title}</a></h3>
-          <div>{p.tags.join(' · ')}</div>
-          <time datetime={p.date}>{date.format(new Date(p.date))}</time>
-          <p>{p.summary.match(/^.*?[。！？]/)?.[0] ?? p.summary}</p>
-          <div class="actions">
-            <a href={p.url}>阅读全文 <span>↗</span></a>
-            <button data-motion="control" type="button" hidden>同主题文章 <span>↗</span></button>
-          </div>
-        </div>
+      <div
+        class="entry"
+        data-category={p.category}
+        data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}
+      >
+        <time datetime={p.date}>{date.format(new Date(p.date))}</time>
+        <h3>
+          <a href={p.url}>{p.title}</a>
+        </h3>
+        <button type="button" hidden aria-label="同主题文章" title={`筛选${p.category}文章`}>
+          {p.category}
+        </button>
+        <a href={p.url} class="read">
+          阅读全文 <span aria-hidden="true">↗</span>
+        </a>
       </div>
     ))}
   </div>
   <p role="status" class="empty" hidden>
     <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
-    没有匹配的文章。<button data-motion="control" type="button">查看全部文章</button>
+    没有匹配的文章。
+    <button data-motion="control" type="button">
+      查看全部文章
+    </button>
   </p>
 </section>
 <script>
@@ -54,7 +59,8 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   const rows = [...section.querySelectorAll<HTMLElement>('.entry')]
   function filter() {
     const positions = matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? [] : rows.map(row => row.hidden ? undefined : row.getBoundingClientRect().top)
+      ? []
+      : rows.map((row) => (row.hidden ? undefined : row.getBoundingClientRect().top))
     const query = input.value.trim().toLowerCase()
     for (const row of rows) {
       row.hidden =
@@ -65,10 +71,14 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
       const row = rows[i]
       if (row.hidden) return
       const offset = top === undefined ? 0 : top - row.getBoundingClientRect().top
-      if (offset || top === undefined) row.animate([
-        { transform: `translateY(${offset}px)`, opacity: .25 },
-        { transform: 'none', opacity: 1 },
-      ], { duration: 240, easing: 'ease-out' })
+      if (offset || top === undefined)
+        row.animate(
+          [
+            { transform: `translateY(${offset}px)`, opacity: 0.25 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 240, easing: 'ease-out' },
+        )
     })
   }
   function showTopic(value: string) {
@@ -97,47 +107,112 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   filter()
 </script>
 <style>
-  #articles { padding: clamp(58px, 7vw, 120px) 0 }
-  #articles h2 { font-size: clamp(30px, 3vw, 38px); margin: 0 0 20px }
-  #articles > div > p { font-size: 16px }
-  form { display: grid; grid-template-columns: auto minmax(0, 320px) auto; justify-content: start; gap: 9px; margin: 32px 0 40px }
-  input, form button { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0 13px; height: 50px; min-width: 0; font-size: 14px }
-  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
-  form button { border-radius: 30px; padding: 0 20px; background: transparent; border-color: color-mix(in srgb, var(--fg) 24%, transparent) }
-  form button:hover { background: var(--fg); color: var(--bg) }
-  .article-list { position:relative; padding-left:26px }
-  .article-list:before { content:''; position:absolute; inset:0 auto 0 4px; width:2px; background:var(--accent); transform-origin:top }
-  @media(prefers-reduced-motion:no-preference) {
-    @supports(animation-timeline:view()) {
-      .article-list:before { animation:grow linear both; animation-timeline:view(); animation-range:entry 0% exit 50% }
-      @keyframes grow { from {scale:1 0} to {scale:1} }
-    }
+  #articles {
+    max-width: 960px;
+    margin: auto;
+    padding: clamp(52px, 6vw, 96px) 0;
   }
-  .entry { counter-increment: entry; display: grid; grid-template-columns: 10% minmax(0, 1fr) 10%; position: relative; isolation: isolate; padding: 36px 0 44px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.85; color: var(--muted); overflow-wrap: anywhere }
-  .entry:before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tint); border-radius: 14px; opacity: 0 }
-  .entry:after { content:''; position:absolute; top:44px; left:-27px; width:12px; height:12px; background:var(--accent); border-radius:50%; box-shadow:0 0 0 5px var(--bg) }
-  .year { font: 15px/1.8 monospace; color: var(--accent) }
-  .byline { display: flex; align-items: center; gap: 12px }
-  .byline b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4 }
-  .entry h3 { text-wrap: balance; color: var(--fg); margin: 9px 0 16px; font-size: clamp(19px, 2vw, 25px) }
-  h3 a { background: linear-gradient(currentColor, currentColor) left bottom/0 1px no-repeat }
-  .entry p { color: var(--fg); font-size: 15px; margin: 16px 0 22px }
-  .actions { display: flex; gap: 26px; font-size: 14px }
-  .actions a, .actions button:hover, [role='status'] button { color: var(--accent) }
-  .actions :is(a, button), [role='status'] button { display: inline-flex; align-items: center; min-height: var(--touch) }
-  .actions span { display: inline-block; margin-left: 4px }
-  .entry:is(:hover, :focus-within) { border-color: var(--accent) }
-  .entry:is(:hover, :focus-within):before { opacity: 1; inset-inline: -1.6% }
-  .entry:is(:hover, :focus-within):after { transform: scale(1.3) }
-  .entry:is(:hover, :focus-within) h3 a { background-size: 100% 1px }
-  .entry:is(:hover, :focus-within) b { opacity: 1; color: var(--accent) }
-  .actions :is(a, button):hover span { transform: translate(2px, -2px) }
-  @media (prefers-reduced-motion: no-preference) { .entry, .entry:before, .entry:after, h3 a, .actions span, form button { transition: color var(--duration-fast), background-size var(--duration-normal), opacity var(--duration-normal), transform var(--duration-normal) var(--action-ease) } }
-  @media (max-width: 650px) {
-    form { grid-template-columns: 1fr auto }
-    select { grid-column: 1/-1 }
-    .entry { grid-template-columns: 1fr; padding: 24px 0 30px }
-    .entry:after { top:32px }
-    .entry:is(:hover, :focus-within):before { inset-inline: -3% }
+  h2 {
+    font-size: clamp(28px, 3.4vw, 46px);
+    margin: 0 0 12px;
+    letter-spacing: -0.04em;
+  }
+  p {
+    color: var(--muted);
+  }
+  form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    margin: 24px 0;
+  }
+  button,
+  input {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    background: none;
+  }
+  input {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 14px;
+    min-width: 0;
+    cursor: text;
+    height: 50px;
+  }
+  form button {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0 22px;
+    border-radius: 12px;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 130px 1fr 84px 90px;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+  }
+  time {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  h3 {
+    font-size: clamp(16px, 1.4vw, 18px);
+    line-height: 1.55;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .entry button,
+  .read,
+  [role='status'] button {
+    color: var(--accent);
+    font-size: 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .entry button {
+    color: var(--muted);
+  }
+  .read {
+    justify-content: flex-end;
+  }
+  .entry:hover {
+    background: var(--tint);
+  }
+  a:hover,
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 700px) {
+    form {
+      grid-template-columns: 1fr auto;
+    }
+    select {
+      grid-column: 1/-1;
+    }
+    .entry {
+      grid-template-columns: 1fr auto auto;
+      gap: 0 10px;
+      padding: 14px 0 0;
+    }
+    h3 {
+      grid-area: 1/1/2/-1;
+    }
+    time,
+    .entry button,
+    .read {
+      font-size: 12px;
+    }
   }
 </style>

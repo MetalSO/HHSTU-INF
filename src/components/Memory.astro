@@ -1,0 +1,292 @@
+---
+interface Props {
+  scene: string
+}
+const { scene } = Astro.props
+---
+
+<svg viewBox="0 0 520 276" aria-hidden="true">
+  {scene === 'campus' && (
+    <>
+      <path fill="#abe1f3" d="M0 0H520V276H0Z" />
+      <circle fill="#fff4ac" cx="407" cy="64" r="40" />
+      <path fill="#fff" d="M-20 65q31-31 67-21q26-56 83-7q43-1 52 28ZM214 83q24-23 47-16q32-46 77 16Z" />
+      <path fill="#79b7a8" d="M0 130Q65 73 155 117T306 102T530 100V210H0Z" />
+      {[263, 311, 357, 432, 473].map((x, i) => (
+        <g>
+          <rect
+            x={x}
+            y={114 - (i % 3) * 19}
+            width="42"
+            height="100"
+            fill={i % 2 ? '#80a7b1' : '#e6ece0'}
+          />
+          {[0, 1, 2].map((j) => (
+            <rect x={x + 6} y={120 - (i % 3) * 19 + j * 15} width="30" height="7" fill="#548594" />
+          ))}
+        </g>
+      ))}
+      <path
+        fill="#4e9b6e"
+        d="M0 149q51-37 94 0q24-39 82-21q63-26 93 22q32-39 80-7q30-44 82 0q45-38 89-13V230H0Z"
+      />
+      <path fill="#ecb75d" d="M0 193H520V276H0Z" />
+      <path stroke="#845848" stroke-width="7" d="M0 203H520M0 215H520" />
+      <g class="train">
+        <path fill="#fffdf2" d="M34 142H276Q318 142 365 184Q380 198 343 198H-40Q-57 198-41 180Q-4 142 34 142Z" />
+        <path fill="#23475a" d="M29 153H251V174H29ZM285 148Q321 151 348 178H314ZM-33 178Q-1 149 21 149L-1 178Z" />
+        <path stroke="#d85436" stroke-width="5" d="M-40 184H320L355 189" />
+        {[14, 56, 98, 140, 182, 224].map((x) => (
+          <rect x={x} y="152" width="6" height="23" fill="#fffdf2" />
+        ))}
+      </g>
+      <path d="M0 276V224Q86 195 202 246T520 219V276Z" fill="#6f984a" />
+      <g transform="rotate(-6 385 211)">
+        <rect x="277" y="179" width="220" height="77" rx="8" fill="#fff6db" />
+        <path d="M458 179v77" stroke="#ae8061" stroke-width="2" stroke-dasharray="5 4" />
+        <text fill="#22444f" x="294" y="217" font-weight="bold" font-size="21">
+          驻马店　　郑州
+        </text>
+        <path d="M364 211h26l-7-6m-89 29h139" stroke="#d06943" stroke-width="3" fill="none" />
+        {[469, 474, 481, 485].map((x) => (
+          <path d={`M${x} 195v45`} stroke="#264655" stroke-width="3" />
+        ))}
+      </g>
+    </>
+  )}
+  {scene === 'code' && (
+    <>
+      <path fill="#394773" d="M0 0H520V276H0Z" />
+      <path fill="#202e53" d="M0 206H520V276H0Z" />
+      <rect x="218" y="169" width="75" height="61" fill="#7586a9" />
+      <rect x="172" y="222" width="168" height="11" rx="5" fill="#98aaca" />
+      <rect x="77" y="20" width="355" height="183" rx="14" fill="#161e39" />
+      <svg x="89" y="32" width="331" height="157" viewBox="0 0 331 157">
+        <path d="M0 0H331V157H0Z" fill="#e998aa" />
+        <circle cx="218" cy="64" r="39" fill="#ffdb95" />
+        <path fill="#93699e" d="M0 109 107 40 179 107 297 29 352 97V160H0Z" />
+        <path d="M0 140 85 84 177 131 255 87 331 119V159H0Z" fill="#4f487b" />
+        <path fill="#252b55" d="M0 119H178V160H0ZM237 129H331V160H237Z" />
+        <g class="player">
+          <path
+            d="M145 87h19v19h-19ZM149 106v11m12-11v11"
+            stroke="#242844"
+            stroke-width="5"
+            fill="#fff"
+          />
+          <path d="M162 94h4v5h-4Z" fill="#252b55" />
+          <path stroke="#ffce54" stroke-width="6" d="M160 106h-18l-14-6" />
+        </g>
+        {[196, 221, 246].map((x, i) => (
+          <path fill="#ffe788" d={`M${x} ${70 - (i % 2) * 10}l7 10-7 10-7-10Z`} />
+        ))}
+        <text x="14" y="25" fill="#fff" font-size="18">
+          ♥ ♥ ♥
+        </text>
+      </svg>
+      <g transform="rotate(-8 100 151)">
+        <rect x="18" y="114" width="110" height="121" fill="#fbefbb" />
+        <text x="34" y="141" fill="#384860" font-size="15" font-weight="bold">
+          学习计划
+        </text>
+        {[0, 1, 2].map((i) => (
+          <path
+            d={`M36 ${160 + i * 27}l6 6 9-12m7 7h51`}
+            stroke="#59957d"
+            stroke-width="4"
+            fill="none"
+          />
+        ))}
+      </g>
+      <path
+        d="M345 243Q350 179 387 181H448Q481 180 489 243Q488 273 453 242L441 229H391Q343 276 345 243"
+        fill="#d6dff5"
+      />
+      <path stroke="#27304d" stroke-width="8" d="M367 209h28m-14-14v28" />
+      <circle cx="449" cy="214" r="7" fill="#f15f65" />
+      <circle cx="462" cy="200" r="7" fill="#559b9f" />
+    </>
+  )}
+  {scene === 'ball' && (
+    <>
+      <path fill="#ffcc91" d="M0 0H520V276H0Z" />
+      <path fill="#ffe5b4" d="M0 0H164L0 167ZM200 0H298L0 258V196Z" />
+      <path d="M65 121H450L531 278H-8Z" fill="#238f83" stroke="white" stroke-width="6" />
+      <path stroke="white" stroke-width="3" d="M261 122v155" />
+      <path fill="#194f5c" d="M26 117H490V183H26Z" />
+      {Array.from({ length: 45 }, (_, i) => (
+        <path stroke="#80b5b5" d={`M${40 + i * 10} 121v62`} />
+      ))}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path stroke="#80b5b5" d={`M36 ${126 + i * 10}h447`} />
+      ))}
+      <path stroke="white" stroke-width="6" d="M26 117H490" />
+      <g transform="rotate(32 142 171)">
+        <rect x="114" y="159" width="180" height="32" rx="8" fill="#d89458" />
+        <ellipse cx="127" cy="173" rx="71" ry="62" fill="#283746" />
+        <ellipse cx="124" cy="166" rx="71" ry="60" fill="#e45b39" />
+      </g>
+      <circle class="ball" cx="155" cy="35" r="18" fill="#fff" />
+      <g transform="rotate(-5 404 208)">
+        {['哲学', '历史', '文学'].map((label, i) => (
+          <g>
+            <rect
+              x={327 + i * 7}
+              y={223 - i * 32}
+              width="137"
+              height="32"
+              rx="5"
+              fill={['#223c52', '#efad55', '#fff2d5'][i]}
+            />
+            <text
+              x="377"
+              y={245 - i * 32}
+              font-size="16"
+              fill={i ? '#60352a' : 'white'}
+              font-weight="bold"
+            >
+              {label}
+            </text>
+            <path stroke="#da7645" stroke-width="4" d={`M${340 + i * 7} ${227 - i * 32}v24`} />
+          </g>
+        ))}
+      </g>
+    </>
+  )}
+  {scene === 'map' && (
+    <>
+      <path fill="#a1c987" d="M0 0H520V276H0Z" />
+      <path
+        d="M-10 80H520M124 0V281M275 0V276M0 212H520M399 0V145H520"
+        fill="none"
+        stroke="#fef2cc"
+        stroke-width="25"
+      />
+      <rect x="9" y="99" width="95" height="95" rx="44" fill="#cd8059" />
+      <rect
+        x="23"
+        y="110"
+        width="67"
+        height="70"
+        rx="32"
+        fill="#5a9a62"
+        stroke="#fff9d7"
+        stroke-width="3"
+      />
+      {[
+        [19, 15],
+        [158, 18],
+        [308, 103],
+        [404, 158],
+        [156, 228],
+      ].map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <path d="M0 0H79V42H0Z" fill="#fcf0ce" />
+          <path d="M-5 28V-3H84V28Z" fill="#dc835a" />
+          <path d="M8 35h64" stroke="#806851" stroke-width="6" stroke-dasharray="9 6" />
+        </g>
+      ))}
+      <path
+        class="trail"
+        d="M53 212H104Q124 212 124 192V102Q124 80 146 80H252Q275 80 275 102V187Q275 212 301 212H401"
+        stroke="#197054"
+        stroke-width="6"
+        fill="none"
+        stroke-dasharray="11 6"
+      />
+      <circle cx="53" cy="212" r="10" fill="#197054" />
+      <path d="M401 213Q339 137 401 132Q463 137 401 213Z" fill="#cd4931" />
+      <circle cx="401" cy="161" r="11" fill="white" />
+      {[
+        [148, 121, '报到处'],
+        [349, 38, '取件点'],
+        [372, 226, '宿舍'],
+      ].map(([x, y, label]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <rect width="92" height="35" rx="7" fill="#214a40" />
+          <text x="46" y="24" text-anchor="middle" font-size="18" fill="white">
+            {label}
+          </text>
+        </g>
+      ))}
+      {[165, 197, 229].map((x) => (
+        <circle cx={x} cy="178" r="16" fill="#3b8458" />
+      ))}
+    </>
+  )}
+</svg>
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    border-radius: 18px;
+  }
+  svg svg {
+    width: 331px;
+    border-radius: 0;
+  }
+  :global(.dark) svg {
+    filter: brightness(0.88);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ball {
+      animation: bounce 0.78s ease-in alternate infinite;
+    }
+    .train {
+      animation: ride 14s ease-in-out infinite;
+    }
+    .player {
+      animation: jump 3s ease-in-out infinite;
+    }
+    .trail {
+      animation: route 3s linear infinite;
+    }
+    @keyframes bounce {
+      to {
+        translate: 0 57px;
+      }
+    }
+    @keyframes ride {
+      0%,
+      20% {
+        translate: 0;
+      }
+      55% {
+        translate: 570px;
+      }
+      55.01% {
+        translate: -390px;
+      }
+      90%,
+      100% {
+        translate: 0;
+      }
+    }
+    @keyframes jump {
+      0%,
+      30%,
+      100% {
+        translate: 0;
+      }
+      52% {
+        translate: 60px -52px;
+      }
+      70%,
+      88% {
+        translate: 115px 10px;
+      }
+      92% {
+        opacity: 0;
+      }
+      93% {
+        translate: 0;
+        opacity: 0;
+      }
+    }
+    @keyframes route {
+      to {
+        stroke-dashoffset: -68;
+      }
+    }
+  }
+</style>

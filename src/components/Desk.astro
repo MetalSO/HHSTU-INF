@@ -1,7 +1,7 @@
 <div class="desk">
   <svg viewBox="0 0 660 490" role="img" aria-label="书桌上的笔记本电脑和小黑猫，窗外是黄科大的教学楼">
     <defs>
-      <linearGradient id="sky" x2="0" y2="1">
+      <linearGradient id="sky" x2="0" y2=".56">
         <stop stop-color="var(--sky)" />
         <stop offset="1" stop-color="var(--horizon)" />
       </linearGradient>
@@ -13,16 +13,31 @@
     <rect x="96" y="14" width="492" height="344" rx="44" fill="#fffef5" />
     <g clip-path="url(#frame)">
       <rect width="640" height="365" fill="url(#sky)" />
-      <circle cx="458" cy="91" r="32" fill="#fff4b1" />
+      <g class="sun" transform="translate(458 91)">
+        <circle r="50" fill="#ffea86" opacity=".25" />
+        <circle r="31" fill="#fff4b1" />
+      </g>
       <g class="stars" fill="white">
-        <circle cx="446" cy="80" r="30" fill="var(--sky)" />
+        <path class="moon" fill="#fff6cc" d="M8 -29A31 31 0 1 0 29 11A27 27 0 0 1 8 -29" />
         {Array.from({ length: 23 }, (_, i) => (
           <circle cx={122 + i * 20} cy={40 + ((i * 47) % 109)} r={(i % 3) + 0.6} />
         ))}
       </g>
       <g class="vista">
-        <g class="clouds" fill="white" opacity=".8">
-          <path d="M124 120q2-20 32-19a37 37 0 0 1 72-2q32-3 38 21ZM363 145q2-15 26-12a24 24 0 0 1 47 1q24-3 28 11Z" />
+        <g fill="white" opacity="var(--mist,.82)">
+          {[0, 1].map((i) => (
+            <g transform={`translate(${i * 600} 0)`}>
+              <g class="clouds">
+                <path d="M42 124q2-20 32-19a37 37 0 0 1 72-2q32-3 38 21Z" />
+                <path d="M381 88q2-15 26-12a24 24 0 0 1 47 1q24-3 28 11Z" />
+              </g>
+              <path
+                class="wisps"
+                d="M165 67q12-22 34-13q24-20 41 3l36 10ZM370 147q12-20 41-10q25-29 51 1l42 9Z"
+                opacity=".64"
+              />
+            </g>
+          ))}
         </g>
         <path fill="#87b8a9" d="M80 216Q180 133 308 205T610 158V355H80Z" />
         <g fill="#fff5d9">
@@ -36,7 +51,7 @@
           <text x="318" y="192" fill="#963e2e" font-size="13" font-weight="bold" text-anchor="middle">
             黄河科技学院
           </text>
-          <path fill="#608b88" d="M270 206H366V300H270Z" />
+          <path fill="var(--glass)" d="M270 206H366V300H270Z" />
           {[278, 301, 324, 347].map((x) => (
             <rect x={x} y="203" width="10" height="88" />
           ))}
@@ -170,9 +185,47 @@
     desk.classList.toggle('on', on)
     lamp.setAttribute('aria-pressed', String(on))
   }
+  // Beijing clock hours. Blend sky, horizon and campus lighting between keyframes.
+  const palette: [number, string, string, number][] = [
+    [0, '#17254e', '#516795', 1],
+    [5, '#273665', '#9d789f', 1],
+    [6, '#98b6e6', '#ffab81', 0.3],
+    [8, '#93d6f3', '#fff5cc', 0],
+    [12, '#67c1f0', '#efffe0', 0],
+    [16, '#90cef5', '#ffedc3', 0],
+    [17.5, '#ef8a82', '#ffce53', 0.05],
+    [18.5, '#775696', '#ff9948', 0.42],
+    [20, '#25386a', '#657cb2', 1],
+    [24, '#17254e', '#516795', 1],
+  ]
+  const sun = desk.querySelector('.sun')!
+  const moon = desk.querySelector('.moon')!
+  function orbit(object: Element, progress: number) {
+    object.setAttribute(
+      'transform',
+      `translate(${130 + 418 * progress} ${180 - 112 * Math.sin(Math.PI * progress)})`,
+    )
+    object.setAttribute('opacity', String(Math.max(0, Math.min(1, progress * 12, (1 - progress) * 12))))
+  }
   function tick() {
     clock.textContent = format.format(new Date())
-    const hour = Number(clock.textContent.slice(0, 2))
+    const [h, m, s] = clock.textContent.split(':').map(Number)
+    const hour = h + m / 60 + s / 3600
+    const i = palette.findIndex(([time]) => time > hour)
+    const start = palette[i - 1],
+      end = palette[i]
+    const t = (hour - start[0]) / (end[0] - start[0])
+    const night = start[3] + (end[3] - start[3]) * t
+    const mix = (a: string, b: string, fraction: number) =>
+      `color-mix(in srgb, ${a}, ${b} ${fraction * 100}%)`
+    desk.style.setProperty('--sky', mix(start[1], end[1], t))
+    desk.style.setProperty('--horizon', mix(start[2], end[2], t))
+    desk.style.setProperty('--glass', mix('#629fa3', '#ffe49a', night))
+    desk.style.setProperty('--shade', String(night * 0.43))
+    desk.style.setProperty('--mist', String(0.84 - night * 0.68))
+    desk.style.setProperty('--night', String(night))
+    orbit(sun, (hour - 5.5) / 13.5)
+    orbit(moon, ((hour + 6) % 24) / 12)
     const period = hour < 5 || hour >= 19 ? 'night' : hour < 8 ? 'dawn' : hour < 17 ? 'day' : 'sunset'
     if (desk.dataset.period !== period) {
       desk.dataset.period = period
@@ -216,33 +269,15 @@
     --shade: 0;
     --glass: #629fa3;
   }
-  .desk[data-period='dawn'] {
-    --sky: #aed6fa;
-    --horizon: #ffddb0;
-    --shade: 0.05;
-  }
-  .desk[data-period='sunset'] {
-    --sky: #f89d8c;
-    --horizon: #ffeab3;
-    --shade: 0.12;
-    --glass: #ffd786;
-  }
-  .desk[data-period='night'] {
-    --sky: #23335c;
-    --horizon: #778cb8;
-    --shade: 0.32;
-    --glass: #ffdc83;
-  }
   svg {
     width: 100%;
     display: block;
   }
-  .stars,
   .beam {
     opacity: 0;
   }
-  [data-period='night'] .stars {
-    opacity: 1;
+  .stars {
+    opacity: var(--night, 0);
   }
   .on .beam {
     opacity: 0.56;
@@ -326,10 +361,63 @@
       animation: sway 3.5s ease-in-out infinite alternate;
     }
     .leaves {
-      animation: sway 6s ease-in-out infinite alternate;
+      animation: rustle 6s ease-in-out infinite alternate;
+    }
+    @keyframes rustle {
+      to {
+        rotate: 5deg;
+      }
     }
     .clouds {
-      animation: drift 22s ease-in-out infinite alternate;
+      animation: drift 38s linear -6s infinite;
+    }
+    .wisps {
+      animation: drift 66s linear -22s infinite;
+    }
+    .head {
+      animation: curious 9s ease-in-out infinite;
+    }
+    [data-period='night'] .head {
+      animation: nap 4s ease-in-out infinite;
+    }
+    .stars circle:nth-child(3n) {
+      animation: sparkle 3s ease-in-out infinite alternate;
+    }
+    .stars circle:nth-child(3n + 1) {
+      animation: sparkle 2s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes sparkle {
+      to {
+        opacity: 0.15;
+      }
+    }
+    @keyframes nap {
+      50% {
+        translate: 0 7px;
+        rotate: 4deg;
+      }
+    }
+    @keyframes curious {
+      0%,
+      32%,
+      65%,
+      100% {
+        translate: 0 0;
+        rotate: 0deg;
+      }
+      12%,
+      82% {
+        translate: 0 4px;
+      }
+      40%,
+      48% {
+        translate: -6px -7px;
+        rotate: -13deg;
+      }
+      54% {
+        translate: 3px -3px;
+        rotate: 6deg;
+      }
     }
     .desk:has(.pet:hover) .tail {
       animation-duration: 1s;
@@ -352,12 +440,12 @@
     }
     @keyframes sway {
       to {
-        transform: rotate(7deg);
+        transform: rotate(-12deg);
       }
     }
     @keyframes drift {
       to {
-        translate: 55px 0;
+        translate: -600px 0;
       }
     }
   }
