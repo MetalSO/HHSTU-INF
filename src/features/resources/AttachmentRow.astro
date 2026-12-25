@@ -1,0 +1,40 @@
+---
+import Button from '../../components/ui/Button.astro'
+import type { files } from '../../lib/attachments'
+import type { Resource } from './filter'
+interface Props {
+  f: (typeof files)[number]
+}
+const { f } = Astro.props
+const resource: Omit<Resource, 'path'> = {
+  id: f.id,
+  title: f.name,
+  tags: [],
+  date: '',
+  search: [f.type, f.category].join(' '),
+}
+---
+
+<div class="asset">
+  <a
+    class="file-row"
+    data-resource={JSON.stringify(resource)}
+    data-category={f.category}
+    href={f.url}
+    download
+  >
+    <span>{f.type}</span>
+    <div>
+      {f.name}
+      <small>
+        {f.category} · {f.size} KB
+      </small>
+    </div>
+    <b>↓</b>
+  </a>
+  {f.type === 'PDF' && (
+    <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener">
+      预览
+    </Button>
+  )}
+</div>

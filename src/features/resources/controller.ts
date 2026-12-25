@@ -1,8 +1,12 @@
 import { el, decodeHash } from '../../scripts/dom'
-import { search, matches, type Hit } from '../search/engine'
-import { readState, writeState, pageRange, pageSize, sortArticles, type ResourceState } from './state'
+import { search, type Hit } from '../search/engine'
+import { readState, writeState, pageSize, type ResourceState } from './state'
 
-const base = document.body.dataset.base + 'resources/'
+import { loadCollection, readCollection } from './collection'
+import { filterResources } from './filter'
+
+const site = document.body.dataset.base!
+const base = site + 'resources/'
 const course = el('.shelf').dataset.course!
 const categories = document.querySelector<HTMLElement>('.categories')
 const query = el<HTMLInputElement>('#resource-query')
@@ -18,25 +22,7 @@ let version = 0
 let timer: number
 let loading: Promise<void> | undefined
 
-// Only fetch the cross-course collection when someone searches from the directory.
-async function loadAll() {
-  const res = await fetch(base + 'all/')
-  if (!res.ok) throw Error('Resource collection unavailable')
-  const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
-  const source = doc.querySelector('.collection')
-  if (!source) throw Error('Missing collection')
-  collection.replaceChildren(...source.children)
-}
-function entries() {
-  return [...collection.querySelectorAll<HTMLAnchorElement>('[data-category]')].map((node) => ({
-    node,
-    path: node.getAttribute('href')!.split('#')[0],
-    labels: JSON.parse(node.dataset.tags || '[]') as string[],
-    date: node.querySelector('time')?.dateTime ?? '',
-    title: node.querySelector('h2')?.textContent ?? '',
-  }))
-}
-let items = entries()
+let { items, nodes } = readCollection(collection, site)
 function busy(value: boolean) {
   for (const area of document.querySelectorAll<HTMLElement>(
     '.collection,.grid,.attachments,.pagination',
@@ -56,30 +42,18 @@ function persist() {
 let hits: Hit[] = []
 let warning = ''
 function render() {
-  const byPath = new Map<string, Hit>()
-  for (const hit of hits) {
-    const url = document.body.dataset.base + hit.path
-    if (!byPath.has(url) || !hit.chapter) byPath.set(url, hit)
-  }
-  const articles = sortArticles(
-    items.filter((item) => item.date),
-    state.sort,
+  const { articles, visible, anchors, count, page, pages, start, end } = filterResources(
+    items,
+    state,
+    hits,
   )
-  el('.grid').replaceChildren(...articles.map((a) => a.node))
-  const sorted = [...articles, ...items.filter((item) => !item.date)]
-  const filtered = sorted.filter(({ node, labels, path, date }) => {
-    const hit = byPath.get(path)
-    if (date) node.setAttribute('href', path + (hit?.chapter ? '#' + hit.anchor : ''))
-    return (
-      (!state.tag || labels.includes(state.tag)) &&
-      (hit || matches(node.dataset.search + ' ' + labels.join(' '), state.q.trim().toLowerCase()))
-    )
-  })
-  const count = filtered.length
-  const { page, pages, start, end } = pageRange(count, state.page)
   state.page = page
-  const visible = new Set(filtered.slice(start, end))
-  for (const item of items) item.node.hidden = !visible.has(item)
+  el('.grid').replaceChildren(...articles.map((a) => nodes.get(a.id)!))
+  for (const item of items) {
+    const node = nodes.get(item.id)!
+    node.hidden = !visible.has(item.id)
+    if (item.date) node.href = site + item.path + (anchors.get(item.path) ?? '')
+  }
   el('.grid').hidden = !collection.querySelector('.card:not([hidden])')
   el('.attachments').hidden = !collection.querySelector('.file-row:not([hidden])')
   el('.empty').hidden = count > 0
@@ -119,9 +93,9 @@ function update(change: Partial<ResourceState>, delay = 0) {
   async function run() {
     try {
       if (!course && !items.length) {
-        await (loading ??= loadAll())
+        await (loading ??= loadCollection(collection, base + 'all/'))
         if (stale()) return
-        items = entries()
+        ;({ items, nodes } = readCollection(collection, site))
         busy(true)
       }
       const result = q ? await search(q, stale) : { hits: [], warning: '' }
@@ -145,7 +119,7 @@ function restore() {
   if (!course) {
     const hash = decodeHash()
     const target = [...document.querySelectorAll<HTMLAnchorElement>('[data-tag]')].find(
-      (a) => a.id === hash || JSON.parse(a.dataset.aliases ?? "[]").includes(hash),
+      (a) => a.id === hash || JSON.parse(a.dataset.aliases ?? '[]').includes(hash),
     )
     if (target || url.hash === '#all' || url.searchParams.has('page')) {
       url.pathname = target?.pathname ?? base + 'all/'

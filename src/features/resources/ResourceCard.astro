@@ -1,0 +1,31 @@
+---
+import Cover from '../../components/library/Cover.astro'
+import type { Post } from '../../lib/catalog'
+import type { Resource } from './filter'
+interface Props {
+  p: Post
+}
+const { p } = Astro.props
+const resource: Omit<Resource, 'path'> = {
+  id: p.id,
+  title: p.title,
+  tags: p.tags,
+  date: p.date,
+  search: [p.summary, p.category, p.date].join(' '),
+}
+---
+
+<a class="card" data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
+  <div class="artwork">
+    <Cover {...p.cover} />
+  </div>
+  <div class="info">
+    <small>{p.category}</small>
+    <h2>{p.title}</h2>
+    <p>{p.summary}</p>
+    <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
+    <b class="read-action" aria-hidden="true">
+      ↗
+    </b>
+  </div>
+</a>

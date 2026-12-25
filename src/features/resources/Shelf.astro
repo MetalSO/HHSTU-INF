@@ -1,7 +1,8 @@
 ---
 import SearchField from '../../components/search/SearchField.astro'
 import Button from '../../components/ui/Button.astro'
-import Cover from '../../components/library/Cover.astro'
+import ResourceCard from './ResourceCard.astro'
+import AttachmentRow from './AttachmentRow.astro'
 import { base } from '../../lib/routes'
 import { categories } from '../../lib/courses'
 import { resourcesFor } from '../../lib/catalog'
@@ -72,54 +73,13 @@ const resources = [...posts, ...files]
         <>
           <div class="grid">
             {posts.map((p) => (
-              <a
-                class="card"
-                data-search={[p.title, p.summary, p.category, p.date].join(' ')}
-                data-category={p.category}
-                data-tags={JSON.stringify(p.tags)}
-                href={p.url}
-              >
-                <div class="artwork">
-                  <Cover {...p.cover} />
-                </div>
-                <div class="info">
-                  <small>{p.category}</small>
-                  <h2>{p.title}</h2>
-                  <p>{p.summary}</p>
-                  <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
-                  <b class="read-action" aria-hidden="true">
-                    ↗
-                  </b>
-                </div>
-              </a>
+              <ResourceCard p={p} />
             ))}
           </div>
           <details class="attachments" open hidden={!files.length}>
             <summary>配套资料</summary>
             {files.map((f) => (
-              <div class="asset">
-                <a
-                  class="file-row"
-                  data-search={[f.name, f.type, f.category].join(' ')}
-                  data-category={f.category}
-                  href={f.url}
-                  download
-                >
-                  <span>{f.type}</span>
-                  <div>
-                    {f.name}
-                    <small>
-                      {f.category} · {f.size} KB
-                    </small>
-                  </div>
-                  <b>↓</b>
-                </a>
-                {f.type === 'PDF' && (
-                  <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener">
-                    预览
-                  </Button>
-                )}
-              </div>
+              <AttachmentRow f={f} />
             ))}
           </details>
         </>

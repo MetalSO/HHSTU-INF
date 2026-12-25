@@ -1,11 +1,8 @@
+import { matches } from './matches'
 import { tokens } from '../../lib/tokens.mjs'
 const base = document.body.dataset.base!
 export type Hit = Record<'path' | 'title' | 'chapter' | 'anchor' | 'category' | 'tags' | 'text', string>
 type Result = { data: () => Promise<{ meta: Hit }> }
-export function matches(text: string, q: string) {
-  return q.split(/\s+/).every((w) => text.toLowerCase().includes(w))
-}
-
 export async function search(q: string, stale: () => boolean, direct?: Set<string | null>) {
   const hits: Hit[] = []
   let failed = false

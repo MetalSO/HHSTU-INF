@@ -1,5 +1,6 @@
 import { el } from '../../scripts/dom'
-import { search, matches } from './engine'
+import { matches } from './matches'
+import { search } from './engine'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
 
