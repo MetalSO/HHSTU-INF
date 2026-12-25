@@ -9,7 +9,7 @@ interface Props {
 const { label, lines, class: className } = Astro.props
 ---
 
-<section class:list={['hero', 'feature', className]}>
+<section class:list={['hero', 'feature', className, { panoramic: Astro.slots.has('background') }]}>
   <div class="wrap intro">
     <div>
       <div class="tag">{label}</div>
@@ -19,6 +19,7 @@ const { label, lines, class: className } = Astro.props
     </div>
     <slot name="art" />
   </div>
+  <slot name="background" />
 </section>
 
 <style>
@@ -43,6 +44,14 @@ const { label, lines, class: className } = Astro.props
     letter-spacing: -0.055em;
     line-height: 1.23;
     font-weight: 800;
+  }
+  .panoramic .intro {
+    z-index: 1;
+    pointer-events: none;
+    padding-bottom: min(12vw, 190px);
+  }
+  .panoramic .intro > div {
+    pointer-events: auto;
   }
   h1 span {
     display: block;
@@ -75,6 +84,9 @@ const { label, lines, class: className } = Astro.props
       padding: 118px 0 36px;
       align-content: center;
       gap: clamp(14px, 5vh, 54px);
+    }
+    .panoramic .intro {
+      padding-bottom: 53vw;
     }
     .feature h1 {
       font-size: clamp(36px, 10vw, 56px);

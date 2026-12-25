@@ -11,6 +11,12 @@ test('illustrated pages fill the viewport and share typography', async ({ page }
       await page.goto(path)
       const hero = page.locator('.hero')
       expect((await hero.boundingBox())!.height).toBeGreaterThanOrEqual(844)
+      if (path === './') {
+        const art = (await hero.locator('.landscape').boundingBox())!
+        expect(art.x + art.width).toBeCloseTo(width, 0)
+        expect(art.y + art.height).toBeCloseTo((await hero.boundingBox())!.height, 0)
+        await expect(hero.locator('.landscape')).toHaveCSS('overflow', 'visible')
+      }
       const type = await hero.locator('h1, p').evaluateAll(nodes => nodes.map(node => {
         const style = getComputedStyle(node)
         return [style.fontFamily, style.fontSize, style.fontWeight, style.color]
