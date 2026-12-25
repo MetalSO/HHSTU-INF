@@ -4,7 +4,7 @@ import { base } from '../../lib/catalog'
 
 <div class="panorama" style={`--sky: url("${base}academic-hall.webp")`}>
   <div class="landscape">
-    <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="树荫下，戴猫耳发箍的少女坐在长椅上微笑着读书，黑猫趴在她肩头熟睡，远处是黄科大学术报告厅" fetchpriority="high" />
+    <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="树荫下，戴猫耳发箍的少女坐在长椅上微笑着读《星星之火，可以燎原》，黑猫趴在她肩头熟睡，远处是黄科大学术报告厅" fetchpriority="high" />
     <button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
       <span aria-hidden="true">喵！</span>
     </button>
@@ -41,12 +41,6 @@ import { base } from '../../lib/catalog'
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(#fafff7e6, #fafff78c 8%, transparent 15%),
-      linear-gradient(90deg, #fafff7d9 0%, #fafff7c9 22%, transparent 48%);
-  }
-  :global(.dark) .panorama::after {
-    background: linear-gradient(#081f28db, transparent 35%),
-      radial-gradient(ellipse 70% 85% at 5% 45%, #092522fa, #092522c9 50%, transparent 85%), #09233855;
   }
   /* Anchor the hit area to the painted cat, including when the scene is cropped. */
   button {
@@ -63,6 +57,19 @@ import { base } from '../../lib/catalog'
   }
   span { display: none; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); background: white; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
   [aria-pressed=true] span { display: block }
+  @media (min-width: 761px) {
+    /* Crop the artwork and its interactive cat together inside the right three quarters. */
+    .panorama {
+      left: 25%;
+      overflow: clip;
+      mask-image: linear-gradient(90deg, transparent, black 24%);
+    }
+    .landscape { width: clamp(100%, 151cqh, 130%) }
+    .panorama::after { background: linear-gradient(#fafff7dc, transparent 18%) }
+    :global(.dark) .panorama::after {
+      background: linear-gradient(#081f28db, transparent 35%), linear-gradient(90deg, #092522ed, transparent 43%), #09233855;
+    }
+  }
   @media (max-width: 760px) {
     .landscape { width: clamp(100%, 98cqh, 186%) }
     img { mask-image: linear-gradient(transparent, black 14%) }

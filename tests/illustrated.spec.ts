@@ -12,6 +12,8 @@ test('illustrated pages fill the viewport with distinct homepage typography', as
       const hero = page.locator('.hero')
       expect((await hero.boundingBox())!.height).toBeGreaterThanOrEqual(844)
       if (path === './') {
+        const frame = (await hero.locator('.panorama').boundingBox())!
+        expect(frame.width).toBeCloseTo(width > 760 ? width * 0.75 : width, 0)
         const art = (await hero.locator('.landscape').boundingBox())!
         expect(art.x + art.width).toBeCloseTo(width, 0)
         expect(art.y + art.height).toBeCloseTo((await hero.boundingBox())!.height, 0)

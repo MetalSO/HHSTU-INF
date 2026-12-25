@@ -92,10 +92,12 @@ const guides = [
     color: var(--fg);
   }
   .welcome {
-    min-height: max(100svh, 56.28vw);
+    background: #fafff7;
+    min-height: max(100svh, 50vw);
     color: var(--ink);
     padding: max(112px, 16svh) 0 17svh 10vw;
   }
+  :global(.dark) .welcome { background: #092522 }
   .welcome::before { display: none }
   .copy { position: relative; width: min(41vw, 540px) }
   .welcome p {
