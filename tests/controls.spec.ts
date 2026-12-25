@@ -114,8 +114,11 @@ test('press cancellation, campus illustration and reduced motion', async ({page}
   const panorama = page.locator('.landscape')
   await panorama.scrollIntoViewIfNeeded()
   await expect(panorama).toHaveCSS('animation-name','daylight')
+  const leaf = panorama.locator('.breeze svg').first()
+  await expect(leaf).toHaveCSS('animation-name', 'flutter')
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(panorama).toHaveCSS('animation-name','none')
+  await expect(leaf).toBeHidden()
   await expect(page.locator('.halo')).toBeHidden()
 })
 
