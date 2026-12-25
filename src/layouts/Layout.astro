@@ -2,7 +2,7 @@
 import SearchIcon from '../components/search/SearchIcon.astro'
 import SearchDialog from '../components/search/SearchDialog.astro'
 import Button from '../components/ui/Button.astro'
-import HomeFooter from '../components/home/HomeFooter.astro'
+import SiteFooter from '../components/SiteFooter.astro'
 import '../styles/global.css'
 import '../styles/motion.css'
 import { base } from '../lib/catalog'
@@ -64,7 +64,7 @@ const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWit
       </nav>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
-    {current === base && <HomeFooter sections={sections} />}
+    {sections.some(([, href]) => href === Astro.url.pathname) && <SiteFooter sections={sections} />}
     <SearchDialog />
     <script>
       import '../scripts/layout'

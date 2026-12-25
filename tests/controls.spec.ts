@@ -159,16 +159,19 @@ test('home inscription, matching cat logos and latest publication shortcut', asy
   await expect(page.locator('.record:visible')).toHaveCount(await records.count())
 })
 
-test('home overview describes every navigation destination', async ({ page }) => {
+test('shared footer links all six navigation pages and opens search', async ({ page }) => {
   await page.goto('./')
-  const links = page.locator('.overview a')
-  const tabs = page.locator('.tabs a')
-  await expect(links).toHaveCount(await tabs.count())
-  for (const [i, link] of (await links.all()).entries()) {
-    await expect(link).toHaveAttribute('href', (await tabs.nth(i).getAttribute('href'))!)
-    await expect(link.locator('h3')).toContainText(await tabs.nth(i).innerText())
-    await expect(link.locator('p')).not.toBeEmpty()
+  const footer = page.getByRole('contentinfo')
+  const paths = await page.locator('.tabs a').evaluateAll(links => links.map(a => a.getAttribute('href')))
+  for (const path of paths) {
+    await footer.locator(`section a[href="${path}"]`).click()
+    await expect(page).toHaveURL(new URL(path!, page.url()).href)
+    await expect(footer.locator('time')).toHaveText(/\d{2}:\d{2}:\d{2}/)
+    await expect(footer.locator('section a')).toHaveCount(7)
   }
-  await links.nth(2).click()
-  await expect(page).toHaveURL(/campus\/$/)
+  const search = footer.getByRole('button', { name: '文章搜索' })
+  await search.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(search).toBeFocused()
 })

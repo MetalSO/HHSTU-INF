@@ -1,0 +1,94 @@
+---
+import CampusLine from './CampusLine.astro'
+import { base } from '../lib/catalog'
+interface Props { sections: string[][] }
+const [home, resources, campus, faq, about, contact] = Astro.props.sections
+const groups = [
+  { title: '探索校园', links: [home, campus, faq] },
+  { title: '学习资源', links: [resources] },
+  { title: '关于本站', links: [['关于我', about[1]], contact, ['GitHub ↗', 'https://github.com/MetalSO']] },
+]
+---
+<footer>
+  <CampusLine />
+  <div class="wrap">
+    <div class="directory">
+      <div class="brand">
+        <a href={base}>
+          <img src={base + 'cat-small.webp'} alt="" width="42" height="42" />
+          黄科大 <small>HHSTU</small>
+        </a>
+        <p>黄河科技学院校园指南、<br />课程资料与学习笔记。</p>
+      </div>
+      {groups.map(({ title, links }) => (
+        <section>
+          <h2>{title}</h2>
+          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+          {links.includes(resources) && <button type="button" hidden data-open-search aria-haspopup="dialog">文章搜索</button>}
+        </section>
+      ))}
+    </div>
+    <div class="credits">
+      <span>© {new Date().getFullYear()} HHSTU · MetalSO</span>
+      <span class="clock" hidden>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" /><path d="M10 5v5l4 2" />
+        </svg>
+        北京时间 <time></time>
+      </span>
+      <a class="back" href="#main">回到顶部 <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+<script>
+  const time = document.querySelector('footer time')!
+  const format = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', timeStyle: 'medium' })
+  const tick = () => { time.textContent = format.format(new Date()) }
+  tick()
+  time.parentElement!.hidden = false
+  setInterval(tick, 1000)
+  document.querySelector<HTMLAnchorElement>('footer .back')!.onclick = (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    document.querySelector('main')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+</script>
+<style>
+  footer {
+    --forest: #124c3c;
+    background: var(--forest);
+    color: #c4ddd2;
+    font: 15px/1.6 'Source Han Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  }
+  :global(.dark) footer { --forest: #0b332b }
+  .directory { display: grid; grid-template-columns: 5fr 2.4fr 2.4fr 2fr; padding: 36px 0 42px; gap: 20px }
+  .brand a { display: inline-flex; align-items: center; gap: 10px; color: white; font-size: 24px; font-weight: bold }
+  .brand img { background: #e5f3e9; border-radius: 50% }
+  small { font: bold 18px Arial; letter-spacing: -.6px }
+  p { margin: 14px 0 0; line-height: 1.9; color: inherit }
+  h2 { margin: 6px 0 12px; font-size: 17px; color: white }
+  button { cursor: pointer; background: none; border: none; color: inherit; padding: 0; font: inherit }
+  section a, button:not([hidden]) { display: block; width: fit-content; line-height: 36px }
+  footer :is(a,button):is(:hover,:focus-visible) { color: white; text-decoration: underline; text-underline-offset: 5px }
+  footer :focus-visible { outline: 2px solid #e5f3e9; outline-offset: 3px }
+  .credits { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #ffffff38; font-size: 13px; padding: 16px 0 24px }
+  .clock:not([hidden]), .back { display: flex; align-items: center; gap: 8px }
+  .clock time { color: inherit; font: inherit; font-variant-numeric: tabular-nums }
+  .back { color: white; min-height: 44px }
+  .back span { font-size: 20px }
+  @media(max-width: 760px) {
+    .directory { grid-template-columns: 1fr 1fr; padding: 24px 0; gap: 16px }
+    .brand, section:last-child { grid-column: 1/-1 }
+    .brand a { font-size: 21px }
+    p { margin-top: 6px; font-size: 14px }
+    p { text-wrap: balance }
+    br { display: none }
+    h2 { margin-bottom: 4px }
+    section a, button:not([hidden]) { line-height: 44px }
+    section:last-child { display: flex; gap: 24px }
+    section:last-child h2 { display: none }
+    .credits { flex-wrap: wrap; gap: 8px; padding-top: 8px }
+    .credits > span:first-child { order: 1; width: 100% }
+  }
+</style>

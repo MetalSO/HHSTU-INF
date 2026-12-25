@@ -1,0 +1,52 @@
+---
+const trees = [0, 45, 74, 134, 242, 310, 355, 395, 735, 779, 890, 1010, 1100, 1142, 1194]
+---
+<div class="sky" aria-hidden="true">
+  <svg viewBox="0 0 1200 158" fill="currentColor">
+    <defs>
+      <g id="grove">
+        <path d="M-2 0v-24q-20-2-12-22 0-17 14-19 13 0 14 18 9 19-12 23V0Z"/>
+      </g>
+      <g id="hall">
+        <path d="M0 0h154v56H0zM-5-5h164v7H-5z"/>
+        <path stroke="var(--sky)" stroke-width="10" stroke-dasharray="6 6" d="M9 13h140M9 31h140"/>
+      </g>
+      <g id="lamp">
+        <path stroke="currentColor" stroke-width="3" fill="none" d="M0 0v-50q0-11 12-11"/>
+        <path d="M5-58q6-10 14 0Z"/>
+      </g>
+    </defs>
+    <path opacity=".24" d="M0 80q170 67 320 15T670 97Q800 117 954 71T1200 86v72H0Z"/>
+    <g opacity=".52">
+      <use href="#hall" x="110" y="89"/><use href="#hall" x="932" y="88"/>
+      {trees.map(x => <use href="#grove" transform={`translate(${x} 143) scale(${.7 + x % 13 / 16})`}/>)}
+    </g>
+    <use href="#hall" x="354" y="94"/><use href="#hall" x="558" y="94"/>
+    <path d="M505 145V52h56v93M500 54q26-16 33-35 8 20 33 35ZM532 24V4q9-3 19 1v9q-8-3-17 0v10Z"/>
+    <circle cx="533" cy="71" r="12" fill="var(--sky)"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2.5" d="m527 67 6 4 5-6" fill="none"/>
+    <path fill="var(--sky)" d="M502 86h62v3h-62zM487 111l46-18 46 18v34h-92Z"/>
+    <path d="M487 113l46-17 46 17ZM491 142v-18a6 6 0 0 1 12 0v18h6v-18a6 6 0 0 1 12 0v18h6v-18a6 6 0 0 1 12 0v18h6v-18a6 6 0 0 1 12 0v18h6v-18a6 6 0 0 1 12 0v18Z"/>
+    <path stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" d="M619 43q7 0 10 6 3-7 11-8m10-12q5 0 8 4 2-5 8-6"/>
+    <g fill="var(--forest)" color="var(--forest)">
+      <use href="#lamp" x="219" y="143"/><use href="#lamp" x="762" y="143"/>
+      {[22, 51, 111, 268, 332, 372, 712, 734, 987, 1077, 1119, 1171].map(x => <use href="#grove" transform={`translate(${x} 151) scale(${.42 + x % 7 / 10})`}/>)}
+      <path d="M0 127Q158 150 293 138T533 139Q748 149 836 138T1046 140L1200 123V158H0Z"/>
+      <g class="kitten" transform="translate(835 140)">
+        <path d="M-15 0Q-20-9-9-24q-8-3-5-20l8 6q6-2 12 0l8-6q3 17-5 20Q20-9 15 0Z"/>
+        <path class="kitten-tail" d="M10-4C28-2 38-9 33-21Q30-29 38-31" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<style>
+  .sky { --sky: #e5f3e9; color: #80b99a; background: var(--sky); overflow: hidden; padding-top: 22px }
+  :global(.dark) .sky { --sky: #204e42; color: #558f7e }
+  svg { display: block; width: 100%; min-width: 720px; position: relative; left: 50%; transform: translateX(-50%) }
+  @media(max-width: 540px) { .kitten { transform: translate(807px,141px) } }
+  @media(max-width: 420px) { svg { left: 41% } }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference) {
+    .kitten-tail { transform-origin: 10px -4px; transition: transform .4s }
+    .kitten:hover .kitten-tail { transform: rotate(-28deg) }
+  }
+</style>

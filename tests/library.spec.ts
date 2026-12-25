@@ -155,7 +155,7 @@ test('campus maps on mobile and desktop', async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 812 })
     await page.goto('resources/')
-    await page.getByRole('link', { name: '校园导航' }).click()
+    await page.getByRole('navigation').getByRole('link', { name: '校园导航' }).click()
     await expect(page.locator('.campus img')).toBeVisible()
     await page.getByRole('radio', { name: '新生路线' }).check()
     const route = page.locator('.arrival img')
@@ -263,6 +263,7 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
 
 test('resource sort, filtering and pagination', async ({ page }) => {
   await page.goto('resources/#all')
+  await expect(page).toHaveURL(/resources\/all\//)
   await expect(page.locator('footer')).toHaveCount(0)
   const total = (await (await page.request.get('resources.json')).json()).length
   await expect(page.locator('.pagination p')).toHaveText(`第 1 页 / 共 ${Math.ceil(total / 12)} 页 · 12 项/页`)
