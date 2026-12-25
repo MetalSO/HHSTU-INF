@@ -65,3 +65,11 @@ draft: true
 - 主操作用 `primary`，次操作默认 `secondary`，强对比入口用 `contrast`，筛选和分页用 `outline`，轻量工具用 `ghost`。尺寸为 `sm`、`md`（默认）、`lg`。
 - 图标按钮必须提供 `aria-label`。切换状态使用 `aria-pressed`，当前导航使用 `aria-current="page"`，不可用的按钮使用 `disabled`。事件绑定使用稳定的属性，避免依赖元素顺序。
 - 搜索框使用 `SearchField.astro`，通过 `label` 提供可访问名称，默认插槽可以放结果计数或关闭按钮。
+
+## 更新校园信息
+
+在 `content/campus/` 编辑 JSON。地图、答疑页和搜索共用同一份内容，构建时会检查字段和链接。
+
+- `maps.json` 维护地图标题、提示和扩展名。图片放在 `public/maps/`，文件名为地图 ID 加扩展名。保留现有地图 ID 和顺序，第一张为默认地图。特殊旋转或宽高比在校园页设置。
+- `stations.json` 每项按顺序填写快递公司和取件地点。
+- `faq.json` 按组维护问答。每个问题使用全页唯一且稳定的 id，path 是站点子路径下的相对地址，例如 `campus/#arrival`。
