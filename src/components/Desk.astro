@@ -1,0 +1,364 @@
+<div class="desk">
+  <svg viewBox="0 0 660 490" role="img" aria-label="书桌上的笔记本电脑和小黑猫，窗外是黄科大的教学楼">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="var(--sky)" />
+        <stop offset="1" stop-color="var(--horizon)" />
+      </linearGradient>
+      <clipPath id="frame">
+        <rect x="103" y="22" width="478" height="330" rx="38" />
+      </clipPath>
+    </defs>
+    <rect x="92" y="11" width="500" height="354" rx="49" fill="#87b69f" />
+    <rect x="96" y="14" width="492" height="344" rx="44" fill="#fffef5" />
+    <g clip-path="url(#frame)">
+      <rect width="640" height="365" fill="url(#sky)" />
+      <circle cx="458" cy="91" r="32" fill="#fff4b1" />
+      <g class="stars" fill="white">
+        <circle cx="446" cy="80" r="30" fill="var(--sky)" />
+        {Array.from({ length: 23 }, (_, i) => (
+          <circle cx={122 + i * 20} cy={40 + ((i * 47) % 109)} r={(i % 3) + 0.6} />
+        ))}
+      </g>
+      <g class="vista">
+        <g class="clouds" fill="white" opacity=".8">
+          <path d="M124 120q2-20 32-19a37 37 0 0 1 72-2q32-3 38 21ZM363 145q2-15 26-12a24 24 0 0 1 47 1q24-3 28 11Z" />
+        </g>
+        <path fill="#87b8a9" d="M80 216Q180 133 308 205T610 158V355H80Z" />
+        <g fill="#fff5d9">
+          <path d="M137 310V194H494V310Z" />
+          <path fill="#cf7954" d="M129 192l24-12h329l23 12v7H129Z" />
+          {Array.from({ length: 14 }, (_, i) => (
+            <path fill="var(--glass)" d={`M${149 + i * 24} 210h14v22h-14z m0 32h14v22h-14z`} />
+          ))}
+          <path d="M261 308V166H375V308Z" />
+          <path fill="#bd6846" d="M247 167l71-33 70 33v6H247Z" />
+          <text x="318" y="192" fill="#963e2e" font-size="13" font-weight="bold" text-anchor="middle">
+            黄河科技学院
+          </text>
+          <path fill="#608b88" d="M270 206H366V300H270Z" />
+          {[278, 301, 324, 347].map((x) => (
+            <rect x={x} y="203" width="10" height="88" />
+          ))}
+        </g>
+        {[96, 154, 207, 437, 501, 563, 610].map((x, i) => (
+          <g class="leaves">
+            <circle cx={x} cy={232 + (i % 3) * 22} r="56" fill={i % 2 ? '#479d79' : '#75bc78'} />
+            <path
+              d={`M${x} 346v-92m0 36 24-21m-24 32-21-18`}
+              stroke="#286759"
+              stroke-width="6"
+              fill="none"
+            />
+          </g>
+        ))}
+      </g>
+      <rect width="620" height="370" fill="#102b53" opacity="var(--shade)" />
+      <path d="M210 10V355M520 10V355" stroke="#fffef5" stroke-width="10" />
+    </g>
+    <rect x="76" y="342" width="536" height="18" rx="8" fill="#79a791" />
+    <rect x="72" y="337" width="544" height="14" rx="7" fill="#fffef5" />
+    <g class="top">
+      <path d="M58 374H600L657 450Q665 466 644 469H18Q-2 468 4 450Z" fill="#b87b50" />
+      <path d="M58 366H600L656 441Q664 455 644 455H18Q-2 455 5 441Z" fill="#edc794" />
+      <path d="M29 429H605M83 383H584" stroke="#dcad77" stroke-width="3" />
+      <ellipse cx="316" cy="416" rx="230" ry="18" fill="#a665433d" />
+      <g stroke="#27554b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M94 386 47 245 142 191 170 231" />
+        <circle cx="47" cy="245" r="8" fill="#f9d37e" />
+      </g>
+      <path d="M40 397Q44 363 92 367T145 397Z" fill="#17654f" />
+      <path class="beam" d="M130 252 213 216 351 410H108Z" fill="#ffe590" />
+      <ellipse cx="173" cy="239" rx="51" ry="16" fill="#fff6c9" transform="rotate(-24 173 239)" />
+      <path d="M124 258C105 188 168 167 217 217Z" fill="#168562" />
+      <path
+        d="M137 235Q137 216 152 211"
+        stroke="#83ce9e"
+        stroke-width="6"
+        fill="none"
+        stroke-linecap="round"
+      />
+      <g class="laptop">
+        <rect x="202" y="256" width="220" height="143" rx="12" fill="#132c33" />
+        <rect x="211" y="266" width="202" height="122" rx="5" fill="#25454d" />
+        <circle cx="226" cy="279" r="3" fill="#ff916c" />
+        <circle cx="237" cy="279" r="3" fill="#ffe49c" />
+        <circle cx="248" cy="279" r="3" fill="#9ee5a0" />
+        <text x="225" y="315" fill="#c9ffcb" font-size="18" font-weight="800">
+          &gt; HHSTU
+        </text>
+        {[95, 139, 66, 102].map((width, i) => (
+          <rect
+            x={i % 2 ? 242 : 226}
+            y={329 + i * 13}
+            width={width}
+            height="5"
+            rx="2"
+            fill={i % 2 ? '#80cbbc' : '#f2cf87'}
+          />
+        ))}
+        <path d="M202 397H422L447 422Q447 429 438 429H186Q177 429 177 422Z" fill="#507374" />
+        <path d="M202 397H422L447 421H177Z" fill="#c1d7c9" />
+        <path d="M214 400H410L420 410H204ZM286 413H339L342 419H282Z" fill="#6c9391" />
+      </g>
+      <g stroke-width="5" stroke-linejoin="round" fill="#fff8da">
+        <rect x="452" y="393" width="143" height="24" rx="6" stroke="#a25137" />
+        <rect x="463" y="371" width="141" height="21" rx="5" stroke="#14785d" />
+      </g>
+      <g class="cat" fill="#222534">
+        <path
+          class="tail"
+          d="M548 361C644 427 652 287 608 310"
+          fill="none"
+          stroke="#222534"
+          stroke-width="17"
+          stroke-linecap="round"
+        />
+        <path d="M475 372Q470 308 524 306Q576 300 584 372Z" />
+        <g class="head">
+          <path d="M455 316L457 257 487 278Q507 271 529 278L559 253 562 313Q569 354 509 355T455 316Z" />
+          <path fill="#de9885" d="M464 284V270L479 283ZM538 281 552 267V285Z" />
+          <g class="eyes" fill="#fee295">
+            <ellipse cx="484" cy="312" rx="10" ry="12" />
+            <ellipse cx="529" cy="312" rx="10" ry="12" />
+            <g class="pupils" fill="#222534">
+              <ellipse cx="484" cy="312" rx="4" ry="9" />
+              <ellipse cx="529" cy="312" rx="4" ry="9" />
+            </g>
+          </g>
+          <path fill="#f3baa6" d="M501 325h11l-5 5Z" />
+          <path stroke="#927e81" stroke-width="2" d="M475 326l-34-4m34 10-31 5m95-11 34-4m-34 10 31 5" />
+        </g>
+        <ellipse cx="487" cy="370" rx="16" ry="10" />
+        <ellipse cx="529" cy="370" rx="16" ry="10" />
+      </g>
+      <g transform="rotate(-19 111 424)">
+        <rect x="98" y="419" width="82" height="15" rx="6" fill="#734937" />
+        <ellipse cx="90" cy="425" rx="43" ry="22" fill="#283f42" />
+        <ellipse cx="90" cy="420" rx="43" ry="21" fill="#db6647" />
+      </g>
+      <circle cx="147" cy="436" r="13" fill="#fffbe7" />
+    </g>
+  </svg>
+  <button
+    type="button"
+    hidden
+    class="lamp"
+    aria-label="台灯"
+    aria-pressed="false"
+    title="开关台灯"
+  ></button>
+  <button type="button" hidden class="pet" aria-label="摸摸小黑猫" title="摸摸小黑猫"></button>
+  <div class="caption">
+    <span>河南 · 郑州</span>
+    <span>
+      北京时间 <time></time>
+    </span>
+  </div>
+</div>
+<script>
+  const desk = document.querySelector<HTMLElement>('.desk')!
+  const lamp = desk.querySelector('button')!
+  const pet = desk.querySelector<HTMLButtonElement>('.pet')!
+  const clock = desk.querySelector('time')!
+  const format = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    timeStyle: 'medium',
+    hourCycle: 'h23',
+  })
+  function light(on: boolean) {
+    desk.classList.toggle('on', on)
+    lamp.setAttribute('aria-pressed', String(on))
+  }
+  function tick() {
+    clock.textContent = format.format(new Date())
+    const hour = Number(clock.textContent.slice(0, 2))
+    const period = hour < 5 || hour >= 19 ? 'night' : hour < 8 ? 'dawn' : hour < 17 ? 'day' : 'sunset'
+    if (desk.dataset.period !== period) {
+      desk.dataset.period = period
+      light(period === 'night' || period === 'sunset')
+    }
+  }
+  tick()
+  setInterval(tick, 1000)
+  lamp.hidden = pet.hidden = false
+  lamp.onclick = () => light(!desk.classList.contains('on'))
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)')
+  const head = desk.querySelector<SVGGElement>('.head')!
+  pet.onclick = () => {
+    if (!reduced.matches)
+      head.animate(
+        [
+          { transform: 'none' },
+          { transform: Math.random() < 0.5 ? 'rotate(14deg)' : 'translateY(-15px) rotate(-8deg)' },
+          { transform: 'none' },
+        ],
+        550,
+      )
+    desk.classList.toggle('happy')
+  }
+  desk.addEventListener('pointermove', (e) => {
+    if (reduced.matches || e.pointerType !== 'mouse') return
+    const rect = pet.getBoundingClientRect()
+    desk.style.setProperty('--x', Math.tanh((e.clientX - rect.left - rect.width / 2) / 100) * 4 + 'px')
+    desk.style.setProperty('--y', Math.tanh((e.clientY - rect.top - rect.height / 2) / 100) * 3 + 'px')
+  })
+  desk.onpointerleave = () => {
+    desk.style.removeProperty('--x')
+    desk.style.removeProperty('--y')
+  }
+</script>
+<style>
+  .desk {
+    position: relative;
+    --sky: #9ed9ef;
+    --horizon: #efffe0;
+    --shade: 0;
+    --glass: #629fa3;
+  }
+  .desk[data-period='dawn'] {
+    --sky: #aed6fa;
+    --horizon: #ffddb0;
+    --shade: 0.05;
+  }
+  .desk[data-period='sunset'] {
+    --sky: #f89d8c;
+    --horizon: #ffeab3;
+    --shade: 0.12;
+    --glass: #ffd786;
+  }
+  .desk[data-period='night'] {
+    --sky: #23335c;
+    --horizon: #778cb8;
+    --shade: 0.32;
+    --glass: #ffdc83;
+  }
+  svg {
+    width: 100%;
+    display: block;
+  }
+  .stars,
+  .beam {
+    opacity: 0;
+  }
+  [data-period='night'] .stars {
+    opacity: 1;
+  }
+  .on .beam {
+    opacity: 0.56;
+  }
+  .on .laptop {
+    filter: drop-shadow(-8px 6px 5px #85521566);
+  }
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4%;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  button {
+    position: absolute;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    border-radius: 30%;
+    min-height: 44px;
+  }
+  .lamp {
+    left: 6%;
+    top: 34%;
+    width: 28%;
+    height: 21%;
+  }
+  .pet {
+    left: 68%;
+    top: 48%;
+    width: 24%;
+    height: 25%;
+  }
+  .eyes,
+  .head,
+  .tail,
+  .leaves {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tail {
+    transform-origin: bottom left;
+  }
+  [data-period='night']:not(.happy) .eyes,
+  .happy:not([data-period='night']) .eyes {
+    scale: 1 0.2;
+  }
+  .desk:has(.pet:focus-visible) .eyes,
+  .desk:has(.pet:hover) .eyes {
+    fill: #fff4b1;
+  }
+  .desk:has(.lamp:is(:hover, :focus-visible)) .lamp {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .beam,
+    .eyes,
+    .laptop,
+    .vista,
+    .pupils {
+      transition: all 0.35s;
+    }
+    .pupils {
+      translate: var(--x, 0px) var(--y, 0px);
+    }
+    .vista {
+      translate: calc(var(--x, 0px) * -1.5) 0;
+    }
+    .top,
+    .cat {
+      animation: arrive 0.65s 0.16s backwards;
+    }
+    .cat {
+      animation-delay: 0.48s;
+    }
+    .eyes {
+      animation: wink 5s infinite;
+    }
+    .tail {
+      animation: sway 3.5s ease-in-out infinite alternate;
+    }
+    .leaves {
+      animation: sway 6s ease-in-out infinite alternate;
+    }
+    .clouds {
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    .desk:has(.pet:hover) .tail {
+      animation-duration: 1s;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        translate: 0 22px;
+      }
+    }
+    @keyframes wink {
+      0%,
+      93%,
+      100% {
+        transform: scaleY(1);
+      }
+      96% {
+        transform: scaleY(0.08);
+      }
+    }
+    @keyframes sway {
+      to {
+        transform: rotate(7deg);
+      }
+    }
+    @keyframes drift {
+      to {
+        translate: 55px 0;
+      }
+    }
+  }
+</style>

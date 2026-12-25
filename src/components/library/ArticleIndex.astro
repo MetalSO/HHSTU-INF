@@ -7,7 +7,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
 
 <section id="articles" aria-labelledby="articles-title">
   <div>
-    <h2 id="articles-title">文章</h2>
+    <h2 id="articles-title">写过的东西</h2>
     <p>按主题浏览已发布的文章，或搜索你感兴趣的内容。</p>
   </div>
   <form role="search" aria-label="文章" hidden>
@@ -18,7 +18,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
     <input type="search" aria-label="搜索文章" placeholder="搜索标题、摘要或标签" />
     <button data-motion="control" type="submit">搜索</button>
   </form>
-  <div class="article-list">
+  <div class="article-list chronology">
     {posts.map((p) => (
       <div class="entry" data-category={p.category} data-search={[p.title, p.summary, ...p.tags, p.category].join(' ').toLowerCase()}>
         <span class="year">{p.date.slice(0, 4)}</span>
@@ -53,12 +53,23 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   const empty = section.querySelector<HTMLElement>('[role=status]')!
   const rows = [...section.querySelectorAll<HTMLElement>('.entry')]
   function filter() {
+    const positions = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? [] : rows.map(row => row.hidden ? undefined : row.getBoundingClientRect().top)
     const query = input.value.trim().toLowerCase()
     for (const row of rows) {
       row.hidden =
         !!(topic.value && row.dataset.category !== topic.value) || !row.dataset.search!.includes(query)
     }
     empty.hidden = rows.some((row) => !row.hidden)
+    positions.forEach((top, i) => {
+      const row = rows[i]
+      if (row.hidden) return
+      const offset = top === undefined ? 0 : top - row.getBoundingClientRect().top
+      if (offset || top === undefined) row.animate([
+        { transform: `translateY(${offset}px)`, opacity: .25 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 240, easing: 'ease-out' })
+    })
   }
   function showTopic(value: string) {
     input.value = ''
@@ -94,10 +105,17 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
   form button { border-radius: 30px; padding: 0 20px; background: transparent; border-color: color-mix(in srgb, var(--fg) 24%, transparent) }
   form button:hover { background: var(--fg); color: var(--bg) }
-  .article-list { counter-reset: entry; border-top: 1px solid var(--line) }
+  .article-list { position:relative; padding-left:26px }
+  .article-list:before { content:''; position:absolute; inset:0 auto 0 4px; width:2px; background:var(--accent); transform-origin:top }
+  @media(prefers-reduced-motion:no-preference) {
+    @supports(animation-timeline:view()) {
+      .article-list:before { animation:grow linear both; animation-timeline:view(); animation-range:entry 0% exit 50% }
+      @keyframes grow { from {scale:1 0} to {scale:1} }
+    }
+  }
   .entry { counter-increment: entry; display: grid; grid-template-columns: 10% minmax(0, 1fr) 10%; position: relative; isolation: isolate; padding: 36px 0 44px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.85; color: var(--muted); overflow-wrap: anywhere }
   .entry:before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tint); border-radius: 14px; opacity: 0 }
-  .entry:after { content: counter(entry, decimal-leading-zero); justify-self: end; font: bold clamp(46px, 5.3vw, 70px)/1 Arial; letter-spacing: -0.065em; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 25%, transparent) }
+  .entry:after { content:''; position:absolute; top:44px; left:-27px; width:12px; height:12px; background:var(--accent); border-radius:50%; box-shadow:0 0 0 5px var(--bg) }
   .year { font: 15px/1.8 monospace; color: var(--accent) }
   .byline { display: flex; align-items: center; gap: 12px }
   .byline b { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4 }
@@ -110,7 +128,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
   .actions span { display: inline-block; margin-left: 4px }
   .entry:is(:hover, :focus-within) { border-color: var(--accent) }
   .entry:is(:hover, :focus-within):before { opacity: 1; inset-inline: -1.6% }
-  .entry:is(:hover, :focus-within):after { -webkit-text-stroke-color: var(--accent); transform: translateX(-6px) }
+  .entry:is(:hover, :focus-within):after { transform: scale(1.3) }
   .entry:is(:hover, :focus-within) h3 a { background-size: 100% 1px }
   .entry:is(:hover, :focus-within) b { opacity: 1; color: var(--accent) }
   .actions :is(a, button):hover span { transform: translate(2px, -2px) }
@@ -119,8 +137,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UT
     form { grid-template-columns: 1fr auto }
     select { grid-column: 1/-1 }
     .entry { grid-template-columns: 1fr; padding: 24px 0 30px }
-    .entry:after { position: absolute; top: 24px; right: 0; font-size: 40px }
-    .byline { padding-right: 64px }
+    .entry:after { top:32px }
     .entry:is(:hover, :focus-within):before { inset-inline: -3% }
   }
 </style>

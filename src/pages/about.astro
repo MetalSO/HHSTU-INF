@@ -1,118 +1,380 @@
 ---
+import '@fontsource-variable/manrope'
 import Button from '../components/ui/Button.astro'
 import Layout from '../layouts/Layout.astro'
-import Story from '../components/ui/Story.astro'
-import Rise from '../components/ui/Rise.astro'
+import Desk from '../components/Desk.astro'
+import Sketch from '../components/Sketch.astro'
 import ArticleIndex from '../components/library/ArticleIndex.astro'
-import { base, posts } from '../lib/catalog'
+import { base } from '../lib/catalog'
+
+const chapters = [
+  [
+    '从驻马店到黄科大',
+    '我从河南驻马店来到郑州，在黄河科技学院读网络空间安全。上课时没弄明白的地方，我喜欢课后再试一遍，写成自己能看懂的笔记。',
+    'campus',
+  ],
+  [
+    '写代码，也做游戏',
+    '最近我在试着让 AI 智能体帮我安排学习计划。换个心情的时候，我会打开虚幻引擎，做一点自己的游戏。',
+    'code',
+  ],
+  [
+    '合上电脑以后',
+    '有空一起打乒乓球吗？除了球拍，我手边常放着几本文史哲的书。说到喜欢的动画，我会推荐《命运石之门》。',
+    'ball',
+  ],
+  [
+    '为什么做这份指南',
+    '报到处怎么走？快递去哪儿取？期末前，老师发的那份课件又放在哪儿了？我把答案和资料整理在一起，希望下一个来找的同学能少绕点路。',
+    'map',
+  ],
+]
+const projects = [
+  [
+    'Sapper',
+    'CTF 与渗透测试 AI 工具',
+    '我在这个项目里探索 AI 智能体在 CTF 解题和授权渗透测试中的用法。',
+    'code',
+    'https://github.com/MetalSO/sapper',
+    '查看 GitHub',
+  ],
+  [
+    'HHSTU',
+    '黄科大学习服务平台',
+    '这就是你正在看的站点。从新生报到路线到期末复习题，你可以在这里查校园地图、读笔记、找课件。',
+    'map',
+    base + 'resources/',
+    '探索资源中心',
+  ],
+  [
+    'XiaoXiaoPet',
+    '桌面宠物',
+    '用 TypeScript 写的小伙伴。写代码、看资料的时候，桌面上也有个伴。',
+    'pet',
+    'https://github.com/MetalSO/XiaoXiaoPet',
+    '查看 GitHub',
+  ],
+]
 ---
 
-<Layout title="关于" summary="认识 HHSTU 维护者 MetalSO，按时间浏览课程笔记与技术文章。">
-  <Story>
-    <section class="hero opening bio">
+<Layout title="关于" summary="认识 HHSTU 维护者 MetalSO，看看他的校园生活、开源项目和学习笔记。">
+  <div class="about">
+    <section class="hero bio">
       <div class="wrap intro">
         <div>
-          <div class="terminal">~/about　05 / 06</div>
           <div class="tag">关于我</div>
-          <h1>我是 <Rise text="MetalSO" /></h1>
-          <p>来自河南驻马店，读网络空间安全专业。平时研究 AI 智能体，也用虚幻引擎做游戏。</p>
-          <div class="author-links">
+          <h1>
+            <span>你好，</span>
+            <span>我是 MetalSO。</span>
+          </h1>
+          <p>
+            在黄科大读网络空间安全，维护着 HHSTU。
+            <br />
+            写代码、做游戏，也把踩过的坑写成笔记。
+          </p>
+          <div class="links">
             <Button variant="primary" size="lg" href="https://metalso.github.io/about/">
               关于作者 <span aria-hidden="true">↗</span>
             </Button>
-            <Button size="lg" href="https://github.com/MetalSO">GitHub 主页 <span aria-hidden="true">↗</span></Button>
+            <Button size="lg" href="https://github.com/MetalSO">
+              GitHub 主页 <span aria-hidden="true">↗</span>
+            </Button>
           </div>
         </div>
-        <div class="orbit" aria-hidden="true"><img src={base + 'cat.png'} alt="" /></div>
+        <Desk />
       </div>
-      <div class="wrap baseline">
-        <span>MetalSO / HHSTU</span>
-        <span><time id="beijing"></time> 北京时间</span>
+    </section>
+    <section class="wrap life" aria-label="我的大学生活">
+      <div class="pictures" aria-hidden="true">
+        {chapters.map(([, , scene]) => (
+          <div>
+            <Sketch scene={scene} />
+          </div>
+        ))}
+      </div>
+      <div>
+        {chapters.map(([title, body, scene]) => (
+          <div class="chapter">
+            <div class="mobile">
+              <Sketch scene={scene} />
+            </div>
+            <h2>{title}</h2>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section class="projects">
+      <div class="wrap">
+        <h2>最近在折腾什么</h2>
+        {projects.map(([name, subtitle, description, scene, href, action]) => (
+          <a class="project" href={href}>
+            <Sketch scene={scene} />
+            <div>
+              <h3>{name}</h3>
+              <strong>{subtitle}</strong>
+              <p>{description}</p>
+              <span>
+                {action} <span aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </a>
+        ))}
       </div>
     </section>
     <div class="wrap">
-      <section class="memo">
-        <div data-reveal>
-          <small>01 / 个人档案</small>
-          <h2>代码与 <Rise text="日常" /></h2>
-          <div class="steps" aria-hidden="true"><span id="step">01</span> / 04</div>
-        </div>
-        <div class="passages" data-reveal>
-          <h3>我喜欢把学习时碰到的问题写成笔记，有时也把它们做成小工具。</h3>
-          <p>
-            我在尝试让 AI 帮忙制定学习计划，也在给不同场景搭建智能体。偶尔还会写点好玩的，比如用
-            TypeScript 做的桌面宠物 <a href="https://github.com/MetalSO/XiaoXiaoPet">XiaoXiaoPet ↗</a>。
-          </p>
-          <p>离开键盘，我喜欢打乒乓球、读文史哲，也爱看《命运石之门》。</p>
-          <p>如果你也在黄科大，希望这份指南能帮你找到报到的路，或者期末前急着找的那份课件。</p>
-        </div>
-      </section>
+      <ArticleIndex />
     </div>
-    <section class="archive" aria-label="发布记录">
-      <div class="wrap">
-        <small>02 / 发布记录</small>
-        <h2>写作 <Rise text="时间线" /></h2>
-        <div class="chronology">
-          {posts.map((post) => (
-            <div data-reveal>
-              <a href={post.url}>
-                <time datetime={post.date}>{post.date.replaceAll('-', ' / ')}</time>
-                <h3>{post.title}</h3>
-                <p>{post.summary}</p>
-                <strong>{post.category} <span>↗</span></strong>
-              </a>
-            </div>
-          ))}
-        </div>
-        <a href={base + 'resources/'}>查看全部资源 →</a>
-      </div>
-    </section>
-    <div class="wrap"><ArticleIndex /></div>
-    <section class="wrap outro">
+    <section class="wrap goodbye">
       <div>
-        <small>03 / 联系方式</small>
-        <h2>一起补充这份指南。</h2>
+        <h2>这份指南，也有你的一页。</h2>
+        <p>发现路线变了，或是有份笔记想分享？欢迎告诉我。</p>
+        <Button variant="primary" size="lg" href={base + 'contact/'}>
+          联系我
+        </Button>
       </div>
-      <Button variant="primary" size="lg" href={base + 'contact/'}>联系我 ↗</Button>
+      <svg viewBox="0 0 360 170" aria-hidden="true">
+        <image
+          href={base + 'cat.png'}
+          x="250"
+          y="60"
+          width="108"
+          height="108"
+          transform="translate(608 0) scale(-1 1)"
+        />
+        <path
+          d="M265 130 Q70 100 165 61 C229 36 203 169 62 49"
+          fill="none"
+          stroke="currentColor"
+          stroke-dasharray="5 6"
+        />
+        <g fill="var(--accent)">
+          <path d="M5 12 98 25 71 42 57 65Z" />
+          <path fill="var(--bg)" d="M5 12 71 42 57 65 61 43Z" />
+        </g>
+      </svg>
     </section>
-  </Story>
+  </div>
 </Layout>
 <script>
-  const paragraphs = [...document.querySelectorAll('.passages > *')]
-  const step = document.querySelector<HTMLElement>('#step')!
-  function progress() {
-    const count = paragraphs.filter((p) => p.getBoundingClientRect().top < innerHeight * 0.55).length
-    step.textContent = '0' + Math.max(1, count)
+  const chapters = [...document.querySelectorAll('.chapter')]
+  const pictures = document.querySelectorAll<HTMLElement>('.pictures > div')
+  const desktop = matchMedia('(min-width:801px)')
+  let active = -1
+  function updateScene() {
+    if (!desktop.matches) return
+    const next = chapters.findIndex((item) => item.getBoundingClientRect().bottom > innerHeight * 0.52)
+    const index = next < 0 ? chapters.length - 1 : next
+    if (active === index) return
+    pictures[active]?.classList.remove('shown')
+    pictures[index].classList.add('shown')
+    active = index
   }
-  progress()
-  window.addEventListener('scroll', progress, { passive: true })
+  updateScene()
+  window.addEventListener('scroll', updateScene, { passive: true })
+  window.addEventListener('resize', updateScene)
 </script>
 <style>
-  .author-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px }
-  @media (max-width: 400px) { .author-links :global(.btn) { --inset: 12px; font-size: 14px } }
-  @keyframes enter { from { opacity: 0; translate: 0 12px } }
-  @keyframes extend {
-    from { clip-path: inset(0 100% 0 0) }
-    to { clip-path: inset(0) }
+  .about {
+    font-family: 'Manrope Variable', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+    --tint: color-mix(in srgb, var(--accent) 6%, var(--paper));
+    overflow: clip;
+  }
+  .bio {
+    background: linear-gradient(var(--bg), var(--tint));
+  }
+  .bio:before {
+    display: none;
+  }
+  .bio .intro,
+  .life,
+  .project,
+  .goodbye {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    align-items: center;
+  }
+  .bio .intro {
+    min-height: min(94svh, 950px);
+    padding: 120px 0 60px;
+    border: 0;
+  }
+  .bio h1 {
+    font-size: clamp(36px, 4.9vw, 66px);
+    letter-spacing: -0.055em;
+    line-height: 1.23;
+    font-weight: 800;
+  }
+  h1 span {
+    display: block;
+  }
+  .about p {
+    font-size: clamp(15px, 1.32vw, 18px);
+    color: var(--muted);
+    line-height: 1.95;
+    text-wrap: pretty;
+  }
+  .links {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .life,
+  .projects,
+  .goodbye {
+    padding-block: clamp(60px, 8vw, 124px);
+  }
+  .life,
+  .project {
+    grid-template-columns: 46% 46%;
+    gap: 8%;
+  }
+  .pictures {
+    position: sticky;
+    top: calc(52vh - min(15vw, 184px));
+    align-self: start;
+    display: grid;
+  }
+  .pictures > div {
+    grid-area: 1/1;
+    opacity: 0;
+  }
+  .pictures .shown,
+  .pictures:not(:has(.shown)) > :first-child {
+    opacity: 1;
+  }
+  .mobile {
+    display: none;
+  }
+  .chapter {
+    padding-block: clamp(66px, 11vh, 150px);
+  }
+  h2,
+  h3 {
+    margin: 0 0 16px;
+    font-size: clamp(28px, 3.4vw, 46px);
+    letter-spacing: -0.045em;
+    line-height: 1.3;
+  }
+  .chapter h2 {
+    font-size: clamp(24px, 2.6vw, 34px);
+  }
+  .projects {
+    background: var(--paper);
+  }
+  .project {
+    margin-top: clamp(48px, 6vw, 92px);
+    color: var(--fg);
+  }
+  .project:nth-of-type(even) > div {
+    grid-area: 1/1;
+  }
+  strong {
+    font-size: 19px;
+  }
+  .project p {
+    margin: 12px 0 24px;
+    max-width: 26em;
+  }
+  .project div > span {
+    color: var(--accent);
+    font-weight: 700;
+    border-bottom: 1px solid;
+    padding-bottom: 4px;
+  }
+  .goodbye {
+    border-top: 1px solid var(--line);
+    grid-template-columns: 65% 35%;
+  }
+  .goodbye p {
+    margin-bottom: 24px;
+  }
+  :global(.dark) .goodbye image {
+    filter: invert(1);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .intro p, .author-links { animation: enter 480ms ease-out 100ms backwards }
-    .author-links { animation-delay: 220ms }
-    .baseline { animation: extend 650ms ease-out 260ms backwards }
-    .author-links span { transition: translate 180ms ease-out }
-    .author-links :global(a:is(:hover, :focus-visible)) span { translate: 2px -2px }
+    h1 span {
+      animation: write 0.65s both;
+    }
+    h1 span + span {
+      animation-delay: 0.14s;
+    }
+    @keyframes write {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    .pictures > div {
+      transition:
+        opacity 0.4s,
+        translate 0.45s;
+      translate: 0 12px;
+    }
+    .pictures .shown {
+      translate: 0;
+    }
     @supports (animation-timeline: view()) {
-      .passages > *, .chronology > div, .outro { animation: enter auto ease-out backwards; animation-timeline: view(); animation-range: entry 0% entry 65% }
-      .archive h2 :global(.rise svg), .memo h2 :global(.rise svg) { animation: extend auto ease-out backwards; animation-timeline: view(); animation-range: entry 0% cover 24% }
+      .goodbye g {
+        animation: fly linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 85%;
+      }
+      @keyframes fly {
+        from {
+          translate: 186px 80px;
+          rotate: 24deg;
+        }
+        55% {
+          translate: 118px 16px;
+          rotate: -12deg;
+        }
+      }
     }
   }
-  .memo > div:first-child { position: sticky; top: 126px }
-  .steps { font: 16px monospace; color: var(--muted); margin-bottom: 22px }
-  .steps span { font-size: 32px; color: var(--accent) }
-  .memo .passages > * { padding: 24px 0 46px; margin: 0; border-bottom: 1px solid var(--line); font-size: clamp(18px, 1.6vw, 24px) }
-  .memo .passages h3 { padding-top: 0; font-size: clamp(24px, 2.3vw, 34px) }
-  @media (max-width: 760px) {
-    .memo > div:first-child { position: static }
-    .steps { display: none }
+  @media (max-width: 800px) {
+    .bio .intro,
+    .life,
+    .project,
+    .goodbye {
+      grid-template-columns: 100%;
+      gap: 32px;
+    }
+    .bio .intro {
+      padding: 118px 0 36px;
+      min-height: 0;
+    }
+    .bio h1 {
+      font-size: clamp(36px, 10vw, 56px);
+    }
+    .bio p {
+      font-size: clamp(13px, 3.7vw, 16px);
+    }
+    .links :global(.btn) {
+      --inset: 13px;
+      font-size: 14px;
+    }
+    .pictures {
+      display: none;
+    }
+    .mobile {
+      display: block;
+      margin-bottom: 24px;
+    }
+    .chapter {
+      padding: 0 0 52px;
+    }
+    .chapter:last-child {
+      padding: 0;
+    }
+    .project:nth-of-type(even) > div {
+      grid-area: auto;
+    }
+    .goodbye svg {
+      width: 65%;
+      justify-self: end;
+    }
   }
 </style>

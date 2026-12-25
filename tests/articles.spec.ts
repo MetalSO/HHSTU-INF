@@ -2,6 +2,35 @@ import { test, expect } from '@playwright/test'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('about desk, projects and mobile layout', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1366, height: 850 })
+  await page.goto('about/')
+  const lamp = page.getByRole('button', { name: '台灯' })
+  const initial = await lamp.getAttribute('aria-pressed')
+  await lamp.focus()
+  await page.keyboard.press('Space')
+  await expect(lamp).toHaveAttribute('aria-pressed', String(initial !== 'true'))
+  await page.getByRole('button', { name: '摸摸小黑猫' }).click()
+  await expect(page.locator('.desk')).toHaveClass(/happy/)
+  await page.screenshot({ path: info.outputPath('desktop.png'), animations: 'disabled', fullPage: true })
+  await page
+    .getByRole('heading', { name: '合上电脑以后' })
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await expect(page.locator('.shown .ball')).toHaveCount(1)
+  const projects = page.locator('.project')
+  await expect(projects.locator('h3')).toHaveText(['Sapper', 'HHSTU', 'XiaoXiaoPet'])
+  await expect(projects.first()).toHaveAttribute('href', 'https://github.com/MetalSO/sapper')
+  await expect(projects.nth(1)).toHaveAttribute('href', /\/resources\/$/)
+  await expect(projects.last()).toHaveAttribute('href', 'https://github.com/MetalSO/XiaoXiaoPet')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.keyboard.press('Control+Home')
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.locator('#theme').click()
+  await expect(page.locator('.tail')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.mobile:visible')).toHaveCount(4)
+  await page.screenshot({ path: info.outputPath('mobile.png') })
+})
+
 test('about articles combine topic and keyword, clear and open', async ({ page }) => {
   await page.goto('about/#articles')
   const rows = page.locator('#articles .entry:visible')

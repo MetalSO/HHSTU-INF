@@ -1,0 +1,272 @@
+---
+interface Props {
+  scene: string
+}
+const { scene } = Astro.props
+const colors: Record<string, string> = {
+  code: '#dceefa',
+  map: '#d8f1e3',
+  pet: '#ffedc7',
+  campus: '#d5edef',
+  ball: '#f9dec9',
+}
+---
+
+<svg viewBox="0 0 480 290" aria-hidden="true" style={`--wash:${colors[scene]}`}>
+  <rect width="480" height="290" rx="34" fill="var(--wash)" />
+  <ellipse cx="240" cy="246" rx="164" ry="12" fill="#213f431a" />
+  {scene === 'code' && (
+    <>
+      <rect x="72" y="39" width="308" height="205" rx="16" fill="#679ec6" />
+      <rect x="65" y="32" width="308" height="205" rx="16" fill="#203649" />
+      <path stroke="#476278" d="M65 68H373" />
+      {['#ff947d', '#ffe18b', '#99e4b9'].map((fill, i) => (
+        <circle cx={87 + i * 16} cy="51" r="4" fill={fill} />
+      ))}
+      <text x="90" y="107" font-size="22" font-weight="700" fill="#b5f2cf">
+        &gt;_
+      </text>
+      <path class="cursor" stroke="#fff" stroke-width="3" d="M125 89v22" />
+      <g class="lines">
+        {[112, 143, 95, 126, 60].map((w, i) => (
+          <rect
+            x={i % 2 ? 112 : 90}
+            y={127 + i * 18}
+            width={w}
+            height="7"
+            rx="3"
+            fill={i % 2 ? '#87b9e7' : '#b5f2cf'}
+          />
+        ))}
+      </g>
+      <path
+        class="network"
+        d="M276 162 333 111 419 147 374 215 276 162 419 147M333 111 374 215"
+        stroke="#56acdf"
+        stroke-width="4"
+        fill="none"
+      />
+      {[
+        [276, 162],
+        [333, 111],
+        [419, 147],
+        [374, 215],
+      ].map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r="12" fill="white" stroke="#358ac6" stroke-width="6" />
+      ))}
+    </>
+  )}
+  {scene === 'map' && (
+    <g class="fold">
+      <path fill="#fffef3" d="M59 74 190 42 294 75 413 44V213L294 245 190 212 59 244Z" />
+      <path
+        fill="#8fcfa9"
+        d="M71 84 179 57V128L71 155ZM71 171 179 144V203L71 229ZM305 85 400 59V130L305 155ZM305 171 400 145V203L305 229Z"
+      />
+      <path fill="#bbdfce" d="M190 42 294 75V245L190 212Z" />
+      <path stroke="#fffef3" stroke-width="14" d="M190 134 294 163M244 64V226" />
+      <path
+        class="route"
+        stroke="#157b58"
+        stroke-dasharray="9 6"
+        stroke-width="5"
+        fill="none"
+        d="M101 205V154L189 134 294 163 352 147V105"
+      />
+      <circle cx="101" cy="205" r="9" fill="#157b58" />
+      <path fill="#e46947" d="M352 130Q288 54 352 42Q416 54 352 130Z" />
+      <circle cx="352" cy="75" r="12" fill="white" />
+    </g>
+  )}
+  {scene === 'pet' && (
+    <>
+      <rect
+        x="90"
+        y="46"
+        width="300"
+        height="191"
+        rx="15"
+        fill="#fffdf2"
+        stroke="#925838"
+        stroke-width="6"
+      />
+      <path d="M93 79H386M112 63h10m8 0h10m8 0h10" stroke="#925838" stroke-width="6" />
+      <g class="jump" transform="translate(163 99) scale(7)">
+        <path
+          fill="#282837"
+          d="M2 14V3H4V5H6V7H12V5H14V3H16V12H19V9H21V14H19V16H16V18H13V16H6V18H3V16H2Z"
+        />
+        <path fill="#ffd776" d="M5 9h2v3H5ZM11 9h2v3h-2Z" />
+      </g>
+      <g class="bubble">
+        <path
+          d="M300 25H409V103H332L300 127Z"
+          fill="white"
+          stroke="#925838"
+          stroke-width="5"
+          stroke-linejoin="round"
+        />
+        <path fill="#e47453" d="M355 86C288 41 355 34 355 56C355 34 422 41 355 86Z" />
+      </g>
+    </>
+  )}
+  {scene === 'campus' && (
+    <>
+      <circle cx="321" cy="83" r="42" fill="#ffda7e" />
+      <path fill="#f9f5df" d="M70 230V121H410V230Z" />
+      <path fill="#c57552" d="M55 123l29-21h312l29 21Z" />
+      {[87, 121, 155, 310, 344, 378].map((x) => (
+        <path fill="#5a949a" d={`M${x} 140h17v26h-17z m0 38h17v26h-17z`} />
+      ))}
+      <path fill="#fffef0" d="M178 231V89H302V231Z" />
+      <path fill="#b15d43" d="M164 91 240 53 316 91Z" />
+      <text x="240" y="119" fill="#944933" font-size="16" font-weight="bold" text-anchor="middle">
+        黄河科技学院
+      </text>
+      <path fill="#40686b" d="M188 133H292V231H188Z" />
+      {[195, 222, 249, 276].map((x) => (
+        <rect x={x} y="133" width="10" height="98" fill="#f6ddb6" />
+      ))}
+      {[63, 411].map((x) => (
+        <g>
+          <circle cx={x} cy="167" r="42" fill="#50aa78" />
+          <path d={`M${x} 232v-70m0 40-17-16`} stroke="#26634c" stroke-width="7" />
+        </g>
+      ))}
+      <path d="M42 233H438" stroke="#31765a" stroke-width="9" stroke-linecap="round" />
+    </>
+  )}
+  {scene === 'ball' && (
+    <>
+      <g transform="rotate(-33 209 172)">
+        <rect x="180" y="151" width="200" height="43" rx="10" fill="#975437" />
+        <ellipse cx="170" cy="162" rx="95" ry="71" fill="#273b44" />
+        <ellipse cx="174" cy="151" rx="95" ry="71" fill="#db6043" />
+      </g>
+      <circle class="ball" cx="181" cy="60" r="23" fill="#fffef4" />
+      {[0, 1, 2].map((i) => (
+        <g transform={`translate(${i * 8},${-i * 20})`}>
+          <rect
+            x="272"
+            y="217"
+            rx="5"
+            width="135"
+            height="20"
+            fill="#fffce7"
+            stroke={i % 2 ? '#be7753' : '#287760'}
+            stroke-width="5"
+          />
+        </g>
+      ))}
+    </>
+  )}
+</svg>
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  :global(.dark) svg {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fold,
+    .bubble {
+      transform-origin: center;
+      transform-box: fill-box;
+      transition: transform 0.45s;
+    }
+    .fold {
+      transform: scaleX(0.91);
+    }
+    .bubble {
+      transform: scale(0.84);
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .bubble {
+      transform: scale(1.13) rotate(7deg);
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .fold {
+      transform: scaleX(1.06);
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .jump {
+      animation: hop 0.6s 2;
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .network {
+      stroke-dasharray: 250;
+      animation: draw 1s;
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .route {
+      animation: trace 1.2s linear;
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .cursor {
+      animation: pulse 0.6s steps(2) 4;
+    }
+    :global(.project:is(:hover, :focus-visible, :active)) .lines,
+    :global(.shown) .lines {
+      animation: type 0.9s steps(5);
+    }
+    :global(.shown) .ball {
+      animation: bounce 0.8s ease-in alternate infinite;
+    }
+    @supports (animation-timeline: view()) {
+      :global(.mobile) .lines,
+      :global(.mobile) .fold,
+      :global(.mobile) .ball {
+        animation: type steps(5) both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+      :global(.mobile) .fold {
+        animation-name: open;
+        animation-timing-function: ease-out;
+      }
+      :global(.mobile) .ball {
+        animation-name: bounce;
+        animation-timing-function: ease-in;
+        animation-iteration-count: 4;
+        animation-direction: alternate;
+      }
+      @keyframes open {
+        from {
+          transform: scaleX(0.55);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+    }
+    @keyframes bounce {
+      to {
+        translate: 0 35px;
+      }
+    }
+    @keyframes hop {
+      50% {
+        translate: 0 -15px;
+      }
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 250;
+      }
+    }
+    @keyframes trace {
+      to {
+        stroke-dashoffset: -90;
+      }
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0;
+      }
+    }
+    @keyframes type {
+      from {
+        clip-path: inset(0 0 100%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+</style>
