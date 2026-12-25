@@ -1,14 +1,15 @@
 ---
 import { courses } from '../../lib/courses'
 import { base, posts, files } from '../../lib/catalog'
+import Button from '../ui/Button.astro'
 import Desk from './Desk.astro'
 ---
 <section class="study">
   <div class="wrap">
-    <div class="heading"><h2>学习资料</h2><a href={base + 'resources/'}>资源中心</a></div>
+    <div class="heading"><h2>学习资料</h2><Button href={base + 'resources/'}>资源中心</Button></div>
     <div class="shelf">
       <div class="subjects" aria-label="选择课程" role="group">
-        {courses.map(course => <a href={course.url}>{course.title}</a>)}
+        {courses.map(course => <Button href={course.url}>{course.title}</Button>)}
       </div>
       <div class="preview" aria-live="polite">
         {courses.map((course, i) => (
@@ -22,7 +23,7 @@ import Desk from './Desk.astro'
             {files.filter(f => f.category === course.title).slice(0, 3).map(f =>
               <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
             )}
-            <a class="all" href={course.url}>查看全部{course.title}资料</a>
+            <Button variant="primary" class="all" href={course.url}>查看全部{course.title}资料</Button>
             </div>
           </div>
         ))}
@@ -30,9 +31,8 @@ import Desk from './Desk.astro'
       </div>
     </div>
     <div class="links">
-      <a href={base + 'resources/maogai/'}>公共课复习</a>
-      <a href={base + 'resources/ai/'}>AI 技术文章</a>
-
+      <Button href={base + 'resources/maogai/'}>公共课复习</Button>
+      <Button href={base + 'resources/ai/'}>AI 技术文章</Button>
     </div>
   </div>
 </section>
@@ -40,6 +40,7 @@ import Desk from './Desk.astro'
   const panels = document.querySelectorAll<HTMLElement>('.shelf .course')
   const choices = [...document.querySelectorAll<HTMLAnchorElement>('.subjects a')].map((link, i) => {
     const button = document.createElement('button')
+    button.className = link.className
     button.type = 'button'
     button.textContent = link.textContent
     button.ariaPressed = String(i === 0)
@@ -57,14 +58,8 @@ import Desk from './Desk.astro'
   .study { background: var(--tint); padding-block: clamp(36px,4vw,60px) }
   .heading, .links, .subjects { display: flex; align-items: baseline }
   .heading { justify-content: space-between }
-  .heading a, .all { color: var(--accent); font-weight: bold }
-  .subjects { gap: 8px; overflow: auto; white-space: nowrap; padding: 4px; margin: -4px -4px 18px }
-  .subjects :global(button), .subjects a {
-    color: inherit; font: inherit; font-weight: bold; background: none; border: none;
-    padding: 11px clamp(16px,2vw,30px); border-radius: 24px; cursor: pointer
-  }
-  .subjects :global(button:hover) { background: var(--paper) }
-  .subjects :global(button[aria-pressed=true]) { background: #145c48; color: white }
+  .subjects, .links { flex-wrap: wrap; gap: 10px }
+  .subjects { margin-bottom: 22px }
   .preview { position: relative; background: var(--paper); border-radius: 20px; overflow-wrap: anywhere }
   .course { display: grid; grid-template-columns: 36% 1fr; min-height: 346px }
   .cover {
@@ -79,7 +74,7 @@ import Desk from './Desk.astro'
   .resource { display: flex; align-items: baseline; padding-block: 15px; border-bottom: 1px solid var(--line); gap: 16px; font-size: clamp(16px,1.35vw,20px); font-weight: 600 }
   small { color: var(--accent); flex: none; font-size: 14px }
   .all { margin-top: 22px; width: fit-content }
-  .links { gap: 24px; font-size: 14px; margin-top: 18px }
+  .links { font-size: 14px; margin-top: 18px }
   @media (prefers-reduced-motion:no-preference) {
     .contents { animation: read .2s ease-out }
     @keyframes read { from { opacity: .4 } }
@@ -90,7 +85,6 @@ import Desk from './Desk.astro'
     .books { width: 35%; max-width: 195px; bottom: calc(100% - 118px); left: auto; right: 3% }
     h3 { font-size: clamp(23px,5.8vw,30px) }
     p { font-size: 13px; width: 55% }
-    .subjects { gap: 2px }
     .contents { padding: 8px 6% 24px; justify-content: start }
     .resource { gap: 10px }
   }
