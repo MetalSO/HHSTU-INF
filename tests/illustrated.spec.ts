@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
-test('illustrated pages fill the viewport and share typography', async ({ page }, info) => {
+test('illustrated pages fill the viewport with distinct homepage typography', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 844 })
@@ -21,8 +21,16 @@ test('illustrated pages fill the viewport and share typography', async ({ page }
         const style = getComputedStyle(node)
         return [style.fontFamily, style.fontSize, style.fontWeight, style.color]
       }))
-      reference ??= type
-      expect(type).toEqual(reference)
+      if (path === './') {
+        await expect(hero.locator('p')).toHaveCSS('writing-mode', 'vertical-rl')
+        await expect(hero.locator('h1')).toHaveCSS('font-weight', '300')
+        await expect(page.locator('nav')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+        await expect(hero.locator('img')).toHaveJSProperty('naturalWidth', 1672)
+        expect(parseFloat(type[1][1])).toBeGreaterThan(parseFloat(reference![0][1]))
+      } else {
+        reference ??= type
+        expect(type).toEqual(reference)
+      }
       await page.screenshot({ path: info.outputPath((path === './' ? 'home' : path.slice(0, -1)) + width + '.png') })
     }
   }

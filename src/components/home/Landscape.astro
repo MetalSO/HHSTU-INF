@@ -1,118 +1,14 @@
 ---
-import Cat from './Cat.astro'
-const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+import { base } from '../../lib/catalog'
 ---
 
-<div class="panorama">
-<svg class="landscape" viewBox="0 0 840 400" fill="none" aria-hidden="true">
-  <defs>
-    <g id="daisy">
-      <path d="M0 0Q4 9-2 23" stroke="#6baf72" stroke-width="2" />
-      {range(5).map(i => <ellipse cy="-4" rx="2.6" ry="4" fill="#fffce5" transform={'rotate('+i*72+')'} />)}
-      <circle r="3" fill="#ffb73e"/>
-    </g>
-    <linearGradient id="roof" x2="0" y2="1">
-      <stop stop-color="#57988b" />
-      <stop offset="1" stop-color="#225959" />
-    </linearGradient>
-    <linearGradient id="leaves" x2=".6" y2="1">
-      <stop stop-color="#a4cb82" />
-      <stop offset="1" stop-color="#38947b" />
-    </linearGradient>
-    <g id="tree">
-      <path fill="url(#leaves)" d="M0 0C-46 4-41-43-28-51Q-25-77-9-74Q8-99 23-61Q44-45 33-28C41-7 16 4 0 0" />
-      <path fill="#176859" opacity=".45" d="M-30-8Q6-3 1-43Q25-39 21-65Q44-45 33-28C41-7 16 9-30-8" />
-      <path stroke="#265953" stroke-width="3" d="M0 22v-72m0 34 16-19M0-26l-12-13" />
-    </g>
-    <g id="poplar">
-      <path fill="#31816c" d="M0 0Q-28-1-8-97Q2-139 10-85Q26-1 0 0" />
-      <path fill="#74ae76" d="M0 0Q-28-1-8-97Q-4-113 0-112Z" />
-      <path stroke="#276356" stroke-width="3" d="M0 15v-64" />
-    </g>
-    <g id="window">
-      <path fill="#42747a" d="M0 0h17v27H0z" />
-      <path fill="#94bcb3" d="M2 3h15v5H2zm0 7h6v17H2z" />
-      <path stroke="#fff3d3" stroke-width="3" d="M-3 28h23" />
-    </g>
-    <g id="wing">
-      <path fill="#edb487" d="M0 0h213v138H0z" />
-      <path fill="url(#roof)" d="M-10 0 12-29h187l22 29z" />
-      <path fill="#fff0c9" d="M-6 0h224v6H-6zm0 49h222v4H-6zm0 42h222v4H-6z" />
-      {range(7).map((i) => (
-        <g transform={'translate(' + (8 + i * 30) + ' 13)'}>
-          <use href="#window" />
-          <use href="#window" y="42" />
-          <use href="#window" y="84" />
-        </g>
-      ))}
-    </g>
-  </defs>
-  <circle cx="628" cy="139" r="88" fill="#ffe3a1" />
-  <path fill="#fff" opacity=".84" d="M79 143q4-12 30-14c3-33 54-40 68-8q29-8 43 11 27 0 38 11zm530-35q9-12 32-12 17-32 45-18 25-53 72-8 27-8 43 22 29 0 45 16z" />
-  <path stroke="#37776d" stroke-width="2.6" stroke-linecap="round" d="M271 89q9 0 14 7 3-9 14-12m-64 32q7-1 11 5 3-7 10-8m59-49q6 0 9 4 3-6 9-7" />
-  <path fill="#bbdfce" d="M-150 368Q93 266 160 217T319 217L574 250Q725 146 840 168V400H-150" />
-  <path fill="#8fcab5" d="M-165 378Q180 234 325 273L681 250Q790 191 840 223V400H-165" />
-  <use href="#wing" x="230" y="209" />
-  <use href="#wing" x="519" y="209" />
-  <g transform="translate(478 0)">
-    <path fill="#d68c66" d="M-55 120H55V339H-55z" />
-    <path fill="#ffdbab" d="M-49 120H33V339H-49z" />
-    <path fill="#fff3d7" d="M-58 115H58V125H-58zM-58 192H58V201H-58z" />
-    <path fill="url(#roof)" d="M-67 115Q-22 89 0 45Q21 89 67 115Z" />
-    <path fill="#86ba9a" d="M-67 115Q-22 89 0 45L-20 115Z" />
-    <path stroke="#295f58" stroke-width="3" d="M0 53V13" />
-    <path fill="#ed7554" d="M1 15Q18 9 37 18L35 33Q17 25 1 31" />
-    <circle cy="158" r="26" fill="#fff9de" stroke="#336760" stroke-width="5" />
-    <path stroke="#285350" stroke-width="3" stroke-linecap="round" d="M-12 150 0 158 11 146" />
-    {range(3).map((i) => <use href="#window" x={i * 28 - 37} y="209" />)}
-    <path fill="#ffebbf" d="M-98 262 0 226 98 262V340H-98Z" />
-    <path fill="#b67958" d="M-83 269H83V340H-83Z" />
-    {range(5).map((i) => <path fill="#29565b" d="M-10 340V296a10 10 0 0 1 20 0v44" transform={'translate(' + (i * 32 - 64) + ' 0)'} />)}
-    {range(6).map((i) => <path stroke="#fff4d6" stroke-width="12" d="M0 268v71" transform={'translate(' + (i * 32 - 80) + ' 0)'} />)}
-    <path stroke="#28635e" stroke-width="7" d="M-108 263 0 222 108 263" />
-    <path stroke="#fff7dc" stroke-width="7" d="M-101 266H101" />
-    <circle cy="249" r="8" fill="#d39969" />
-    {range(4).map((i) => <rect y={338 + i * 5} x={-99 - i * 6} width={198 + i * 12} height="5" fill={i % 2 ? '#d1ab87' : '#fff0cb'} />)}
-  </g>
-  <path fill="#aed48e" d="M-1500 350Q-870 308-620 355Q-426 389-165 342Q220 325 381 355H575Q730 322 840 331V400H-1500" />
-  <path fill="#fff0cc" d="M407 358H548L697 400H229Z" />
-  {[
-    [108, 331, 1],
-    [171, 335, 1.36],
-    [212, 335, 1.1],
-    [254, 335, 0.82],
-    [307, 336, 1],
-    [345, 338, 0.68],
-    [608, 335, 0.8],
-    [646, 334, 1.1],
-    [699, 327, 1.4],
-    [752, 331, 1.6],
-    [812, 327, 1.45],
-  ].map(([x, y, s], i) => (
-    <use href={[1, 4, 7, 8].includes(i) ? '#poplar' : '#tree'} transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'} />
-  ))}
-  <path fill="#539e70" d="M-1500 330Q-880 390-560 379T-150 355Q120 307 378 362L0 400H-1500ZM840 328Q775 322 579 366L840 400Z" />
-  <path fill="#216e60" d="M-1500 375Q-640 414-395 397T51 370V400H-1500"/>
-  <g class="stone">
-    <ellipse cx="121" cy="89" rx="125" ry="9" fill="#22554a" opacity=".44"/>
-    <path fill="#8c887b" d="M0 84 9 37 39 15 105 9 148 0 211 10 233 30 244 87 187 92 24 91Z"/>
-    <path fill="#d3c8af" d="M0 84 9 37 39 15 105 9 148 0 211 10 223 34 227 77 154 87 52 84Z"/>
-    <path fill="#f6ecd6" d="M9 37 39 15 105 9 148 0 211 10 150 9 109 19 45 23Z"/>
-    <path fill="#e6dbc3" d="M9 37 45 23 109 19 150 9 211 10 208 57 182 74 29 76Z"/>
-    <path fill="#ada38d" d="M0 84 9 37 19 75 68 84ZM220 83 231 54 244 87 187 92Z"/>
-    <text x="118" y="61" text-anchor="middle" fill="#a33525" font-size="36" font-weight="bold" font-family="LXGW WenKai,Kaiti SC,KaiTi,serif">敢为天下先</text>
-  </g>
-  {range(24).map((i) => (
-    <circle cx={i < 12 ? i * 25 : 840 - (i - 12) * 19} cy={388 + Math.sin(i * 8) * 11} r={33 - (i % 12) * 1.6} fill={i % 3 ? '#216e60' : '#368968'} />
-  ))}
-  {range(35).map(i => (
-    <use href="#daisy" transform={'translate('+(i<25 ? i*39-680 : 653+(i-25)*19)+' '+(383+Math.sin(i*7)*12)+') scale('+(.55+i%4*.19)+')'} />
-  ))}
-</svg>
-<button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
-  <Cat />
-  <span aria-hidden="true">喵！</span>
-</button>
+<div class="panorama" style={`--sky: url("${base}academic-hall.webp")`}>
+  <div class="landscape">
+    <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="黄科大学术报告厅前，学生走过广场，黑猫坐在花丛旁" fetchpriority="high" />
+    <button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
+      <span aria-hidden="true">喵！</span>
+    </button>
+  </div>
 </div>
 <script>
   const cat = document.querySelector<HTMLButtonElement>('.panorama button')!
@@ -120,20 +16,57 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   cat.onclick = () => { cat.ariaPressed = String(cat.ariaPressed !== 'true') }
 </script>
 <style>
-  .panorama { position: absolute; bottom: 0; right: 0; width: min(67%, 1060px) }
-  .landscape { display: block; width: 100%; overflow: visible }
-  .stone { transform: translate(32px, 277px) }
-  button { position: absolute; left: 43%; bottom: 1%; width: 10%; min-width: 44px; border: 0; padding: 0; background: none; cursor: pointer }
-  span { display: none; position: absolute; left: 76%; bottom: 97%; background: #fff; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
-  [aria-pressed=true] span { display: block }
+  .panorama {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    background: linear-gradient(125deg, #fafff7, #98ddf9);
+  }
+  /* Continue the same painted sky behind the navigation on taller screens. */
+  .panorama::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--sky) left top / auto 150cqh no-repeat;
+    mask-image: linear-gradient(black, transparent 64%);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .landscape { animation: daylight .8s ease-out }
-    .landscape > circle:first-of-type { animation: sunrise 1s ease-out }
     @keyframes daylight { from { opacity: .35 } }
-    @keyframes sunrise { from { transform: translateY(80px) } }
   }
-  @media (max-width: 800px) {
-    .panorama { width: 110% }
-    .stone { transform: translate(94px, 277px) }
+  .landscape { position: absolute; bottom: 0; right: 0; width: clamp(100%, 178cqh, 125%) }
+  img { display: block; width: 100%; height: auto; mask-image: linear-gradient(transparent, black 18%) }
+  .panorama::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#fafff7b8, transparent 17%),
+      radial-gradient(ellipse 56% 95% at 7% 45%, #fafff7ed, #fafff78c 56%, transparent 85%);
+  }
+  :global(.dark) .panorama::after {
+    background: linear-gradient(#081f28db, transparent 35%),
+      radial-gradient(ellipse 70% 85% at 5% 45%, #092522fa, #092522c9 50%, transparent 85%), #09233855;
+  }
+  /* Anchor the hit area to the painted cat, including when the scene is cropped. */
+  button {
+    position: absolute;
+    left: 82.5%;
+    top: 77%;
+    transform: translate(-50%, -50%);
+    width: max(44px, 5%);
+    height: max(44px, 14%);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    z-index: 1;
+  }
+  span { display: none; position: absolute; left: 50%; bottom: 100%; background: white; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
+  [aria-pressed=true] span { display: block }
+  @media (max-width: 760px) {
+    .landscape { width: clamp(100%, 105cqh, 195%) }
+    img { mask-image: linear-gradient(transparent, black 31%) }
+    .panorama::after { background: linear-gradient(155deg, #fafff7be, #fafff770 42%, transparent 65%) }
+    :global(.dark) .panorama::after { background: linear-gradient(#092522, #092522ed 46%, transparent 74%), #09233855 }
   }
 </style>
