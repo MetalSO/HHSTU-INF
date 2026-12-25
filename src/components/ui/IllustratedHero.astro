@@ -1,0 +1,86 @@
+---
+import '@fontsource-variable/manrope'
+
+interface Props {
+  label: string
+  lines: string[]
+  class?: string
+}
+const { label, lines, class: className } = Astro.props
+---
+
+<section class:list={['hero', 'feature', className]}>
+  <div class="wrap intro">
+    <div>
+      <div class="tag">{label}</div>
+      <h1>{lines.map(line => <span>{line}</span>)}</h1>
+      <p><slot name="description" /></p>
+      <slot />
+    </div>
+    <slot name="art" />
+  </div>
+</section>
+
+<style>
+  .feature {
+    font-family: 'Manrope Variable', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(var(--bg), color-mix(in srgb, var(--accent) 6%, var(--paper)));
+  }
+  .feature::before {
+    display: none;
+  }
+  .feature .intro {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 120px 0 60px;
+    border: 0;
+  }
+  .feature h1 {
+    font-size: clamp(36px, 4.9vw, 66px);
+    letter-spacing: -0.055em;
+    line-height: 1.23;
+    font-weight: 800;
+  }
+  h1 span {
+    display: block;
+  }
+  .feature p {
+    font-size: clamp(15px, 1.32vw, 18px);
+    color: var(--muted);
+    line-height: 1.95;
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 span {
+      animation: write 0.65s both;
+    }
+    h1 span + span {
+      animation-delay: 0.14s;
+    }
+    @keyframes write {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+  @media (max-width: 800px) {
+    .feature .intro {
+      grid-template-columns: 100%;
+      padding: 118px 0 36px;
+      align-content: center;
+      gap: clamp(14px, 5vh, 54px);
+    }
+    .feature h1 {
+      font-size: clamp(36px, 10vw, 56px);
+    }
+    .feature p {
+      font-size: clamp(13px, 3.7vw, 16px);
+    }
+  }
+</style>

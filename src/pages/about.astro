@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/manrope'
+import IllustratedHero from '../components/ui/IllustratedHero.astro'
 import Button from '../components/ui/Button.astro'
 import Layout from '../layouts/Layout.astro'
 import Desk from '../components/Desk.astro'
@@ -60,31 +60,22 @@ const projects = [
 
 <Layout title="关于" summary="认识 HHSTU 维护者 MetalSO，看看他的校园生活、开源项目和学习笔记。">
   <div class="about">
-    <section class="hero bio">
-      <div class="wrap intro">
-        <div>
-          <div class="tag">关于我</div>
-          <h1>
-            <span>你好，</span>
-            <span>我是 MetalSO。</span>
-          </h1>
-          <p>
-            在黄科大读网络空间安全，维护着 HHSTU。
-            <br />
-            写代码、做游戏，也把踩过的坑写成笔记。
-          </p>
-          <div class="links">
-            <Button variant="primary" size="lg" href="https://metalso.github.io/about/">
-              关于作者 <span aria-hidden="true">↗</span>
-            </Button>
-            <Button size="lg" href="https://github.com/MetalSO">
-              GitHub 主页 <span aria-hidden="true">↗</span>
-            </Button>
-          </div>
-        </div>
-        <Desk />
+    <IllustratedHero class="bio" label="关于我" lines={['你好，', '我是 MetalSO。']}>
+      <Fragment slot="description">
+        在黄科大读网络空间安全，维护着 HHSTU。
+        <br />
+        写代码、做游戏，也把踩过的坑写成笔记。
+      </Fragment>
+      <div class="links">
+        <Button variant="primary" size="lg" href="https://metalso.github.io/about/">
+          关于作者 <span aria-hidden="true">↗</span>
+        </Button>
+        <Button size="lg" href="https://github.com/MetalSO">
+          GitHub 主页 <span aria-hidden="true">↗</span>
+        </Button>
       </div>
-    </section>
+      <Desk slot="art" />
+    </IllustratedHero>
     <section class="wrap life" aria-labelledby="life-title">
       <h2 id="life-title">我的大学生活</h2>
       <div class="memories">
@@ -153,36 +144,13 @@ const projects = [
 <style>
   .about {
     font-family: 'Manrope Variable', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
-    --tint: color-mix(in srgb, var(--accent) 6%, var(--paper));
     overflow: clip;
   }
-  .bio {
-    background: linear-gradient(var(--bg), var(--tint));
-  }
-  .bio:before {
-    display: none;
-  }
-  .bio .intro,
   .project,
   .goodbye {
     display: grid;
     grid-template-columns: 44% 56%;
     align-items: center;
-  }
-  .bio .intro {
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 120px 0 60px;
-    border: 0;
-  }
-  .bio h1 {
-    font-size: clamp(36px, 4.9vw, 66px);
-    letter-spacing: -0.055em;
-    line-height: 1.23;
-    font-weight: 800;
-  }
-  h1 span {
-    display: block;
   }
   .about p {
     font-size: clamp(15px, 1.32vw, 18px);
@@ -259,20 +227,6 @@ const projects = [
     filter: invert(1);
   }
   @media (prefers-reduced-motion: no-preference) {
-    h1 span {
-      animation: write 0.65s both;
-    }
-    h1 span + span {
-      animation-delay: 0.14s;
-    }
-    @keyframes write {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
     @supports (animation-timeline: view()) {
       .goodbye g {
         animation: fly linear both;
@@ -292,22 +246,10 @@ const projects = [
     }
   }
   @media (max-width: 800px) {
-    .bio .intro,
     .project,
     .goodbye {
       grid-template-columns: 100%;
       gap: 32px;
-    }
-    .bio .intro {
-      padding: 118px 0 36px;
-      align-content: center;
-      gap: clamp(14px, 5vh, 54px);
-    }
-    .bio h1 {
-      font-size: clamp(36px, 10vw, 56px);
-    }
-    .bio p {
-      font-size: clamp(13px, 3.7vw, 16px);
     }
     .links :global(.btn) {
       --inset: 13px;

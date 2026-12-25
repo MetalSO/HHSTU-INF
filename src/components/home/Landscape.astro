@@ -120,8 +120,8 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   cat.onclick = () => { cat.ariaPressed = String(cat.ariaPressed !== 'true') }
 </script>
 <style>
-  .panorama { position: absolute; bottom: 0; right: 0; width: min(67%, 1060px) }
-  .landscape { display: block; width: 100%; overflow: visible }
+  .panorama { position: relative }
+  .landscape { display: block; width: 100%; overflow: hidden; border-radius: 0 0 40% 35% / 0 0 26% 18% }
   .stone { transform: translate(32px, 277px) }
   button { position: absolute; left: 43%; bottom: 1%; width: 10%; min-width: 44px; border: 0; padding: 0; background: none; cursor: pointer }
   span { display: none; position: absolute; left: 76%; bottom: 97%; background: #fff; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
@@ -132,8 +132,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
     @keyframes daylight { from { opacity: .35 } }
     @keyframes sunrise { from { transform: translateY(80px) } }
   }
-  @media (max-width: 760px) {
-    .panorama { position: relative; width: 110%; margin: 0 0 0 -10% }
+  @media (max-width: 800px) {
     .stone { transform: translate(94px, 277px) }
   }
 </style>
