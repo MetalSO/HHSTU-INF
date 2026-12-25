@@ -1,56 +1,193 @@
 ---
-import Button from '../components/ui/Button.astro'
 import Layout from '../layouts/Layout.astro'
-import PageHero from '../components/ui/PageHero.astro'
----
+import Button from '../components/ui/Button.astro'
+import PostOffice from '../components/contact/PostOffice.astro'
+import TopicArt from '../components/contact/TopicArt.astro'
+import Delivery from '../components/contact/Delivery.astro'
 
-<Layout title="联系方式" summary="通过邮件或 GitHub 联系 MetalSO，反馈校园信息、补充课程资料或报告网站问题。">
-  <PageHero path="contact" label="联系方式" title="联系 " accent="MetalSO">想分享笔记、纠正路线或反馈网站问题？可以通过以下渠道联系我。</PageHero>
-  <div class="wrap">
-    <div class="section-heading"><h2>联系渠道</h2><span>HHSTU / MetalSO</span></div>
-    <section class="entries" aria-label="联系渠道">
-      <a data-reveal href="mailto:oweo0@qq.com">
-        <small>01 / 邮箱</small>
-        <div><h3>oweo0@qq.com</h3><p>疑问与建议、课程资料分享，或需要私下沟通的内容。</p></div>
-        <strong>写邮件 ↗</strong>
-      </a>
-      <a data-reveal href="https://github.com/MetalSO">
-        <small>02 / GitHub</small>
-        <div><h3>@MetalSO</h3><p>访问作者 GitHub 主页，查看开源项目和近期更新。</p></div>
-        <strong>查看主页 ↗</strong>
-      </a>
-    </section>
-    <aside data-reveal class="invite">
-      <div><h2>反馈网站问题</h2><p>请附上页面链接、操作步骤和遇到的问题。公开提交前，记得遮住截图里的个人信息。</p></div>
-      <Button variant="primary" size="lg" href="https://github.com/MetalSO/HHSTU-INF/issues">查看 Issues ↗</Button>
-    </aside>
-  </div>
+const email = 'oweo0@qq.com'
+const qq = '3222718522'
+const topics = [
+  { art:'notes', label:'分享课程资料', subject:'课程资料分享', hint:'告诉我课程名称、资料内容和来源。可以在邮件里添加附件或分享链接。' },
+  { art:'map', label:'纠正校园信息', subject:'校园信息纠正', hint:'哪条路线或地点信息有变化？请附上原页面链接和最新情况。' },
+  { art:'bug', label:'反馈网站问题', subject:'网站问题反馈', hint:'请附上页面链接、操作步骤和遇到的问题。截图前记得遮住个人信息。' },
+  { art:'hello', label:'随便聊聊', subject:'你好，MetalSO', hint:'最近在学什么？有什么校园趣事想分享？从你喜欢的话题开始吧。' },
+]
+---
+<Layout title="联系方式" summary="通过邮件、QQ 或 GitHub 联系 MetalSO，分享课程资料、纠正校园信息或反馈网站问题。">
+  <section class="sky">
+    <div class="wrap opening">
+      <div class="intro">
+        <h1>给我写封信吧。</h1>
+        <p>我是 MetalSO。欢迎分享学习资料、纠正校园信息，<br/>或者来打个招呼。</p>
+      </div>
+      <div class="scene">
+        <PostOffice/>
+        <button type="button" class="cat" aria-label="跟黑猫邮递员打招呼" hidden></button>
+      </div>
+      <div class="addresses">
+        <Button href={'mailto:'+email} aria-label="写邮件，发送疑问与建议" variant="primary" size="lg">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="15" rx="3"/><path d="M3 7l9 7 9-7"/>
+          </svg>写邮件
+        </Button>
+        { [['邮箱',email],['QQ',qq]].map(([name,value])=>(
+          <div class="address">
+            <span>{name}</span><b>{value}</b>
+            <Button variant="ghost" size="sm" hidden data-copy={value} aria-label={'复制'+name}>复制</Button>
+          </div>
+        ))}
+        <div role="status" class="feedback"></div>
+      </div>
+    </div>
+  </section>
+  <section class="desk wrap" aria-labelledby="topic-title" hidden>
+    <h2 id="topic-title">今天想聊什么？</h2>
+    <div class="topics">
+      {topics.map(({art,label},i)=>(
+        <button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'letter-'+art}>
+          <TopicArt topic={art}/>{label}
+        </button>
+      ))}
+    </div>
+    <div class="envelope" aria-live="polite">
+      {topics.map(({art,subject,hint},i)=>(
+        <div class="paper" id={'letter-'+art} hidden={i!==0}>
+          <div class="stamp"><TopicArt topic={art}/></div>
+          <div>收件人　MetalSO</div>
+          <h3>主题　{subject}</h3>
+          <p>{hint}</p>
+          <div class="actions">
+            <Button variant="primary" href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>打开邮件应用</Button>
+            {art==='bug' && <Button href="https://github.com/MetalSO/HHSTU-INF/issues/new">公开提交 Issue</Button>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="community wrap">
+    <svg viewBox="0 0 410 220" aria-hidden="true" fill="none" stroke="#323c39" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#c7e8fa" stroke="none" d="M29 192C-19 82 103-35 203 26S406 59 380 192Z"/>
+      <path fill="#429b68" d="M69 145Q-2 126 19 96t50 49q-49-116-4-98t4 98q27-101 48-67t-48 67Z"/>
+      <path fill="#ed965f" d="M39 137h61l-9 53H48Z"/>
+      <path fill="#34323c" d="M157 161q-62 26-44-30t27 5q3 7 24-1C162 39 280 44 303 156Z"/>
+      <path fill="#34323c" d="M199 84l-2-50 41 24 49-1 37-28-2 57q29 66-62 66t-61-68Z"/>
+      <g class="sleep">
+        <path stroke="#fff5cc" d="M226 100q8 10 17 0m34 0q8 10 17 0m-38 11 5 2 4-2"/>
+        <path stroke="#ffa78b" stroke-width="6" d="M218 114h11m64 0h11"/>
+      </g>
+      <path fill="#8eb6cd" d="M126 189l-19-78h124l19 78h-124Z"/>
+      <path stroke="white" d="M164 142l-9 8 13 7m23-15 13 8-10 7m-14-21-4 26"/>
+      <path fill="#b9dae5" d="M126 181h224v10H126Z"/>
+      <path fill="#35323c" d="M256 147c-6 47 40 45 32 1m10-3c4 41 41 43 29-10"/>
+      <path d="M16 192h381m-325 12h108m88-1h40"/>
+      <path class="dream" d="M342 70h12l-12 12h13m7-43h20l-20 20h21"/>
+    </svg>
+    <div>
+      <h2>在 GitHub 上找到我</h2>
+      <p>可以查看我的其他项目，也可以公开反馈网站问题。<br/>发布前请遮住截图里的个人信息。</p>
+      <div class="actions">
+        <Button href="https://github.com/MetalSO" variant="contrast">作者 GitHub 主页</Button>
+        <Button href="https://github.com/MetalSO/HHSTU-INF/issues">查看 Issues</Button>
+      </div>
+    </div>
+  </section>
+  <div class="ride"><Delivery/></div>
 </Layout>
 
-<style>
-.section-heading, .invite { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
-.section-heading, .invite { justify-content: space-between; margin: 42px 0 18px }
-.section-heading h2, .invite h2, .entries h3 { margin: 0 }
-.section-heading h2, .invite h2 { font-size: clamp(23px, 3vw, 32px) }
-.section-heading span, .entries p, .invite p { color: var(--muted) }
-.invite { padding: clamp(22px,4vw,48px); margin-bottom: 60px; background: linear-gradient(115deg,color-mix(in srgb,var(--accent) 14%,var(--paper)),var(--paper)); border-radius: var(--radius-lg) }
-.entries small, .entries time, .entries strong, .section-heading a { color: var(--accent); font: bold 14px/1.8 monospace }
-.entries { margin-bottom: 48px; border-top: 1px solid var(--line) }
-.entries a { display:grid; align-items:baseline; gap:var(--space-lg); border-bottom:1px solid var(--line); grid-template-columns: 18% 1fr auto; padding: 26px 0 }
-.entries h3 { font-size: clamp(20px,2vw,26px); overflow-wrap: anywhere }
-.entries a:hover { border-color: var(--accent); color: var(--accent) }
-.entries span { font-size: 24px }
-@media (max-width: 680px) {
-  .entries a { grid-template-columns: 1fr auto; gap: var(--space-sm) }
-  .entries a div { grid-column: 1 / -1 }
-  .entries a > :last-child { grid-area: 1 / 2 }
-}
+<script>
+  const status = document.querySelector<HTMLElement>('.feedback')!
+  let timer: number
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+    button.hidden = false
+    button.onclick = async () => {
+      const value = button.dataset.copy!
+      try {
+        await navigator.clipboard.writeText(value)
+        status.textContent = '已复制 ' + value
+      } catch {
+        status.textContent = '请手动复制 ' + value
+      }
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => status.textContent = '', 3500)
+    }
+  })
+  const cat = document.querySelector<HTMLButtonElement>('.cat')!
+  cat.hidden = false
+  cat.onclick = () => {
+    const scene = cat.parentElement!
+    scene.classList.remove('greet')
+    requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('greet')))
+  }
+  const topics = document.querySelectorAll<HTMLButtonElement>('.topics button')
+  topics.forEach(button => {
+    button.onclick = () => {
+      for (const option of topics) {
+        option.setAttribute('aria-pressed', String(option === button))
+        document.getElementById(option.getAttribute('aria-controls')!)!.hidden = option !== button
+      }
+    }
+  })
+  document.querySelector<HTMLElement>('.desk')!.hidden = false
+</script>
 
-  h2, h3 { letter-spacing: -.035em }
-  .entries small, .entries strong { font: 600 13px monospace; letter-spacing: .1em }
-  @media (prefers-reduced-motion: no-preference) {
-    .entries a { transition: color .3s, border-color .3s }
-    .entries strong { transition: transform .3s }
-    .entries a:is(:hover, :focus-visible) strong { transform: translate(3px, -3px) }
+<style>
+  .sky { background:linear-gradient(color-mix(in srgb,#98d7ed 19%,var(--bg)),color-mix(in srgb,#90d790 14%,var(--bg)) 82%,var(--bg)) }
+  .opening { display:grid; grid-template-columns:44% 56%; padding:110px 0 45px; align-items:center }
+  .intro { align-self:end }
+  h1,h2,h3 { margin:0; line-height:1.35; letter-spacing:-.035em }
+  h1 { font: bold clamp(38px,5.6vw,74px)/1.25 'STKaiti','KaiTi',serif; margin-bottom:18px }
+  h2 { font-size:clamp(25px,3vw,38px) }
+  p { color:var(--muted); font-size:clamp(15px,1.25vw,17px); line-height:1.9 }
+  .scene { grid-area:1/2/3/3; position:relative }
+  button { background:none; border:none; cursor:pointer; color:inherit; font:inherit }
+  button:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  .cat { position:absolute; inset:24% 24% 16% 46%; border-radius:50% }
+  .addresses { align-self:start; margin-top:24px; position:relative }
+  .address { display:grid; grid-template-columns:54px 1fr auto; align-items:center; max-width:286px; font-size:17px }
+  .address:first-of-type { margin-top:12px }
+  .address span { color:var(--muted); font-size:14px }
+  .address b { user-select:all }
+  .feedback { position:absolute; font-weight:600; color:var(--accent); rotate:-3deg }
+  .feedback:not(:empty) { border:2px solid; border-radius:7px; padding:2px 8px }
+  .desk { max-width:924px; text-align:center; padding-top:36px }
+  .topics { display:grid; grid-template-columns:repeat(4,1fr); margin:24px 0 36px; gap:10px }
+  .topics button { border-radius:50% 45% 48% 42%; padding:8px 8px 18px; font-weight:bold; font-size:17px }
+  .topics svg { max-width:145px; margin:auto }
+  .topics button:is(:hover,[aria-pressed=true]) { color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent) }
+  .topics button[aria-pressed=true] { text-decoration:underline 3px; text-underline-offset:7px }
+  .envelope { padding:8px; background:repeating-linear-gradient(125deg,#529679 0 16px,#fffbed 16px 32px,#ed9475 32px 48px,#fffbed 48px 64px); border-radius:16px; box-shadow:0 14px 24px #214c3210 }
+  .paper { text-align:left; background:color-mix(in srgb,#ffe2a0 9%,var(--paper)); border-radius:10px; padding:clamp(22px,4vw,52px); font-size:17px }
+  .stamp { float:right; width:17%; margin:0 0 10px 20px; padding:5px; border:4px dotted var(--paper); background:#bcdfcb; rotate:8deg; position:relative }
+  .stamp:before { content:'校园邮局'; position:absolute; left:-45%; top:45%; border:4px double; color:#96442f; background:#fff6d9bd; border-radius:50%; padding:10%; font:bold 16px/1.1 KaiTi,serif; width:2em; rotate:-30deg }
+  h3 { font-size:clamp(19px,2vw,26px); margin:16px 0; padding-bottom:10px; border-bottom:1px solid var(--line) }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px }
+  .community { display:grid; grid-template-columns:42% 1fr; gap:6%; align-items:center; max-width:980px; padding:90px 0 28px }
+  .ride { width:min(80%,360px); margin:auto }
+  .community p { margin-top:16px }
+  @media (max-width:800px) {
+    .opening,.community { grid-template-columns:1fr; text-align:center; max-width:540px }
+    .opening { padding:106px 0 28px }
+    .scene { grid-area:auto; width:88%; margin:8px auto 0 }
+    .addresses { margin:0 auto; width:min(100%,286px) }
+    .address { text-align:left }
+    .intro br,.community br { display:none }
+    .topics { grid-template-columns:repeat(2,1fr); margin:16px 0 }
+    .topics svg { max-width:108px }
+    .topics button { font-size:15px }
+    .stamp { width:62px; margin-left:6px }
+    .stamp:before { font-size:11px; top:60% }
+    .paper { padding:18px 14px; font-size:14px }
+    h3 { clear:both; padding-top:10px; margin-top:0 }
+    .community { padding:40px 0; gap:22px }
+    .community .actions { justify-content:center }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .dream { animation:dream 3s infinite ease-in-out }
+    @keyframes dream { 50% {translate:4px -10px; opacity:.35} }
+    .paper { animation:unseal .45s ease-out }
+    .stamp,.feedback:not(:empty) { animation:seal .3s .15s backwards }
+    @keyframes unseal { from { translate:0 16px; clip-path:inset(0 0 50% 0) } to { clip-path:inset(0) } }
+    @keyframes seal { from { scale:1.3; opacity:0 } 75% { scale:.92 } }
   }
 </style>

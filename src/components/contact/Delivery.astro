@@ -1,0 +1,31 @@
+<svg viewBox="0 0 430 220" fill="none" stroke="#293934" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" aria-hidden="true">
+  <path fill="#92caaa" stroke="none" d="M4 188Q-3 152 45 159C38 98 120 119 132 166L295 160Q300 125 332 142C342 53 405 90 393 147Q424 142 426 188Z"/>
+  <path d="M16 188H408m-269 12h69m41 0h32"/>
+  <g class="bike">
+    {[140,280].map(x=><g class="wheel">
+      <circle cx={x} cy="146" r="40" fill="#fffcde" stroke-width="7"/>
+      <path stroke="#92b5a0" stroke-width="2" d={`M${x} 109v74m-37-37h74m-63-26 52 52m0-52-52 52`}/>
+    </g>)}
+    <path stroke="#dc7149" stroke-width="8" d="M140 146l43-52 22 52h-65m65 0 48-45h-64m91 45-37-71h-15"/>
+    <path d="M172 91h24m57 8 27 47"/>
+    <path fill="#30303a" d="M165 72q-36 21-43-3t-16-7q12 47 63 23c35 2 35 20 30 38q25 10 22-4t-11-35l22-4q11-12-24-14Z"/>
+    <path fill="#30303a" d="M161 40l3-31 19 13h21l18-12 4 33q4 35-32 34t-33-37Z"/>
+    <path stroke="#fffcd5" stroke-width="6" d="M189 43v5m24-5v5"/>
+    <path stroke="#ffc857" stroke-width="8" d="M205 73l-39-5-29-12"/>
+    <path fill="#e4aa5c" d="M254 79h57l-6 35h-44Z"/>
+    <path fill="#fff9dc" d="M265 63l37-6 5 32-37 5Z"/>
+    <path d="M266 64l22 14 14-20"/>
+  </g>
+</svg>
+<style>
+  svg { width:100%; display:block }
+  @media (prefers-reduced-motion:no-preference) {
+    @supports (animation-timeline:view()) {
+      svg { view-timeline-name:--ride }
+      .bike,.wheel { animation:ride linear both; animation-timeline:--ride; animation-range: entry 0% cover 55% }
+      .wheel { transform-origin:center; transform-box:fill-box; animation-name:roll }
+      @keyframes ride { from {translate:-180px} to {translate:60px} }
+      @keyframes roll { to {rotate:340deg} }
+    }
+  }
+</style>

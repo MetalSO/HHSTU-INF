@@ -1,0 +1,57 @@
+---
+interface Props { topic: string }
+const { topic } = Astro.props
+---
+<svg viewBox="0 0 140 108" aria-hidden="true" stroke="#363b35" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none">
+  <ellipse cx="70" cy="92" rx="53" ry="6" fill="#589363" opacity=".22" stroke="none"/>
+  {topic === 'notes' && <g transform="rotate(-7 70 55)">
+    <rect x="21" y="65" width="95" height="24" rx="7" fill="#ef9365"/>
+    <path fill="#fffcdf" d="M34 71h82v12H34q-8-6 0-12Z"/>
+    <rect x="30" y="37" width="88" height="28" rx="5" fill="#56b998"/>
+    <path fill="#fff9e8" d="M30 44h74q6 7 0 14H30Z"/>
+    <path class="page" fill="#fff9e8" d="M29 36Q34 3 77 16l40 21Z"/>
+    <path fill="#ffcb53" d="M50 49h14v30l-7-6-7 6Z"/>
+    <path fill="#ffc252" d="M76 46l35-39 10 9-35 39-16 4Z"/>
+    <path d="M76 46l10 9m17-39 10 9"/>
+  </g>}
+  {topic === 'map' && <g>
+    <path fill="#fff4d1" d="M10 87l16-56 31 8 30-10 30 9 12 54-42-9-34 11Z"/>
+    <path stroke="#8dc99a" stroke-width="10" d="M33 42l-7 18 29 8 32-10 27 9"/>
+    <path d="M57 39l-4 55m34-65v54" opacity=".4"/>
+    <path class="route" stroke-dasharray="4 7" d="M34 77q50 15 42-23"/>
+    <g class="pin"><path fill="#ff8762" d="M76 59C10-6 142-9 76 59Z"/><circle fill="#fff9db" cx="76" cy="28" r="8"/></g>
+  </g>}
+  {topic === 'bug' && <g>
+    <rect x="28" y="22" width="88" height="56" rx="6" fill="#88b7d6"/>
+    <path fill="#e2f8ff" d="M36 30h71v41H36Z"/>
+    <path fill="#b3d9ed" d="M28 78h88l13 12H14Z"/>
+    <path d="M54 49l-8 6 8 5m10 0 8-5-8-6"/>
+    <g class="gear">
+      {Array.from({length:8},(_,i)=><path stroke-width="9" d="M98 8v7" transform={`rotate(${45*i} 98 31)`}/>)}
+      <circle cx="98" cy="31" r="18" fill="#ffd260"/><circle cx="98" cy="31" r="7" fill="#fff9db"/>
+    </g>
+  </g>}
+  {topic === 'hello' && <g>
+    <path fill="#33323a" d="M22 54q-5-41 4-37l19 15h23l21-15 1 36q10 35-34 34T22 54Z"/>
+    <path stroke="#fffacd" stroke-width="6" d="M38 52v5m33-5v5"/>
+    <path stroke="#ffb89d" d="M51 62q4 5 8 0"/>
+    <path fill="#fff4dd" d="M107 59c32-10 23 23-4 22Z"/>
+    <path fill="#ffa581" d="M65 53h48q1 40-24 40T65 53Z"/>
+    <path class="steam" d="M89 42q7-6 0-14t2-15m12 28q7-6 1-13"/>
+  </g>}
+</svg>
+<style>
+  svg { display:block; width:100% }
+  @media (prefers-reduced-motion:no-preference) {
+    .page,.gear { transform-box:fill-box; transform-origin:center }
+    .page { transform-origin:bottom }
+    :global(button:is(:hover,:focus-visible,[aria-pressed=true])) :is(.steam,.pin) { animation:bob 1s 2 }
+    :global(button:is(:hover,:focus-visible,[aria-pressed=true])) .page { animation:flip .8s }
+    :global(button:is(:hover,:focus-visible,[aria-pressed=true])) .gear { animation:turn 2s }
+    :global(button:is(:hover,:focus-visible,[aria-pressed=true])) .route { animation:draw 1s linear 2 }
+    @keyframes bob { 50% {translate:0 -7px} }
+    @keyframes flip { 50% {scale:1 .1} }
+    @keyframes turn { to {rotate:180deg} }
+    @keyframes draw { to {stroke-dashoffset:-44} }
+  }
+</style>
