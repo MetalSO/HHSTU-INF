@@ -35,7 +35,7 @@ async function layer(name, x, y, width, height, outline, sky = false) {
     const key = sky ? Math.min(1, Math.max(0, (38 - blue) / 14)) : 1
     input[4 * i + 3] = mask ? Math.round(mask[i] * key) : 255
   }
-  parts.push({ name, x, y, input, raw })
+  if (name) parts.push({ name, x, y, input, raw })
   if (!mask) return
 
   // Extend colours under the cut edge from the nearest unmasked pixels.
@@ -108,7 +108,6 @@ await layer(
   'M939 506 Q940 439 1015 440 L1045 431 L1110 443 L1101 485 L1042 509 L1026 502 L1003 529 L984 526 L982 503 Z',
   true,
 )
-await layer('sky', 895, 263, 330, 276)
 
 // The fine lock on the cheek ends above the smile. Its root remains pinned
 // where it crosses the longer strand from the temple.
@@ -120,7 +119,6 @@ await layer(
   57,
   'M1285 355 L1291 352 Q1305 365 1307 393 L1303 402 L1287 402 Q1301 382 1285 355 Z',
 )
-await layer('cheek', 1280, 349, 33, 57)
 
 // Paws rest on the shirt. The closer one occludes the chin even during a nod.
 await layer(
@@ -157,11 +155,19 @@ await layer(
   166,
   'M1437 450 L1467 419 Q1498 393 1541 416 Q1600 446 1584 521 L1541 547 Q1506 486 1451 489 Z',
 )
-await layer('shirt', 1240, 346, 390, 404)
-await layer('tree', 826, 0, 292, 173)
+// 飞鸟在运行时独立掠过天空，底图只保留补好的云层。
+for (const [x, y] of [
+  [850, 151],
+  [757, 205],
+  [787, 231],
+]) {
+  await layer(null, x - 22, y - 17, 44, 34, `M${x - 17} ${y} a17 13 0 1 0 34 0 a17 13 0 1 0 -34 0`)
+}
+// 连续底图避免树冠、长发和衣领跨越旧切片时出现接缝。
+await layer('garden', 0, 0, info.width, info.height)
 
 // Store a single texture with transparent gutters between mesh frames.
-const width = 1024
+const width = 2048
 let left = 2,
   top = 2,
   row = 0
@@ -182,6 +188,6 @@ const overlays = parts
   })
 await sharp({ create: { width, height: top + row + 2, channels: 4, background: '#0000' } })
   .composite(overlays)
-  .webp({ lossless: true })
+  .webp({ quality: 96, alphaQuality: 100, smartSubsample: true })
   .toFile(dest + '.webp')
 await writeFile(dest + '.json', JSON.stringify(frames, null, 2) + '\n')

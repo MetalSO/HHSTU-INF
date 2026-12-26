@@ -6,7 +6,7 @@ import { base } from '../../lib/routes'
   <div class="landscape">
     <div class="painting">
       <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="树荫下，戴猫耳发箍的少女坐在长椅上微笑着读《星星之火，可以燎原》，黑猫趴在她肩头熟睡，远处是黄科大学术报告厅" fetchpriority="high" />
-      <canvas width="972" height="750" aria-hidden="true" hidden></canvas>
+      <canvas width="1672" height="941" aria-hidden="true" hidden></canvas>
     </div>
     <button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
       <span aria-hidden="true">喵！</span>
@@ -36,7 +36,8 @@ import { base } from '../../lib/routes'
   .painting { position: relative; mask-image: linear-gradient(transparent, black 32px) }
   img, canvas { height: auto }
   img { display: block; width: 100% }
-  canvas { position: absolute; top: 0; right: 0; width: calc(100% * 972 / 1672); pointer-events: none }
+  /* 与原画共用缩放和裁切，窄屏也能对齐树冠、花草和摸猫区域。 */
+  canvas { position: absolute; inset: 0; width: 100%; pointer-events: none }
   @media (prefers-reduced-motion: reduce) {
     canvas { display: none }
   }

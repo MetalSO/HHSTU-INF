@@ -1,8 +1,9 @@
 import { Container, ImageSource, MeshPlane, Rectangle, Sprite, Texture, WebGLRenderer } from 'pixi.js'
 import frames from './reading-atlas.json'
 import atlasUrl from './reading-atlas.webp?url'
-import { fallingLeaves, readingDetails } from './reading-details'
-import { clamp, createPose } from './reading-pose'
+import { campusLight, fallingLeaves, readingDetails } from './reading-details'
+import { garden } from './reading-garden'
+import { clamp, createPose, type ReadingPose } from './reading-pose'
 
 type Frame = keyof typeof frames
 
@@ -46,22 +47,11 @@ function rig(stage: Container, source: ImageSource) {
     }
   }
 
-  const tree = mesh(
-    'tree',
-    (x, y) => clamp(y / 95) * clamp((173 - y) / 37) * clamp((x - 826) / 59) * clamp((1118 - x) / 110),
-  )
-  part('sky')
+  const drawGarden = garden(stage, texture('garden'))
   const curl = mesh('curl', (x) => clamp((1050 - x) / 93) ** 1.5)
   const wisp = mesh('wisp', (x) => clamp((981 - x) / 68) ** 1.45)
   const fringe = mesh('fringe', (x) => clamp((1044 - x) / 46) * clamp((x - 986) / 32))
 
-  // Taper the cloth displacement into the stationary collar, book, sleeve and bench.
-  const shirt = mesh(
-    'shirt',
-    (x, y) =>
-      clamp((x - 1240) / 88) * clamp((1584 - x) / 58) * clamp((y - 402) / 86) * clamp((747 - y) / 157),
-  )
-  part('cheek')
   const forelock = mesh('forelock', (_, y) => clamp((y - 361) / 36) ** 1.5)
   const back = mesh('back', (x, y) => clamp((529 - y) / 89) * clamp((x - 1441) / 72))
   const farPaw = part('farPaw')
@@ -71,14 +61,14 @@ function rig(stage: Container, source: ImageSource) {
   const farEar = part('farEar', 1389, 409, face)
   const ear = part('ear', 1465, 442, face)
   const paw = part('paw')
-  return (pose: ReturnType<ReturnType<typeof createPose>['sample']>) => {
-    tree(-4 * pose.branch, 4.8 * pose.twig)
-    const [a, b, c] = pose.locks
-    fringe(-3 * a, -8 * a)
-    forelock(-3.4 * b, -0.6 * b)
-    wisp(-4 * b, -10 * b)
-    curl(-2 * c, -6 * c)
-    shirt(0, pose.shoulder)
+  return (pose: ReadingPose) => {
+    drawGarden(pose)
+    // 水平牵引早于发尾上扬，回落时沿弧线收束。
+    const [a, b, c, d] = pose.locks
+    fringe(-4 * a, -9 * b)
+    forelock(-3.4 * b, -0.6 * c)
+    wisp(-5 * b, -12 * c)
+    curl(-3 * c, -8 * d)
     back(0, pose.back, pose.shoulder)
     // Both paws stay planted while the chest expands and the ears follow the skull.
     farPaw.y = paw.y = pose.shoulder
@@ -99,19 +89,28 @@ export async function createScene(canvas: HTMLCanvasElement) {
     throw Error('WebGL stencil unavailable')
   const renderer = new WebGLRenderer()
   const stage = new Container()
-  stage.x = -700
   const source = new ImageSource({ resource: image })
   let details: ReturnType<typeof readingDetails> | undefined
+  let light: ReturnType<typeof campusLight> | undefined
   function destroy() {
     stage.destroy({ children: true, texture: true })
     details?.destroy()
+    light?.destroy()
     source.destroy()
     renderer.destroy()
   }
   try {
-    await renderer.init({ canvas, width: 972, height: 750, backgroundAlpha: 0, antialias: true })
+    await renderer.init({
+      canvas,
+      width: frames.garden.width,
+      height: frames.garden.height,
+      backgroundAlpha: 0,
+      antialias: true,
+    })
     const pose = createPose()
     const draw = rig(stage, source)
+    const campus = campusLight(stage)
+    light = campus
     const book = readingDetails(stage)
     details = book
     const leaves = fallingLeaves(stage)
@@ -120,7 +119,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
       draw(frame)
       book.blink(frame.closed)
       book.turn(frame.page)
-      leaves(frame.time)
+      campus.draw(frame, document.documentElement.classList.contains('dark'))
+      leaves(frame)
       renderer.render(stage)
     }
     return { pose, render, destroy }

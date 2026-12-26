@@ -24,9 +24,15 @@ test('reading scene moves the hair, shirt, cat and tree while the cover stays st
   const scale = box.width / 1672
   const regions = {
     hair: [903, 385, 93, 93],
+    // 检查头发两侧和整片树冠，避免只靠落叶或一束碎发通过测试。
+    longHair: [1450, 250, 121, 81],
     shirt: [1360, 554, 141, 99],
     back: [1510, 402, 78, 78],
     tree: [918, 65, 110, 82],
+    leftCanopy: [714, 39, 113, 53],
+    rightCanopy: [1364, 66, 124, 67],
+    grass: [547, 774, 123, 86],
+    trunk: [1638, 267, 27, 58],
     cover: [998, 558, 81, 54],
   }
   async function capture(name: string) {
@@ -60,7 +66,7 @@ test('reading scene moves the hair, shirt, cat and tree while the cover stays st
       })
       return [...moved].sort()
     })
-    .toEqual(['back', 'hair', 'shirt', 'tree'])
+    .toEqual(['back', 'grass', 'hair', 'leftCanopy', 'longHair', 'rightCanopy', 'shirt', 'tree'])
   await page.locator('footer').scrollIntoViewIfNeeded()
   await expect(art).not.toBeInViewport()
   await page.locator('.hero h1').scrollIntoViewIfNeeded()

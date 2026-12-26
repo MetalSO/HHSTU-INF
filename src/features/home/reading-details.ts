@@ -1,5 +1,5 @@
 import { Container, FillGradient, Graphics } from 'pixi.js'
-import { clamp } from './reading-pose'
+import { clamp, type ReadingPose } from './reading-pose'
 
 export function readingDetails(stage: Container) {
   const skin = new FillGradient({
@@ -119,13 +119,95 @@ export function fallingLeaves(stage: Container) {
     leaf.pivot.set(12, 6)
     return leaf
   })
-  return (time: number) => {
+  return ({ time, twig, grass }: ReadingPose) => {
     leaves.forEach((leaf, i) => {
       const t = ((time + [0, 6, 10][i]) / [12, 16, 14][i]) % 1
       leaf.alpha = 0.85 * Math.min(clamp(t * 5), clamp((0.8 - t) * 4))
-      leaf.position.set([1003, 942, 1087][i] - 255 * t - 43 * Math.sin(14 * t), 65 + 358 * t)
+      const drift = twig * (1 - t) + grass * t
+      leaf.position.set(
+        [1003, 942, 1087][i] - 255 * t - 43 * Math.sin(14 * t) - 16 * drift,
+        65 + 358 * t,
+      )
       leaf.rotation = -0.5 + t * 7
       leaf.scale.set(0.86, 0.86 * Math.cos(8 * t))
     })
   }
+}
+
+// 远景只用小幅动作。鸟群滑翔一段后飞离，过一会再从天空右侧进入。
+export function campusLight(stage: Container) {
+  const flock = stage.addChild(new Graphics())
+  const spray = stage.addChild(new Graphics())
+  const sunlight = new FillGradient({
+    type: 'radial',
+    center: { x: 0.5, y: 0.5 },
+    outerRadius: 0.5,
+    colorStops: [
+      { offset: 0, color: '#fff6bb' },
+      { offset: 0.5, color: '#ffe599a0' },
+      { offset: 1, color: '#ffde8500' },
+    ],
+  })
+  // 光斑沿衣褶、长椅和裙摆分布，中心随枝条摆动，亮度随叶隙开合。
+  const spots = [
+    [1445, 559, 23, 8],
+    [1422, 589, 14, 6],
+    [1457, 627, 26, 9],
+    [1392, 604, 21, 6],
+    [1483, 666, 14, 5],
+    [1376, 689, 18, 7],
+    [1539, 629, 14, 6],
+    [1602, 581, 30, 10],
+    [1631, 652, 24, 9],
+    [1573, 692, 31, 12],
+    [1590, 751, 18, 6],
+    [1650, 748, 25, 12],
+    [878, 675, 22, 9],
+    [914, 714, 17, 7],
+    [816, 781, 28, 8],
+    [798, 800, 15, 5],
+  ].map(([x, y, w, h]) => {
+    const dot = stage.addChild(new Graphics().ellipse(0, 0, w, h).fill(sunlight))
+    dot.rotation = -0.96
+    dot.blendMode = 'add'
+    return { dot, x, y }
+  })
+  const birds = [
+    [850, 151],
+    [757, 205],
+    [787, 231],
+  ]
+  function draw({ time, twig, branch, shoulder }: ReadingPose, night: boolean) {
+    flock.clear()
+    const flight = ((time + 6) % 32) - 6
+    if (!night && flight < 15) {
+      flock.alpha = clamp((flight + 6) / 3) * clamp((15 - flight) / 4)
+      birds.forEach(([x, y], i) => {
+        x -= flight * (26 + i)
+        y += 8 * Math.sin(time * 0.66 + i) + flight * 2
+        const wing = 4 + 4 * Math.sin(7 * time + i) * Math.max(0, Math.sin(time * 1.34 + i))
+        flock
+          .moveTo(x - 10, y + 3 - wing)
+          .quadraticCurveTo(x - 4, y - wing, x, y)
+          .quadraticCurveTo(x + 4, y - wing, x + 10, y - wing - 4)
+          .quadraticCurveTo(x + 4, y + 2 - wing, x, y + 2)
+          .quadraticCurveTo(x - 5, y + 2 - wing, x - 10, y + 3 - wing)
+          .fill(0x35434a)
+      })
+    }
+    spray.clear()
+    for (let i = 0; i < 32; i++) {
+      const t = (time * 0.91 + i * 0.618) % 1
+      const jet = (i % 3) - 1
+      const x = 517 + jet * 26 + (Math.sin(i * 7) * 15 - 4 * twig) * t
+      const y = 639 - (1 - Math.abs(jet) * 0.56) * (186 + 13 * Math.cos(i)) * t * (1 - t)
+      spray.ellipse(x, y, 0.85, 1.7).fill({ color: 0xf4ffff, alpha: 0.79 })
+    }
+    spots.forEach(({ dot, x, y }, i) => {
+      const sway = twig * Math.cos(i) + branch
+      dot.position.set(x - 5 * sway, y + 3 * twig + (i < 6 ? shoulder : 0))
+      dot.alpha = night ? 0 : 0.18 + 0.11 * Math.sin(i + sway * 1.6)
+    })
+  }
+  return { draw, destroy: () => sunlight.destroy() }
 }

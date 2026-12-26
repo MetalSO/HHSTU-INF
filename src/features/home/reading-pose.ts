@@ -21,21 +21,25 @@ export function createPose() {
   let time = 0
   let pet = -10
   let gust = -10
+  let nextGust = 6
   let page = -16
   let lastBlink = -2
   let double = false
   let next = 0.75
-  const locks = [0.28, 0.49, 0.65].map((delay) => ({ delay, position: 0, velocity: 0 }))
+  const locks = [0.17, 0.36, 0.58, 0.78].map((delay) => ({ delay, position: 0, velocity: 0 }))
 
   function wind(delay: number) {
     const t = time - delay
     const breeze = (0.72 + 0.28 * Math.sin(0.65 * t)) * Math.sin(1.52 * t) + 0.18 * Math.sin(3.4 * t)
-    const burst = pulse(t - gust, 1.65)
+    const burst = pulse(t - gust, 2.7)
     return settings.wind * (breeze * (1 - burst) + burst * 1.35)
   }
 
   function trigger(action: Action) {
-    if (action === 'gust') gust = time
+    if (action === 'gust') {
+      gust = time
+      nextGust = time + 10 + Math.random() * 10
+    }
     if (action === 'page') page = time
     if (action === 'pet' && time - pet >= 1.45) pet = time
     if (action === 'blink') {
@@ -47,6 +51,7 @@ export function createPose() {
 
   function step(dt: number) {
     time += dt
+    if (time >= nextGust) trigger('gust')
     if (time - lastBlink > next * settings.interval) trigger('blink')
     if (time - page >= 21) trigger('page')
     for (const lock of locks) {
@@ -58,14 +63,20 @@ export function createPose() {
 
   function sample() {
     const age = time - pet
-    const breath = settings.breath * Math.sin(1.43 * time + 0.16 * Math.sin(0.8 * time))
+    // 吸气稍短，呼气稍长，肩、衣领和猫爪共用同一支撑点。
+    const phase = 1.37 * time + 0.19 * Math.sin(0.57 * time)
+    const breath = settings.breath * Math.sin(phase + 0.15 * Math.sin(phase))
     const cat = Math.sin(1.86 * time + 0.18 * Math.sin(time))
     return {
       time,
+      // 从右上树枝到左下草尖，同一阵风依次抵达。
       branch: wind(0),
-      twig: wind(0.17),
+      twig: wind(0.27),
+      tips: wind(0.54),
+      grass: wind(0.96),
+      ripple: settings.wind * Math.sin(4.15 * time + 0.7 * Math.sin(time)),
       locks: locks.map((lock) => Math.max(-2, Math.min(2, lock.position))),
-      shoulder: -2.3 * breath,
+      shoulder: -3 * breath,
       back: -2.8 * cat,
       head: -1.05 * cat + 1.6 * pulse((time + 9) % 12.7, 2.1),
       lift: pulse(age, 1.45),
@@ -76,3 +87,5 @@ export function createPose() {
   }
   return { settings, trigger, step, sample }
 }
+
+export type ReadingPose = ReturnType<ReturnType<typeof createPose>['sample']>
