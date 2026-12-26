@@ -5,6 +5,7 @@ import { base } from '../../lib/routes'
 <div class="panorama">
   <div class="landscape">
     <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="树荫下，戴猫耳发箍的少女坐在长椅上微笑着读《星星之火，可以燎原》，黑猫趴在她肩头熟睡，远处是黄科大学术报告厅" fetchpriority="high" />
+    <canvas width="972" height="576" aria-hidden="true" hidden></canvas>
     <div class="breeze" aria-hidden="true">
       {[0, 1, 2].map(() => (
         <svg viewBox="0 0 24 12" fill="currentColor">
@@ -19,9 +20,12 @@ import { base } from '../../lib/routes'
   </div>
 </div>
 <script>
-  const cat = document.querySelector<HTMLButtonElement>('.panorama button')!
+  import { animateReading } from './reading-motion'
+  const scene = document.querySelector<HTMLElement>('.landscape')!
+  const cat = scene.querySelector('button')!
   cat.hidden = false
   cat.onclick = () => { cat.ariaPressed = String(cat.ariaPressed !== 'true') }
+  animateReading(scene.querySelector('img')!, scene.querySelector('canvas')!, cat)
 </script>
 <style>
   .panorama {
@@ -55,7 +59,9 @@ import { base } from '../../lib/routes'
     @keyframes daylight { from { opacity: .35 } }
   }
   .landscape { position: absolute; bottom: 0; right: 0; width: 100% }
-  img { display: block; width: 100%; height: auto; mask-image: linear-gradient(transparent, black 32px) }
+  img, canvas { height: auto; mask-image: linear-gradient(transparent, black 32px) }
+  img { display: block; width: 100% }
+  canvas { position: absolute; top: 0; right: 0; width: calc(100% * 972 / 1672); pointer-events: none }
   .panorama::after {
     content: '';
     position: absolute;
