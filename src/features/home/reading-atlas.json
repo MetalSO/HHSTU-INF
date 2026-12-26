@@ -15,92 +15,100 @@
     "width": 330,
     "height": 276
   },
-  "fringe": {
-    "x": 936,
-    "y": 265,
-    "left": 730,
-    "top": 2,
-    "width": 206,
-    "height": 185
-  },
   "tree": {
     "x": 826,
     "y": 0,
-    "left": 2,
-    "top": 410,
+    "left": 730,
+    "top": 2,
     "width": 292,
     "height": 173
   },
   "back": {
     "x": 1432,
     "y": 390,
-    "left": 298,
+    "left": 2,
     "top": 410,
     "width": 175,
     "height": 166
   },
-  "curl": {
-    "x": 975,
-    "y": 387,
-    "left": 477,
-    "top": 410,
-    "width": 248,
-    "height": 144
-  },
   "head": {
-    "x": 1338,
+    "x": 1322,
     "y": 378,
-    "left": 729,
+    "left": 181,
     "top": 410,
-    "width": 161,
+    "width": 177,
     "height": 129
+  },
+  "curl": {
+    "x": 932,
+    "y": 426,
+    "left": 362,
+    "top": 410,
+    "width": 192,
+    "height": 106
   },
   "farPaw": {
     "x": 1326,
     "y": 455,
-    "left": 894,
+    "left": 558,
     "top": 410,
     "width": 96,
     "height": 106
   },
-  "tips": {
-    "x": 940,
-    "y": 438,
-    "left": 2,
-    "top": 587,
-    "width": 92,
-    "height": 98
-  },
   "wisp": {
-    "x": 902,
-    "y": 380,
-    "left": 98,
-    "top": 587,
-    "width": 280,
-    "height": 98
+    "x": 896,
+    "y": 366,
+    "left": 658,
+    "top": 410,
+    "width": 199,
+    "height": 102
   },
   "paw": {
     "x": 1398,
     "y": 460,
-    "left": 382,
-    "top": 587,
+    "left": 861,
+    "top": 410,
     "width": 116,
     "height": 80
   },
   "farEar": {
     "x": 1354,
     "y": 357,
-    "left": 502,
-    "top": 587,
+    "left": 2,
+    "top": 580,
     "width": 72,
     "height": 78
+  },
+  "fringe": {
+    "x": 962,
+    "y": 340,
+    "left": 78,
+    "top": 580,
+    "width": 164,
+    "height": 66
   },
   "ear": {
     "x": 1430,
     "y": 397,
-    "left": 578,
-    "top": 587,
+    "left": 246,
+    "top": 580,
     "width": 82,
     "height": 66
+  },
+  "forelock": {
+    "x": 1280,
+    "y": 349,
+    "left": 332,
+    "top": 580,
+    "width": 33,
+    "height": 57
+  },
+  "cheek": {
+    "x": 1280,
+    "y": 349,
+    "left": 369,
+    "top": 580,
+    "width": 33,
+    "height": 57
   }
 }

@@ -32,7 +32,7 @@ async function layer(name, x, y, width, height, outline, sky = false) {
     painting.copy(input, i * 4, p, p + 3)
     // Blue sky between individual sunlit strands should remain stationary.
     const blue = painting[p + 2] - painting[p]
-    const key = sky ? Math.min(1, Math.max(0, (54 - blue) / 15)) : 1
+    const key = sky ? Math.min(1, Math.max(0, (38 - blue) / 14)) : 1
     input[4 * i + 3] = mask ? Math.round(mask[i] * key) : 255
   }
   parts.push({ name, x, y, input, raw })
@@ -73,48 +73,54 @@ async function layer(name, x, y, width, height, outline, sky = false) {
       const bg = soft[i * 3 + c]
       const fg = Math.max(0, Math.min(255, Math.round(bg + (painting[p] - bg) / alpha)))
       input[4 * i + c] = fg
-      painting[p] = alpha === 1 ? bg : Math.round((painting[p] - alpha * fg) / (1 - alpha))
+      painting[p] =
+        alpha === 1
+          ? bg
+          : Math.max(0, Math.min(255, Math.round((painting[p] - alpha * fg) / (1 - alpha))))
     }
   }
 }
 
-// The two loose ends cross the roof. Trace them separately from the sky key.
-await layer(
-  'tips',
-  940,
-  438,
-  92,
-  98,
-  'M1019 447 Q950 445 948 501 L953 502 L956 488 Q961 503 984 504 L982 499 Q943 477 1006 451 L1021 454 Z M1020 459 Q965 510 1000 530 L1004 526 Q974 501 1026 461 Z',
-)
+// Split only at clear sky or pinned roots. Both sides of the crossing by
+// (970, 400) belong to the wisp so the strands cannot open up at that joint.
 await layer(
   'fringe',
-  936,
-  265,
-  206,
-  185,
-  'M943 443 Q943 358 1029 361 Q1077 370 1080 348 L1129 272 L1138 294 L1118 381 L1060 406 L1048 390 Q983 362 958 441 Z',
-  true,
+  962,
+  340,
+  164,
+  66,
+  'M975 394 Q995 357 1032 362 L1109 344 L1116 392 L1060 395 Q1009 373 975 394 Z',
 )
 await layer(
   'wisp',
-  902,
-  380,
-  280,
-  98,
-  'M908 465 Q896 426 960 399 Q1001 376 1047 395 C1093 428 1097 440 1172 410 L1160 433 Q1095 468 1033 405 Q962 375 918 462 Z',
-  true,
+  896,
+  366,
+  199,
+  102,
+  'M902 464 Q898 419 960 391 L982 378 Q1031 376 1081 411 L1070 447 Q1011 421 970 446 L938 439 L921 461 Z',
 )
 await layer(
   'curl',
-  975,
-  387,
-  248,
-  144,
-  'M980 451 L1002 399 L1047 392 L1102 439 L1198 394 L1214 427 Q1180 483 1101 486 L1096 502 L1080 503 L1045 510 L1031 524 L1006 500 L1020 461 Z',
+  932,
+  426,
+  192,
+  106,
+  'M939 506 Q940 439 1015 440 L1045 431 L1110 443 L1101 485 L1042 509 L1026 502 L1003 529 L984 526 L982 503 Z',
   true,
 )
 await layer('sky', 895, 263, 330, 276)
+
+// The fine lock on the cheek ends above the smile. Its root remains pinned
+// where it crosses the longer strand from the temple.
+await layer(
+  'forelock',
+  1280,
+  349,
+  33,
+  57,
+  'M1285 355 L1291 352 Q1305 365 1307 393 L1303 402 L1287 402 Q1301 382 1285 355 Z',
+)
+await layer('cheek', 1280, 349, 33, 57)
 
 // Paws rest on the shirt. The closer one occludes the chin even during a nod.
 await layer(
@@ -129,11 +135,11 @@ await layer('ear', 1430, 397, 82, 66, 'M1435 423 Q1460 407 1504 406 Q1508 420 14
 await layer('farEar', 1354, 357, 72, 78, 'M1364 413 Q1361 383 1370 364 Q1384 365 1420 400 L1399 428 Z')
 await layer(
   'head',
-  1338,
+  1322,
   378,
-  161,
+  177,
   129,
-  'M1365 416 L1361 400 Q1397 368 1460 405 L1490 428 L1482 473 Q1439 462 1415 495 Q1380 513 1356 473 Q1342 444 1365 416',
+  'M1365 416 L1361 400 Q1397 368 1460 405 L1490 428 L1482 473 Q1439 462 1415 495 Q1380 513 1356 473 Q1346 466 1335 470 Q1336 463 1352 463 L1352 458 L1333 450 L1351 453 Q1347 434 1365 416',
 )
 await layer(
   'farPaw',
