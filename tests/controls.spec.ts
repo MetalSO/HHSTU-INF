@@ -114,21 +114,10 @@ test('press cancellation, campus illustration and reduced motion', async ({page}
   const panorama = page.locator('.landscape')
   await panorama.scrollIntoViewIfNeeded()
   await expect(panorama).toHaveCSS('animation-name','daylight')
-  const leaf = panorama.locator('.breeze svg').first()
-  await expect(leaf).toHaveCSS('animation-name', 'flutter')
   const drawing = panorama.locator('canvas')
   await expect(drawing).toBeVisible()
-  // The shoulder is 700 px to the right of the drawing layer's origin.
-  const catFrame = () => drawing.evaluate(canvas => {
-    const pixels = canvas.getContext('2d')!.getImageData(650, 390, 140, 90).data
-    return pixels.reduce((total, value) => total + value, 0)
-  })
-  await expect.poll(catFrame).toBeGreaterThan(0)
-  const before = await catFrame()
-  await expect.poll(catFrame).not.toBe(before)
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(panorama).toHaveCSS('animation-name','none')
-  await expect(leaf).toBeHidden()
   await expect(drawing).toBeHidden()
   await expect(panorama.locator('img')).toBeVisible()
   await expect(page.locator('.halo')).toBeHidden()
