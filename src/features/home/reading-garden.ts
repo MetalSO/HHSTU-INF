@@ -56,8 +56,17 @@ export function garden(stage: Container, texture: Texture) {
   // 前发固定在发际线，后发沿弧线绕过猫耳，另给肩后长发一个稍慢的回摆。
   const bangs = region((x, y) => patch(x - 1130, y - 300, 74, 86) * clamp((1190 - x) / 55))
   const side = region((x, y) => patch(x - 1138, y - 438, 91, 78))
-  const flowing = region((x, y) => patch(x - 1504, y - 270 - 0.45 * (x - 1504), 166, 92))
-  const ends = region((x, y) => patch(x - 1607, y - 387, 63, 126) * clamp((y - 275) / 70))
+  // 树干沿右侧斜向下延伸，直到肩部才被发梢遮住。轮廓内侧留出柔和过渡。
+  function hairEdge(x: number, y: number) {
+    const edge = 1518 + 0.22 * y + 52 * clamp((y - 320) / 95)
+    return clamp((edge - x) / 38)
+  }
+  const flowing = region(
+    (x, y) => patch(x - 1504, y - 270 - 0.45 * (x - 1504), 166, 92) * hairEdge(x, y),
+  )
+  const ends = region(
+    (x, y) => patch(x - 1607, y - 387, 63, 126) * clamp((y - 275) / 70) * hairEdge(x, y),
+  )
   const shoulder = region(
     (x, y) =>
       clamp((x - 1140) / 180) *
