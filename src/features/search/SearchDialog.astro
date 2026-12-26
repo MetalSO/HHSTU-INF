@@ -14,7 +14,8 @@ import { campusLinks, resourceLinks } from './sources'
   <SearchField label="搜索" placeholder="搜索校园服务、文章、附件…">
     <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">×</Button>
   </SearchField>
-  <section aria-label="搜索结果" aria-live="polite">
+  <div class="search-status" role="status"></div>
+  <section aria-label="搜索结果">
     {resourceLinks.map(({url,title,download}) => <a href={url} download={download || undefined}>{title}</a>)}
   </section>
   <div class="search-help">↑ ↓ 选择　Enter 打开　Esc 关闭</div>

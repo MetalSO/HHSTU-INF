@@ -3,6 +3,29 @@ import { test, expect } from '@playwright/test'
 
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('重新打开搜索时恢复查询，按正文命中位置高亮多个词', async ({ page }) => {
+  // 第一个词只在标题里，正文命中点超出首屏摘要。
+  await page.route('**/pagefind/pagefind.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export function search() {
+      return { results: [{ data: async () => ({ meta: {
+        title: '课程甲', path: 'read/final-review/', chapter: '练习', anchor: 'exam',
+        text: '背景'.repeat(80) + '入队与出队', category: '', tags: ''
+      } }) }] }
+    }`,
+  }))
+  await page.goto('faq/')
+  await page.keyboard.press('k')
+  await page.locator('dialog input').evaluate((input: HTMLInputElement) => {
+    input.value = '课程甲 入队 出队'
+    input.dispatchEvent(new Event('input'))
+    input.closest('dialog')!.close()
+  })
+  await page.keyboard.press('k')
+  await expect(page.locator('dialog [role=status]')).toHaveText('显示 1 条结果')
+  await expect(page.locator('dialog mark')).toHaveText(['入队', '出队'])
+})
+
 test('local campus links update in the input event before full-text search', async ({ page }) => {
   await page.goto('./')
   await page.keyboard.press('k')
