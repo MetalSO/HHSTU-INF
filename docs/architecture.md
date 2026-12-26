@@ -19,7 +19,11 @@
 
 ## 首页阅读插画
 
-`features/home/Landscape.astro` 保留原画、替代文本和摸猫按钮。`reading-motion.ts` 在插画进入视口且允许动态效果时加载 PixiJS，负责暂停、恢复和释放资源。`reading-pose.ts` 计算动作，`reading-scene.ts` 按 1672 × 941 原画坐标绑定网格与关节，`reading-details.ts` 绘制眼睑、书页和落叶。
+`features/home/Landscape.astro` 保留原画、替代文本和摸猫按钮。浅色主题按浏览器本地时间显示晨光（5 点至 9 点前）、晚霞（17 点至 20 点前）或日光。深色主题使用 `Moonlight.astro` 的独立灯光层。月亮和窗灯在静态模式下也可见，萤火虫跟随画布暂停和恢复。
+
+`reading-motion.ts` 在插画进入视口且允许动态效果时加载 PixiJS，负责暂停、恢复和释放资源。`reading-pose.ts` 计算风力、各发束的回弹、肩部起伏和黑猫动作。`reading-scene.ts` 按 1672 × 941 原画坐标绑定网格与关节，`reading-details.ts` 绘制眼睑、书页、落叶、飞鸟、喷泉和光斑。
+
+调整树冠、头发、衣料和花草的运动范围时，修改 `reading-garden.ts` 中的顶点权重。底图和前发图层共用 `hairRoots`，独立发梢在此基础上摆动。后发在 `hairEdge` 处逐渐停止，避免牵动树干。调大风力后要检查屋檐上方的卷发、头顶树枝和右侧树干。
 
 运行 `npm run dev`，在终端给出的首页地址末尾加 `?motion`，例如 `/HHSTU-INF/?motion`。允许动态效果后可调节风力、发丝弹性与阻尼、呼吸幅度和眨眼间隔。播放时点击动作可立即预览，暂停时点击动作可查看关键帧，再用「前进一帧」检查接缝。刷新页面恢复默认值。生产构建会移除面板。
 
