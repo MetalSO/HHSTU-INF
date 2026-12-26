@@ -18,6 +18,7 @@ export function animateReading(
   function stop() {
     cancelAnimationFrame(frame)
     frame = 0
+    delete canvas.dataset.playing
   }
 
   function dispose() {
@@ -90,6 +91,7 @@ export function animateReading(
     if (frame) return
     render()
     if (paused || signal.aborted) return
+    canvas.dataset.playing = ''
     last = performance.now()
     frame = requestAnimationFrame(tick)
   }

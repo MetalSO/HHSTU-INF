@@ -1,5 +1,6 @@
 ---
 import { base } from '../../lib/routes'
+import Moonlight from './Moonlight.astro'
 ---
 
 <div class="panorama">
@@ -7,6 +8,7 @@ import { base } from '../../lib/routes'
     <div class="painting">
       <img src={base + 'academic-hall.webp'} width="1672" height="941" alt="树荫下，戴猫耳发箍的少女坐在长椅上微笑着读《星星之火，可以燎原》，黑猫趴在她肩头熟睡，远处是黄科大学术报告厅" fetchpriority="high" />
       <canvas width="1672" height="941" aria-hidden="true" hidden></canvas>
+      <Moonlight />
     </div>
     <button type="button" aria-label="摸摸小黑猫" aria-pressed="false" hidden>
       <span aria-hidden="true">喵！</span>
@@ -16,6 +18,14 @@ import { base } from '../../lib/routes'
 <script>
   import { animateReading } from './reading-motion'
   const scene = document.querySelector<HTMLElement>('.landscape')!
+  // 晨昏只改变浅色主题的光色，夜景始终跟随用户选择。
+  function daylight() {
+    const hour = new Date().getHours()
+    scene.dataset.light = hour >= 5 && hour < 9 ? 'dawn' : hour >= 17 && hour < 20 ? 'dusk' : 'day'
+  }
+  daylight()
+  window.addEventListener('pageshow', daylight)
+  document.addEventListener('visibilitychange', daylight)
   const cat = scene.querySelector('button')!
   cat.hidden = false
   cat.onclick = () => { cat.ariaPressed = String(cat.ariaPressed !== 'true') }
@@ -33,7 +43,33 @@ import { base } from '../../lib/routes'
     @keyframes daylight { from { opacity: .35 } }
   }
   .landscape { position: absolute; bottom: 0; right: 0; width: 100% }
-  .painting { position: relative; mask-image: linear-gradient(transparent, black 32px) }
+  .painting { position: relative; isolation: isolate; mask-image: linear-gradient(transparent, black 32px) }
+  .painting::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  [data-light=dawn] .painting::after {
+    background: linear-gradient(155deg, #ffeff3, #fff0ca 57%, #ffeae2);
+  }
+  [data-light=dusk] .painting::after {
+    background: linear-gradient(180deg, #b6a1e3, #ffc195 46%, #ffaa73 64%, #cfabab);
+  }
+  :global(.dark) .panorama { background: #092522 }
+  :global(.dark) .landscape .painting::after { display: none }
+  /* 月光集中在阅读区，天空和草地保留更深的蓝色。 */
+  :global(.dark) .painting::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background: radial-gradient(ellipse 34% 62% at 76% 51%, #e8d6e1, #96a8d3 41%, transparent 82%),
+      linear-gradient(#1e315b, #324d83 35%, #56648c 66%, #233c63);
+  }
   img, canvas { height: auto }
   img { display: block; width: 100% }
   /* 与原画共用缩放和裁切，窄屏也能对齐树冠、花草和摸猫区域。 */
@@ -73,12 +109,12 @@ import { base } from '../../lib/routes'
     .landscape { width: clamp(100%, calc((100cqh - 48px) * 1672 / 941), 133.333%) }
     .panorama::after { background: linear-gradient(#fafff7ed 0, #fafff798 52px, transparent 80px) }
     :global(.dark) .panorama::after {
-      background: linear-gradient(#081f28ed 0, #081f28bb 52px, transparent 80px), linear-gradient(90deg, #092522ed, transparent 43%), #09233855;
+      background: linear-gradient(#081f28ed 0, #081f28bb 52px, transparent 80px), linear-gradient(90deg, #092522ed, transparent 43%);
     }
   }
   @media (max-width: 760px) {
     .landscape { width: clamp(100%, 98cqh, 186%) }
     .panorama::after { background: linear-gradient(#fafff7bf, transparent 96px) }
-    :global(.dark) .panorama::after { background: linear-gradient(#092522, #092522ed 42%, transparent 54%), #09233855 }
+    :global(.dark) .panorama::after { background: linear-gradient(#092522, #092522ed 42%, transparent 54%) }
   }
 </style>

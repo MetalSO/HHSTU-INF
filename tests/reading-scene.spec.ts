@@ -107,12 +107,33 @@ test.describe('touch and theme', () => {
       await page.screenshot({ path: info.outputPath('day.png') })
       await page.locator('#theme').tap()
       await expect(page.locator('html')).toHaveClass(/dark/)
+      await expect(page.locator('.moonlight')).toBeVisible()
+      await expect(page.locator('.firefly').first()).toHaveCSS('animation-play-state', 'running')
       await expect(page.locator('.landscape canvas')).toBeVisible()
       await cat.tap()
       await expect(cat).toHaveAttribute('aria-pressed', 'false')
       await page.screenshot({ path: info.outputPath('night.png') })
     })
   }
+})
+
+test('夜景在首屏离开视口或启用减少动态效果时停止萤火虫', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#theme').click()
+  const fly = page.locator('.firefly').first()
+  await expect(fly).toHaveCSS('animation-play-state', 'running')
+  await page.locator('footer').scrollIntoViewIfNeeded()
+  await expect(fly).toHaveCSS('animation-play-state', 'paused')
+  await page.locator('.hero h1').scrollIntoViewIfNeeded()
+  await expect(fly).toHaveCSS('animation-play-state', 'running')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.landscape canvas')).toBeHidden()
+  await expect(page.locator('.moonlight')).toBeVisible()
+  await expect(fly).toHaveCSS('animation-name', 'none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(fly).toHaveCSS('animation-play-state', 'running')
+  await page.locator('#theme').click()
+  await expect(page.locator('.moonlight')).toBeHidden()
 })
 
 async function checkFallback(page: Page) {

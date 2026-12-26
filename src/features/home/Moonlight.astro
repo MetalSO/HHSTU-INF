@@ -1,0 +1,67 @@
+---
+// 灯光沿立面透视排列，静态回退与动态场景使用同一套原画坐标。
+const stars = [
+  [561,122], [614,210], [671,180], [742,122], [756,245], [793,198],
+  [844,117], [902,185], [1015,190], [1110,95], [668,277], [815,287],
+]
+const lamps = [[568,619], [630,615], [669,613], [853,607], [885,606]]
+const fireflies = [[690,732], [824,654], [946,797], [1063,736], [1516,735], [1605,629], [1557,855]]
+---
+<svg class="moonlight" aria-hidden="true" viewBox="0 0 1672 941">
+  <defs>
+    <radialGradient id="lunar-halo">
+      <stop stop-color="#fffcdb" stop-opacity=".76"/>
+      <stop offset=".32" stop-color="#c5e8ff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#9cd7ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm-glow">
+      <stop stop-color="#fff7ad"/>
+      <stop offset=".21" stop-color="#ffd07f" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ffc460" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="#effaff">
+    {stars.map(([cx, cy], i) => <circle cx={cx} cy={cy} r={0.9 + i % 3 * 0.45} opacity={0.48 + i % 4 * 0.15}/>)}
+    <circle cx="871" cy="194" r="134" fill="url(#lunar-halo)"/>
+    <circle cx="871" cy="194" r="33" fill="#fffbe1"/>
+    <path d="M880 162.5 A33 33 0 0 1 854 222.3 Q896 211 880 162.5" fill="#ccdbe8" opacity=".32"/>
+  </g>
+  <g fill="#ffda8b">
+    <path d="M703 535l11 -3v27l-11 2z M727 528l12 -3v23l-12 3z M759 527l13 -3v23l-13 2z M789 513l15 -4v25l-15 3z" opacity=".75"/>
+    <path d="M704 565l10 -2v17l-10 1z M759 565l13 -2v26l-13 1z M789 548l15 -2v22l-15 2z" opacity=".56"/>
+    <path d="M881 511l18 -4v6l-18 4z M881 535l23 -4v5l-23 5z M885 578l30 -3v6l-30 3z"/>
+  </g>
+  {lamps.map(([x, y]) => (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M0 0v16" stroke="#332c42" stroke-width="1.6"/>
+      <circle r="17" fill="url(#warm-glow)"/>
+      <circle r="2.4" fill="#fff8c2"/>
+      <ellipse cy="17" rx="18" ry="3" fill="url(#warm-glow)" opacity=".52"/>
+    </g>
+  ))}
+  {fireflies.map(([x, y], i) => (
+    <g class="firefly" style={`animation-delay:-${i * 1.77}s;animation-duration:${6 + i % 3}s`}>
+      <circle cx={x} cy={y} r="15" fill="url(#warm-glow)" />
+      <circle cx={x} cy={y} r="2.1" fill="#fffbb2"/>
+    </g>
+  ))}
+</svg>
+<style>
+  .moonlight { display: none; position: absolute; inset: 0; width: 100%; z-index: 2; pointer-events: none }
+  :global(.dark) .moonlight { display: block }
+  .firefly { opacity: .6 }
+  @media (prefers-reduced-motion: no-preference) {
+    .moonlight .firefly {
+      animation-name: float;
+      animation-iteration-count: infinite;
+      animation-timing-function: ease-in-out;
+      animation-play-state: paused;
+    }
+    :global(canvas[data-playing]) + .moonlight .firefly { animation-play-state: running }
+    @keyframes float {
+      0%,100% { transform: translate(0, 0); opacity: .08 }
+      37% { transform: translate(-18px, -23px); opacity: 1 }
+      70% { transform: translate(7px, -37px); opacity: .5 }
+    }
+  }
+</style>
