@@ -20,6 +20,9 @@ export function createPose() {
   const settings = { ...defaults }
   let time = 0
   let pet = -10
+  let rub = -10
+  let knead = -10
+  let nextKnead = 8
   let gust = -10
   let nextGust = 6
   let page = -16
@@ -41,7 +44,11 @@ export function createPose() {
       nextGust = time + 10 + Math.random() * 10
     }
     if (action === 'page') page = time
-    if (action === 'pet' && time - pet >= 1.45) pet = time
+    // 轻摸抬头，再摸一下就蹭一蹭。动作未结束时不重复排队。
+    if (action === 'pet' && time - rub >= 2.1) {
+      if (time - pet < 2.4) rub = time
+      else pet = time
+    }
     if (action === 'blink') {
       lastBlink = time
       double = Math.random() < 0.17
@@ -52,6 +59,10 @@ export function createPose() {
   function step(dt: number) {
     time += dt
     if (time >= nextGust) trigger('gust')
+    if (time >= nextKnead) {
+      knead = time
+      nextKnead = time + 13 + Math.random() * 11
+    }
     if (time - lastBlink > next * settings.interval) trigger('blink')
     if (time - page >= 21) trigger('page')
     for (const lock of locks) {
@@ -67,6 +78,7 @@ export function createPose() {
     const phase = 1.37 * time + 0.19 * Math.sin(0.57 * time)
     const breath = settings.breath * Math.sin(phase + 0.15 * Math.sin(phase))
     const cat = Math.sin(1.86 * time + 0.18 * Math.sin(time))
+    const nuzzle = pulse(time - rub, 2.1)
     return {
       time,
       // 从右上树枝到左下草尖，同一阵风依次抵达。
@@ -80,6 +92,10 @@ export function createPose() {
       back: -2.8 * cat,
       head: -1.05 * cat + 1.6 * pulse((time + 9) % 12.7, 2.1),
       lift: pulse(age, 1.45),
+      peek: pulse(age - 0.14, 1.1) * (1 - nuzzle),
+      nuzzle,
+      paw: pulse(time - knead, 1.25) + 0.7 * pulse(time - rub - 0.22, 1.4),
+      farPaw: pulse(time - knead - 0.52, 1.32) + 0.6 * nuzzle,
       twitch: pulse(age, 0.36) + pulse(age - 0.4, 0.23) * 0.48 + 0.54 * pulse((time + 4) % 11.4, 0.42),
       closed: blink(time - lastBlink) + (double ? blink(time - lastBlink - 0.36) : 0),
       page: clamp((time - page) / 2.6),

@@ -1,4 +1,13 @@
-import { Container, ImageSource, MeshPlane, Rectangle, Sprite, Texture, WebGLRenderer } from 'pixi.js'
+import {
+  Container,
+  Graphics,
+  ImageSource,
+  MeshPlane,
+  Rectangle,
+  Sprite,
+  Texture,
+  WebGLRenderer,
+} from 'pixi.js'
 import frames from './reading-atlas.json'
 import atlasUrl from './reading-atlas.webp?url'
 import { campusLight, fallingLeaves, readingDetails } from './reading-details'
@@ -54,13 +63,34 @@ function rig(stage: Container, source: ImageSource) {
 
   const forelock = mesh('forelock', (_, y) => clamp((y - 361) / 36) ** 1.5)
   const back = mesh('back', (x, y) => clamp((529 - y) / 89) * clamp((x - 1441) / 72))
-  const farPaw = part('farPaw')
+  const farPaw = mesh('farPaw', (_, y) => clamp((y - 497) / 43))
   const face = stage.addChild(new Container())
   face.pivot.set(1430, 476)
   part('head', 0, 0, face)
+  // 眼角固定在原画睫线上，睁眼时露出少许琥珀色，随头部一起转动。
+  const eyes = face.addChild(new Container())
+  for (const [x, y, angle, width] of [
+    [1380, 448, 0.76, 10],
+    [1425, 462, -0.08, 13],
+  ]) {
+    const eye = eyes.addChild(new Graphics())
+    eye.position.set(x, y)
+    eye.rotation = angle
+    eye
+      .moveTo(-width, 0)
+      .quadraticCurveTo(0, -8, width, 0)
+      .quadraticCurveTo(0, 7, -width, 0)
+      .fill(0x171311)
+      .ellipse(0, 0, 6, 3.2)
+      .fill(0xbe9053)
+      .ellipse(-1, 0, 3.6, 3.5)
+      .fill(0x1c1917)
+      .circle(-3, -1, 1)
+      .fill(0xfff6de)
+  }
   const farEar = part('farEar', 1389, 409, face)
   const ear = part('ear', 1465, 442, face)
-  const paw = part('paw')
+  const paw = mesh('paw', (x, y) => clamp((y - 489) / 36) * clamp((1460 - x) / 29))
   return (pose: ReadingPose) => {
     drawGarden(pose)
     // 水平牵引早于发尾上扬，回落时沿弧线收束。
@@ -70,10 +100,14 @@ function rig(stage: Container, source: ImageSource) {
     wisp(-5 * b, -12 * c)
     curl(-3 * c, -8 * d)
     back(0, pose.back, pose.shoulder)
-    // Both paws stay planted while the chest expands and the ears follow the skull.
-    farPaw.y = paw.y = pose.shoulder
-    face.position.set(1430, 476 + pose.shoulder + pose.head - 5 * pose.lift)
-    face.rotation = 0.065 * pose.lift - 0.009 * pose.head
+    // 交替收爪时保持腕部贴在肩上。
+    farPaw(2.7 * pose.farPaw, -1.6 * pose.farPaw, pose.shoulder)
+    paw(3.3 * pose.paw, -1.8 * pose.paw, pose.shoulder)
+    face.position.set(1430 - 5 * pose.nuzzle, 476 + pose.shoulder + pose.head - 5 * pose.lift)
+    face.rotation = 0.065 * pose.lift - 0.009 * pose.head - 0.086 * pose.nuzzle
+    eyes.visible = pose.peek > 0.02
+    eyes.alpha = clamp(pose.peek * 2)
+    for (const eye of eyes.children) eye.scale.y = pose.peek
     ear.rotation = 0.16 * pose.twitch
     farEar.rotation = -0.065 * pose.twitch
   }
