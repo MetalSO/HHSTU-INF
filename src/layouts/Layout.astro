@@ -9,8 +9,11 @@ import { base, sections } from '../lib/routes'
 interface Props {
   title?: string
   summary?: string
+  noindex?: boolean
 }
-const { title = '资源中心', summary } = Astro.props
+const { title = '资源中心', summary, noindex = false } = Astro.props
+// 筛选条件和章节锚点共用原页面的规范地址。
+const canonical = new URL(Astro.url.pathname, Astro.site)
 const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWith(base+prefix)) ? base + 'resources/' : Astro.url.pathname
 ---
 
@@ -19,7 +22,8 @@ const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWit
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content={summary ?? 'HHSTU 课程资料、复习笔记与技术文章'} />
+    <meta name="description" content={summary ?? '黄河科技学院校园导航、新生答疑、课程资料与复习笔记。'} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/webp" href={base + 'cat-small.webp'} />
     <link rel="alternate" type="application/rss+xml" title="HHSTU" href={base + 'rss.xml'} />
     <script is:inline>

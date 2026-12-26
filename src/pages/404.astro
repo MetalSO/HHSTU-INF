@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro'
+import PageHero from '../components/ui/PageHero.astro'
+import Button from '../components/ui/Button.astro'
+import { base } from '../lib/routes'
+---
+
+<Layout title="找不到页面" noindex>
+  <PageHero path="404" label="404" title="找不到" accent="这个页面">
+    链接可能已失效。试试搜索课程名、文章标题或校园服务。
+    <div slot="actions" class="actions">
+      <Button variant="contrast" data-open-search hidden aria-haspopup="dialog">全站搜索</Button>
+      <Button href={base}>返回主页</Button>
+      <Button href={base + 'resources/'}>资源中心</Button>
+      <Button href={base + 'campus/'}>校园导航</Button>
+    </div>
+  </PageHero>
+</Layout>
+
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 }
+</style>

@@ -1,6 +1,19 @@
 import { test, expect } from '@playwright/test'
 import courses from '../content/courses.json' with { type: 'json' }
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
+
+test('失效的深层链接仍能搜索并返回站内规范地址', async ({ page }) => {
+  // 模拟 Pages 在原地址下返回自定义错误页。
+  const html = await (await page.request.get('404.html')).text()
+  await page.route('**/missing/deep/', route => route.fulfill({ status: 404, contentType: 'text/html', body: html }))
+  await page.goto('missing/deep/')
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+  await page.locator('main [data-open-search]').click()
+  await page.locator('dialog input').fill('顺丰')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/HHSTU-INF\/campus\/#services$/)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://metalso.github.io/HHSTU-INF/campus/')
+})
 test('directory and course links work without scripts or hidden article lists', async ({
   browser,
   baseURL,

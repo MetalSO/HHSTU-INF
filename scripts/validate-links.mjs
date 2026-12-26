@@ -2,14 +2,12 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { sep } from 'node:path'
 import { load } from 'cheerio'
 export function validateLinks(base, articles) {
-  const html = (path) => load(readFileSync('dist/' + path + 'index.html', 'utf8'))
-
   const pages = new Map()
   for (const file of readdirSync('dist', { recursive: true })) {
     const name = file.split(sep).join('/')
-    if (!/(^|\/)index\.html$/.test(name)) continue
-    const path = name.slice(0, -'index.html'.length)
-    pages.set(path, html(path))
+    if (name !== '404.html' && !/(^|\/)index\.html$/.test(name)) continue
+    const path = name.replace(/index\.html$/, '')
+    pages.set(path, load(readFileSync('dist/' + name, 'utf8')))
   }
 
   const anchors = new Map()
