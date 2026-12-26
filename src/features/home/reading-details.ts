@@ -1,77 +1,131 @@
-type Brush = CanvasRenderingContext2D
+import { Container, FillGradient, Graphics } from 'pixi.js'
+import { clamp } from './reading-pose'
 
-// Trace the upper lid down to the lower lash line, leaving the iris in
-// place underneath it. The far corner moves less in this three-quarter view.
-export function drawBlink(ctx: Brush, closed: number) {
-  if (closed < .01) return
-  const y = 350 + 8 * closed
-  const lash = new Path2D()
-  lash.moveTo(1214, y + 6 - 5 * closed)
-  lash.bezierCurveTo(1223, y + 3, 1221, y - 2, 1226, y - 3 + 5 * closed)
-  lash.bezierCurveTo(1234, 343 + 20 * closed, 1247, 340 + 7 * closed, 1253, 332 + 3 * closed)
-  const lid = new Path2D(lash)
-  lid.lineTo(1254, 330)
-  lid.quadraticCurveTo(1247, 332, 1215, 346)
-  lid.closePath()
-  ctx.save()
-  ctx.globalAlpha = Math.min(1, closed * 4)
-  const skin = ctx.createLinearGradient(1230, 339, 1236, 359)
-  skin.addColorStop(0, '#e19773')
-  skin.addColorStop(.62, '#ffc9a6')
-  skin.addColorStop(1, '#e59476')
-  ctx.fillStyle = skin
-  ctx.fill(lid)
-  lash.bezierCurveTo(1243, 345 + 8 * closed, 1236, 346 + 18 * closed, 1226, y + 1 + 3 * closed)
-  lash.quadraticCurveTo(1220, y + 6, 1214, y + 6 - 5 * closed)
-  ctx.fillStyle = '#562818'
-  ctx.fill(lash)
-  ctx.restore()
+export function readingDetails(stage: Container) {
+  const skin = new FillGradient({
+    start: { x: 1230, y: 337 },
+    end: { x: 1236, y: 361 },
+    textureSpace: 'global',
+    colorStops: [
+      { offset: 0, color: 0xe19773 },
+      { offset: 0.67, color: 0xffc9a6 },
+      { offset: 1, color: 0xf3a17f },
+    ],
+  })
+  const lid = stage.addChild(new Graphics())
+  function blink(closed: number) {
+    if (!closed && !lid.visible) return
+    lid.clear()
+    lid.visible = closed > 0
+    if (!lid.visible) return
+    const y = 346 + 14 * closed
+    lid.alpha = Math.min(1, closed * 5)
+    // The far corner stays by the bridge of the nose. Cover the iris from above.
+    lid
+      .moveTo(1214, 359)
+      .lineTo(1219, 344)
+      .quadraticCurveTo(1237, 334, 1254, 330)
+      .bezierCurveTo(1244, 341 + 7 * closed, 1236, y + 4, 1232, y + 2)
+      .quadraticCurveTo(1223, y + 1, 1214, 359)
+      .fill(skin)
+    lid
+      .moveTo(1213, 359)
+      .quadraticCurveTo(1219, 356, 1218, 350 + 9 * closed)
+      .bezierCurveTo(1228, y - 2 + 4 * closed, 1235, 343 + 17 * closed, 1254, 331 + 3 * closed)
+      .bezierCurveTo(1242, 346 + 10 * closed, 1236, y + 4, 1229, y + 3)
+      .quadraticCurveTo(1221, 354 + 8 * closed, 1213, 359)
+      .fill(0x5b2c1d)
+  }
+
+  const paper = new FillGradient({
+    start: { x: 0.5, y: 1 },
+    end: { x: 0.5, y: 0 },
+    colorStops: [
+      { offset: 0, color: 0xbb8156 },
+      { offset: 0.55, color: 0xf1d3a9 },
+      { offset: 1, color: 0xfffef6 },
+    ],
+  })
+  const sheet = stage.addChild(new Graphics())
+  const stacks = stage.addChild(new Graphics())
+  stacks
+    .moveTo(880, 380)
+    .lineTo(1150, 380)
+    .lineTo(1150, 501)
+    .lineTo(1086, 505)
+    .quadraticCurveTo(989, 518, 969, 557)
+    .quadraticCurveTo(965, 526, 929, 500)
+    .lineTo(880, 487)
+    .closePath()
+    .fill(0xffffff)
+  sheet.mask = stacks
+
+  function turn(progress: number) {
+    if (progress === 1 && !sheet.visible) return
+    sheet.clear()
+    sheet.visible = progress > 0 && progress < 1
+    if (!sheet.visible) return
+    sheet.alpha = Math.min(1, progress * 8, (1 - progress) * 8)
+    // Integrate the edge from the spine. The free corner follows later.
+    let x = 969,
+      y = 557
+    const edge = [{ x, y }]
+    sheet.moveTo(x, y)
+    for (let i = 1; i <= 32; i++) {
+      const radius = i / 32
+      const phase = clamp((progress - 0.19 * radius) / 0.81)
+      const angle = Math.PI * phase ** 2 * (3 - 2 * phase)
+      x += (39 + 78 * Math.cos(angle)) / 32
+      y -= (55 + 53 * Math.sin(angle) + 25 * (1 - 2 * radius)) / 32
+      edge.push({ x, y })
+      sheet.lineTo(x, y)
+    }
+    sheet
+      .quadraticCurveTo(x + 17, y + 20, x + 42, y + 92)
+      .lineTo(969, 575)
+      .closePath()
+      .fill(paper)
+      .stroke({ color: 0xd4ac7b, width: 0.9 })
+    for (let row = 2; row < 12; row++) {
+      for (let i = 5; i < 30; i += 2) {
+        sheet
+          .moveTo(edge[i].x + row * 2, edge[i].y + row * 5)
+          .lineTo(edge[i + 1].x + row * 2, edge[i + 1].y + row * 5)
+      }
+    }
+    sheet.stroke({ color: 0x916548, alpha: 0.16, width: 0.8 })
+  }
+  return {
+    blink,
+    turn,
+    destroy() {
+      skin.destroy()
+      paper.destroy()
+    },
+  }
 }
 
-// Project a bending sheet from the fixed spine toward its free corner.
-// The outer edge lags behind the binding, then catches up as the page lands.
-export function turnPage(ctx: Brush, progress: number) {
-  ctx.save()
-  // The red covers and the two page stacks stay in front of the turning leaf.
-  ctx.clip(new Path2D('M880 380 H1150 V501 L1086 505 Q989 518 969 557 Q965 526 929 500 L880 487 Z'))
-  const edge = new Path2D()
-  let x = 969
-  let y = 557
-  edge.moveTo(x, y)
-  const segments = 32
-  for (let i = 1; i <= segments; i++) {
-    const radius = i / segments
-    const phase = Math.max(0, Math.min(1, (progress - .19 * radius) / .81))
-    const angle = Math.PI * phase ** 2 * (3 - 2 * phase)
-    x += (39 + 78 * Math.cos(angle)) / segments
-    y -= (55 + 53 * Math.sin(angle) + 25 * (1 - 2 * radius)) / segments
-    edge.lineTo(x, y)
+export function fallingLeaves(stage: Container) {
+  const leaves = [0x8cab39, 0xc4bd46, 0x719c42].map((color) => {
+    const leaf = stage.addChild(new Graphics())
+    leaf
+      .moveTo(0, 10)
+      .quadraticCurveTo(5, -4, 24, 2)
+      .quadraticCurveTo(15, 16, 0, 10)
+      .fill(color)
+      .moveTo(0, 10)
+      .quadraticCurveTo(9, 8, 22, 3)
+      .stroke({ color: 0xfff6ad, width: 1 })
+    leaf.pivot.set(12, 6)
+    return leaf
+  })
+  return (time: number) => {
+    leaves.forEach((leaf, i) => {
+      const t = ((time + [0, 6, 10][i]) / [12, 16, 14][i]) % 1
+      leaf.alpha = 0.85 * Math.min(clamp(t * 5), clamp((0.8 - t) * 4))
+      leaf.position.set([1003, 942, 1087][i] - 255 * t - 43 * Math.sin(14 * t), 65 + 358 * t)
+      leaf.rotation = -0.5 + t * 7
+      leaf.scale.set(0.86, 0.86 * Math.cos(8 * t))
+    })
   }
-  const sheet = new Path2D(edge)
-  sheet.quadraticCurveTo(x + 17, y + 20, x + 42, y + 92)
-  sheet.lineTo(969, 575)
-  sheet.closePath()
-
-  const paper = ctx.createLinearGradient(969, 557, x, y)
-  paper.addColorStop(0, '#bb8156')
-  paper.addColorStop(.44, '#f1d3a9')
-  paper.addColorStop(.8, '#fff8e6')
-  paper.addColorStop(1, '#fffef6')
-  ctx.globalAlpha = Math.min(1, progress * 8, (1 - progress) * 8)
-  ctx.fillStyle = paper
-  ctx.strokeStyle = '#d4ac7b'
-  ctx.lineWidth = .9
-  ctx.fill(sheet)
-  ctx.stroke(sheet)
-  // Faint print follows the changing curvature of the paper.
-  ctx.clip(sheet)
-  ctx.globalAlpha *= .16
-  ctx.strokeStyle = '#916548'
-  ctx.setLineDash([2, 1, 5, 1])
-  for (let row = 0; row < 12; row++) {
-    ctx.translate(2.5, 5)
-    if (row < 2) continue
-    ctx.stroke(edge)
-  }
-  ctx.restore()
 }

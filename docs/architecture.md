@@ -17,6 +17,14 @@
 - features/search/sources.ts 汇集经过校验的校园、答疑与资料链接。保留静态链接作为降级路径，避免额外的首查请求。features/search/engine.ts 共用分词检索、超时和部分失败处理。dialog.ts 管理快捷键、焦点与结果列表。
 - features/reader/reader.ts 将正文按二级标题分章，保留无脚本阅读。scripts/storage.ts 封装通用浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。更改 ID 之前先规划迁移。
 
+## 首页阅读插画
+
+`features/home/Landscape.astro` 保留原画、替代文本和摸猫按钮。`reading-motion.ts` 在插画进入视口且允许动态效果时加载 PixiJS，负责暂停、恢复和释放资源。`reading-pose.ts` 计算动作，`reading-scene.ts` 按 1672 × 941 原画坐标绑定网格与关节，`reading-details.ts` 绘制眼睑、书页和落叶。
+
+运行 `npm run dev`，在终端给出的首页地址末尾加 `?motion`，例如 `/HHSTU-INF/?motion`。允许动态效果后可调节风力、发丝弹性与阻尼、呼吸幅度和眨眼间隔。播放时点击动作可立即预览，暂停时点击动作可查看关键帧，再用「前进一帧」检查接缝。刷新页面恢复默认值。生产构建会移除面板。
+
+修改原画或分层轮廓后，在仓库根目录运行 `node scripts/reading-atlas.mjs`，一起提交生成的 `reading-atlas.webp` 与 `reading-atlas.json`。图层按从前到后的顺序提取，渲染时从底图向前叠放。换图时同步核对按钮命中区、关节坐标和 `tests/reading-scene.spec.ts` 的取样区域。
+
 ## 演示扩展
 
 固定演示使用自动发现的 demos/*.ts 和行、柱、树渲染器。新算法可以参考 huffman.ts，将纯计算与 DOM 分开。registry.ts 在构建阶段识别指令并验证参数，DemoFrame 负责布局，PlaybackControls 和 player.ts 统一处理单步、暂停、倍速和进度。图形渲染使用 SVG 或原生元素。
