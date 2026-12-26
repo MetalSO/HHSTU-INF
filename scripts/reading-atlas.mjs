@@ -30,9 +30,15 @@ async function layer(name, x, y, width, height, outline, sky = false) {
   for (let i = 0; i < width * height; i++) {
     const p = offset(i)
     painting.copy(input, i * 4, p, p + 3)
-    // Blue sky between individual sunlit strands should remain stationary.
-    const blue = painting[p + 2] - painting[p]
-    const key = sky ? Math.min(1, Math.max(0, (38 - blue) / 14)) : 1
+    // 卷发末端掠过浅灰色屋檐。逐渐收窄蓝色阈值，避免把楼顶的一小块带到天上。
+    let key = 1
+    if (sky) {
+      const blue = painting[p + 2] - painting[p]
+      const px = x + (i % width)
+      const py = y + Math.floor(i / width)
+      const roof = Math.min(1, Math.max(0, Math.min((py - 465) / 12, (988 - px) / 17)))
+      key = Math.min(1, Math.max(0, (38 - 18 * roof - blue) / (14 + 3 * roof)))
+    }
     input[4 * i + 3] = mask ? Math.round(mask[i] * key) : 255
   }
   if (name) parts.push({ name, x, y, input, raw })

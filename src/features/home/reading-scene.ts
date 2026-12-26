@@ -1,17 +1,8 @@
-import {
-  Container,
-  Graphics,
-  ImageSource,
-  MeshPlane,
-  Rectangle,
-  Sprite,
-  Texture,
-  WebGLRenderer,
-} from 'pixi.js'
+import { Container, Graphics, ImageSource, Rectangle, Sprite, Texture, WebGLRenderer } from 'pixi.js'
 import frames from './reading-atlas.json'
 import atlasUrl from './reading-atlas.webp?url'
 import { campusLight, fallingLeaves, readingDetails } from './reading-details'
-import { garden } from './reading-garden'
+import { garden, hairRoots, surface } from './reading-garden'
 import { clamp, createPose, type ReadingPose } from './reading-pose'
 
 type Frame = keyof typeof frames
@@ -29,30 +20,17 @@ function rig(stage: Container, source: ImageSource) {
     return sprite
   }
 
-  // Keep the rest grid immutable. Each weight is evaluated once, in painting space.
+  // 独立发束先沿着底图移动，再叠加各自的发尾摆动。
   function mesh(name: Frame, weight: (x: number, y: number) => number) {
-    const { x, y, width, height } = frames[name]
-    const plane = stage.addChild(
-      new MeshPlane({
-        texture: texture(name),
-        verticesX: Math.ceil(width / 12) + 1,
-        verticesY: Math.ceil(height / 12) + 1,
-      }),
-    )
-    plane.position.set(x, y)
-    const geometry = plane.geometry
-    const points = geometry.positions
-    const rest = points.slice()
-    const weights = new Float32Array(points.length / 2)
-    for (let i = 0; i < weights.length; i++) weights[i] = weight(x + rest[i * 2], y + rest[i * 2 + 1])
-    plane.on('destroyed', () => geometry.destroy())
-    return (dx: number, dy: number, offsetY = 0) => {
-      plane.y = y + offsetY
-      for (let i = 0; i < weights.length; i++) {
-        points[2 * i] = rest[2 * i] + weights[i] * dx
-        points[2 * i + 1] = rest[2 * i + 1] + weights[i] * dy
-      }
-      geometry.getBuffer('aPosition').update()
+    const { x, y } = frames[name]
+    const layer = surface(stage, texture(name), x, y)
+    const move = layer.region(weight)
+    const roots = name === 'fringe' || name === 'wisp' || name === 'curl' ? hairRoots(layer) : null
+    return (pose: ReadingPose, dx: number, dy: number, offsetY = 0) => {
+      layer.reset(offsetY)
+      roots?.(pose.locks)
+      move(dx, dy)
+      layer.update()
     }
   }
 
@@ -95,14 +73,14 @@ function rig(stage: Container, source: ImageSource) {
     drawGarden(pose)
     // 水平牵引早于发尾上扬，回落时沿弧线收束。
     const [a, b, c, d] = pose.locks
-    fringe(-4 * a, -9 * b)
-    forelock(-3.4 * b, -0.6 * c)
-    wisp(-5 * b, -12 * c)
-    curl(-3 * c, -8 * d)
-    back(0, pose.back, pose.shoulder)
+    fringe(pose, -3 * a, -6 * b)
+    forelock(pose, -3.4 * b, -0.6 * c)
+    wisp(pose, -5 * b, -12 * c)
+    curl(pose, -3 * c, -8 * d)
+    back(pose, 0, pose.back, pose.shoulder)
     // 交替收爪时保持腕部贴在肩上。
-    farPaw(2.7 * pose.farPaw, -1.6 * pose.farPaw, pose.shoulder)
-    paw(3.3 * pose.paw, -1.8 * pose.paw, pose.shoulder)
+    farPaw(pose, 2.7 * pose.farPaw, -1.6 * pose.farPaw, pose.shoulder)
+    paw(pose, 3.3 * pose.paw, -1.8 * pose.paw, pose.shoulder)
     face.position.set(1430 - 5 * pose.nuzzle, 476 + pose.shoulder + pose.head - 5 * pose.lift)
     face.rotation = 0.065 * pose.lift - 0.009 * pose.head - 0.086 * pose.nuzzle
     eyes.visible = pose.peek > 0.02
