@@ -59,9 +59,9 @@ import { maps, stations } from '../lib/campus'
             <img draggable="false" loading="lazy" decoding="async" src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
           </div>
         </div>
-        <p class="map-help" hidden>双击放大，拖动查看细节。聚焦地图后按 + 或 − 缩放，按 0 重置。</p>
+        <p class="map-help" data-reveal hidden>双击放大，拖动查看细节。聚焦地图后按 + 或 − 缩放，按 0 重置。</p>
         {id === 'services' && (
-          <dl>
+          <dl data-reveal>
             {stations.map(([name, place]) => (
               <div>
                 <dt>{name}</dt>

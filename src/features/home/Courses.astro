@@ -8,12 +8,12 @@ import Desk from './Desk.astro'
 ---
 <section class="study">
   <div class="wrap">
-    <div class="heading"><h2>学习资料</h2><Button href={base + 'resources/'}>资源中心</Button></div>
+    <div class="heading" data-reveal><h2>学习资料</h2><Button href={base + 'resources/'}>资源中心</Button></div>
     <div class="shelf">
-      <div class="subjects" aria-label="选择课程" role="group">
+      <div class="subjects" data-reveal aria-label="选择课程" role="group">
         {courses.map(course => <Button href={course.url}>{course.title}</Button>)}
       </div>
-      <div class="preview" aria-live="polite">
+      <div class="preview" data-reveal aria-live="polite">
         {courses.map((course, i) => (
           <div class="course" hidden={i !== 0}>
             <div class="cover"><h3>{course.title}</h3>
@@ -32,7 +32,7 @@ import Desk from './Desk.astro'
         <div class="books"><Desk /></div>
       </div>
     </div>
-    <div class="links">
+    <div class="links" data-reveal>
       <Button href={courseUrl('maogai')}>公共课复习</Button>
       <Button href={courseUrl('ai')}>AI 技术文章</Button>
     </div>

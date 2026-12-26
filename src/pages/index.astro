@@ -47,9 +47,9 @@ const guides = [
       </div>
     </section>
     <section class="wrap campus">
-      <h2>在校园里</h2>
+      <h2 data-reveal>在校园里</h2>
       <div class="guide">
-        <a class="plate" href={base + 'campus/'}>
+        <a class="plate" data-reveal href={base + 'campus/'}>
           <img loading="lazy" decoding="async" src={base + 'maps/campus-guide.svg'} alt="" />
           <div>
             <strong>校园地图</strong>
@@ -57,7 +57,7 @@ const guides = [
             <span>查看完整地图</span>
           </div>
         </a>
-        <div>
+        <div data-reveal>
           {guides.map(([title, note, path]) => (
             <a class="route" href={base + path}><strong>{title}</strong><p>{note}</p></a>
           ))}
@@ -68,7 +68,7 @@ const guides = [
     <Courses />
     <div class="wrap"><Publishing /></div>
     <section class="author">
-      <div class="wrap">
+      <div class="wrap" data-reveal>
         <Mail />
         <div>
           <h2>你好，我是 MetalSO。</h2>

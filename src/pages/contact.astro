@@ -38,15 +38,15 @@ const topics = [
     </div>
   </IllustratedHero>
   <section class="desk wrap" aria-labelledby="topic-title" hidden>
-    <h2 id="topic-title">今天想聊什么？</h2>
-    <div class="topics">
+    <h2 id="topic-title" data-reveal>今天想聊什么？</h2>
+    <div class="topics" data-reveal>
       {topics.map(({art,label},i)=>(
         <button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'letter-'+art}>
           <TopicArt topic={art}/>{label}
         </button>
       ))}
     </div>
-    <div class="envelope" aria-live="polite">
+    <div class="envelope" data-reveal aria-live="polite">
       {topics.map(({art,subject,hint},i)=>(
         <div class="paper" id={'letter-'+art} hidden={i!==0}>
           <div class="stamp"><TopicArt topic={art}/></div>
@@ -61,7 +61,7 @@ const topics = [
       ))}
     </div>
   </section>
-  <section class="community wrap">
+  <section class="community wrap" data-reveal>
     <svg viewBox="0 0 410 220" aria-hidden="true" fill="none" stroke="#323c39" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
       <path fill="#c7e8fa" stroke="none" d="M29 192C-19 82 103-35 203 26S406 59 380 192Z"/>
       <path fill="#429b68" d="M69 145Q-2 126 19 96t50 49q-49-116-4-98t4 98q27-101 48-67t-48 67Z"/>

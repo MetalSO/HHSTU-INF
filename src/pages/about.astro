@@ -77,10 +77,10 @@ const projects = [
       <Desk slot="art" />
     </IllustratedHero>
     <section class="wrap life" aria-labelledby="life-title">
-      <h2 id="life-title">我的大学生活</h2>
+      <h2 id="life-title" data-reveal>我的大学生活</h2>
       <div class="memories">
         {chapters.map(([title, body, scene]) => (
-          <div class="chapter">
+          <div class="chapter" data-reveal>
             <Memory scene={scene} />
             <h3>{title}</h3>
             <p>{body}</p>
@@ -90,9 +90,9 @@ const projects = [
     </section>
     <section class="projects">
       <div class="wrap">
-        <h2>最近在折腾什么</h2>
+        <h2 data-reveal>最近在折腾什么</h2>
         {projects.map(([name, subtitle, description, scene, href, action]) => (
-          <a class="project" href={href}>
+          <a class="project" data-reveal href={href}>
             <Sketch scene={scene} />
             <div>
               <h3>{name}</h3>
@@ -106,10 +106,10 @@ const projects = [
         ))}
       </div>
     </section>
-    <div class="wrap">
+    <div class="wrap" data-reveal>
       <ArticleIndex />
     </div>
-    <section class="wrap goodbye">
+    <section class="wrap goodbye" data-reveal>
       <div>
         <h2>这份指南，也有你的一页。</h2>
         <p>发现路线变了，或是有份笔记想分享？欢迎告诉我。</p>

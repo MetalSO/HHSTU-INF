@@ -4,18 +4,23 @@
   @keyframes hint { 50% { translate:0 4px } }
   @supports (animation-timeline:view()) {
     .story .opening { view-timeline-name:--panel }
-    [data-reveal] {
-      animation:unfold linear backwards;
-      animation-timeline:view();
-      animation-range:entry 0% entry 38%;
-    }
     .opening .orbit img {
       animation:recede linear both;
       animation-timeline:--panel;
       animation-range:exit 0% exit 95%;
     }
-    @keyframes unfold { from { translate:0 24px; opacity:.45 } to { translate:0 0; opacity:1 } }
     @keyframes recede { to { scale:.82; rotate:9deg; opacity:.54 } }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry min(85%, 18svh)) {
+    /* 按进入视口的距离双向渐显，长区块也在一小段滚动内完成。 */
+    [data-reveal]:not(:focus-within, :target, :has(:target)) {
+      animation: unfold linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(85%, 18svh);
+    }
+    @keyframes unfold { from { opacity: 0; translate: 0 16px } }
   }
 }
 @media(prefers-reduced-motion:reduce){

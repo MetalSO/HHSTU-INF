@@ -54,4 +54,11 @@ import { courses, icons } from '../../lib/courses'
       })}
     </div>
   </Shelf>
+
+  <script>
+    // 首屏分类保留原有的错峰入场，屏幕下方的分类改为随滚动渐显。
+    const subjects = [...document.querySelectorAll<HTMLElement>('.categories .subject')]
+    const below = subjects.filter((subject) => subject.getBoundingClientRect().top >= innerHeight)
+    for (const subject of below) subject.dataset.reveal = ''
+  </script>
 </Layout>

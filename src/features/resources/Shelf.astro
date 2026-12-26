@@ -20,7 +20,7 @@ const resources = [...posts, ...files]
 
 <div class="wrap shelf" data-course={category}>
   <slot />
-  <div class="controls" hidden>
+  <div class="controls" data-reveal hidden>
     <div>
       <label for="resource-query">搜索文章与附件</label>
       <SearchField id="resource-query" label="筛选资源">
@@ -49,11 +49,11 @@ const resources = [...posts, ...files]
         </Button>
       ))}
   </div>
-  <details class="saved" hidden>
+  <details class="saved" data-reveal hidden>
     <summary>我的书签</summary>
     <div></div>
   </details>
-  <details class="recent" hidden>
+  <details class="recent" data-reveal hidden>
     <summary>最近阅读</summary>
     <div></div>
     <Button variant="ghost" size="sm" id="clear-history" title="同时清除阅读位置，保留书签和阅读偏好">
