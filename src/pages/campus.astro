@@ -54,11 +54,12 @@ import { maps, stations } from '../lib/campus'
           </div>
           <Button variant="outline" href={base + 'maps/' + id + '.' + ext} download={title + '.' + ext}>下载原图 ↓</Button>
         </div>
-        <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'}>
+        <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'} aria-keyshortcuts="+ - 0">
           <div class="sheet">
-            <img loading="lazy" decoding="async" src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
+            <img draggable="false" loading="lazy" decoding="async" src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
           </div>
         </div>
+        <p class="map-help" hidden>双击放大，拖动查看细节。聚焦地图后按 + 或 − 缩放，按 0 重置。</p>
         {id === 'services' && (
           <dl>
             {stations.map(([name, place]) => (
@@ -83,20 +84,47 @@ import { maps, stations } from '../lib/campus'
     const reset = controls.querySelector<HTMLButtonElement>('[data-zoom="reset"]')!
     const plus = controls.querySelector<HTMLButtonElement>('[data-zoom="in"]')!
     controls.hidden = false
+    panel.querySelector<HTMLElement>('.map-help')!.hidden = false
     let scale = 1
-    function zoom(next: number) {
+    // 按钮以视口中心为基准，双击时保持鼠标下的地图位置。
+    function zoom(next: number, cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2) {
+      next = Math.min(5, Math.max(1, next))
+      if (next === scale) return
       const ratio = next / scale
-      const x = (viewport.scrollLeft + viewport.clientWidth / 2) * ratio
-      const y = (viewport.scrollTop + viewport.clientHeight / 2) * ratio
+      const x = (viewport.scrollLeft + cx) * ratio
+      const y = (viewport.scrollTop + cy) * ratio
       scale = next
       sheet.style.width = reset.textContent = scale * 100 + '%'
-      viewport.scrollTo(x - viewport.clientWidth / 2, y - viewport.clientHeight / 2)
+      viewport.scrollTo(x - cx, y - cy)
+      viewport.classList.toggle('zoomed', scale > 1)
+      reset.setAttribute('aria-label', '重置缩放，当前 ' + reset.textContent)
       minus.disabled = scale === 1
       plus.disabled = scale === 5
     }
     minus.onclick = () => zoom(scale - 0.5)
     reset.onclick = () => zoom(1)
     plus.onclick = () => zoom(scale + 0.5)
+    viewport.onkeydown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+      if (!['+', '=', '-', '0'].includes(event.key)) return
+      event.preventDefault()
+      zoom(event.key === '0' ? 1 : scale + (event.key === '-' ? -0.5 : 0.5))
+    }
+    viewport.ondblclick = (event) => {
+      const rect = viewport.getBoundingClientRect()
+      zoom(scale + 1, event.clientX - rect.left - viewport.clientLeft, event.clientY - rect.top - viewport.clientTop)
+    }
+    // 只捕获鼠标主键，触摸设备继续使用原生惯性滚动。
+    viewport.onpointerdown = (event) => {
+      if (scale === 1 || event.pointerType !== 'mouse' || event.button !== 0) return
+      viewport.setPointerCapture(event.pointerId)
+      const x = viewport.scrollLeft + event.clientX
+      const y = viewport.scrollTop + event.clientY
+      viewport.onpointermove = (move) => {
+        if (move.pointerId === event.pointerId) viewport.scrollTo(x - move.clientX, y - move.clientY)
+      }
+    }
+    viewport.onlostpointercapture = () => { viewport.onpointermove = null }
   }
 </script>
 
@@ -124,6 +152,11 @@ import { maps, stations } from '../lib/campus'
   .bar { margin: 16px 0; gap: 16px; font-size: 14px; flex-wrap: wrap }
   p { margin: 0 auto 0 0; color: var(--muted) }
   .viewport { overflow: auto; border-radius: 16px; max-height: max(72vh, 72cqw); background: white; border: 1px solid var(--line) }
+  .viewport { cursor: zoom-in; user-select: none }
+  .viewport.zoomed { cursor: grab }
+  .viewport.zoomed:active { cursor: grabbing }
+  .map-help { margin-top: 10px; font-size: var(--text-sm) }
+  @media (hover: none) { .map-help { display: none } }
   img { display: block; width: 100%; filter: url(#map-sharpen) }
   .campus .sheet { aspect-ratio: 1523 / 1033 }
   .services .sheet { aspect-ratio: 1796 / 1280 }

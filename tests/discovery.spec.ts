@@ -103,3 +103,26 @@ test('only the selected map loads and home uses a lightweight preview', async ({
   expect(images).toContain('campus-guide.svg')
   expect(images).not.toContain('campus.png')
 })
+
+test('地图支持双击定位、拖动和键盘缩放', async ({ page }) => {
+  await page.goto('campus/')
+  const map = page.locator('.campus .viewport')
+  const reset = page.locator('.campus [data-zoom=reset]')
+  await map.dblclick({ position: { x: 140, y: 90 } })
+  await expect(reset).toHaveText('200%')
+  const offset = () => map.evaluate(node => node.scrollLeft)
+  expect(await offset()).toBeCloseTo(139, -1)
+  // 鼠标松开后继续移动不应再改变视口。
+  const box = (await map.boundingBox())!
+  await page.mouse.move(box.x + 140, box.y + 90)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 70, box.y + 90)
+  await page.mouse.up()
+  await page.mouse.move(box.x + 100, box.y + 90)
+  expect(await offset()).toBeCloseTo(209, -1)
+  await map.press('-')
+  await expect(reset).toHaveText('150%')
+  await map.press('0')
+  await expect(reset).toHaveText('100%')
+  expect(await offset()).toBe(0)
+})
