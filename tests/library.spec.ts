@@ -223,13 +223,12 @@ test('about links and page headers', async ({ page }) => {
   await expect(page.getByRole('link', { name: /作者 GitHub/ })).toHaveAttribute('href', 'https://github.com/MetalSO')
 })
 
-test('homepage navigation fits and theme follows users across pages', async ({ page }) => {
+test('homepage navigation fits at every breakpoint', async ({ page }) => {
+  // 只测各断点的最终布局，避免在 CI 中反复等待导航过渡和首屏 WebGL 渲染。
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   for (const width of [320, 375, 401, 460, 461, 501, 601, 768, 801, 981, 1101, 1440]) {
     await page.setViewportSize({ width, height: 800 })
-    await page.locator('nav').evaluate(async nav => {
-      await Promise.all(nav.getAnimations().map(animation => animation.finished))
-    })
     const tabs = page.locator('.tabs')
     const box = (await tabs.boundingBox())!
     const search = (await page.locator('#search').boundingBox())!
@@ -244,6 +243,13 @@ test('homepage navigation fits and theme follows users across pages', async ({ p
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     expect(await page.locator('.hero h1').evaluate(h => h.scrollWidth <= h.clientWidth)).toBeTruthy()
   }
+})
+
+test('homepage interactions work and theme follows users across pages', async ({ page }) => {
+  // 光晕在页面初始化时读取动态偏好，交互用例独立加载正常动画。
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 800 })
+  await page.goto('./')
   await expect(page.locator('.hero .landscape')).toBeVisible()
   await expect(page.locator('.logo img')).toHaveAttribute('src', /\/cat-small\.webp$/)
   await expect(page.locator('.logo img')).toHaveJSProperty('naturalWidth', 112)
