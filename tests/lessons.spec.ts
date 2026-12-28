@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test'
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('同一份 Typst 讲义提供公式、即时反馈和可下载的 PDF', async ({ page }) => {
+  await page.goto('read/discrete-review/#sets')
+  const link = page.getByRole('link', { name: '下载讲义 PDF' })
+  const pdf = await page.request.get((await link.getAttribute('href'))!)
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
+  await page.getByAltText('两集合容斥公式').evaluate((img: HTMLImageElement) => img.decode())
+  // 允许选错后再次作答，反馈只在当前题显示。
+  const quiz = page.locator('.practice:visible')
+  await quiz.getByLabel('2 人', { exact: true }).check()
+  await expect(quiz.locator('output')).toContainText('再试一次')
+  await quiz.getByLabel('10 人', { exact: true }).check()
+  await expect(quiz.locator('output')).toContainText('答对了')
+})
+
 test('interactive lessons follow chapters at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   for (const [id, chapters] of Object.entries({

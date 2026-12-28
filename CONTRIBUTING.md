@@ -1,5 +1,29 @@
 # 添加资料
 
+## 编写课程
+
+讲义源文件放在 `content/courses/<课程 id>/<文章 id>.typ`，可参考离散数学。运行 `npm ci` 后，在 Windows 使用微软雅黑，在 Linux 安装 fonts-noto-cjk。开发预览、检查和构建会自动调用 Typst，生成的 `content/generated/` 与 `public/handouts/` 由编译器独占管理。单独调试可执行 `node scripts/compile-courses.mjs`。
+
+```typst
+#import "/typst/course.typ": *
+#show: course.with((
+  id: "math-review", courseId: "discrete-math",
+  title: "容斥练习", date: "2026-12-28", layout: "book",
+))
+
+先在纸上画两个圆。
+
+= 容斥原理 <sets>
+
+#formula("abs(A union B) = abs(A) + abs(B) - abs(A inter B)", "两集合容斥公式")
+
+#animation("inclusion", steps: ("写下交集人数。", "从两边分别扣除交集。"))
+
+#exercise("两人都参加了两项活动，并集有几人？", ("2 人", "4 人"), 1, "每人只计算一次。")
+```
+
+每个一级标题都要带固定标识。支持二级小标题、强调、链接、代码、引文、等宽列数的表格以及显式 `#list`、`#enum` 列表。公式第一个参数使用 Typst 数学语法，第二个参数是替代文字。练习答案从 1 开始计数。动画名对应演示文件，steps 是打印稿中的步骤。新内容优先复用现有组件，超出支持范围的语法需同步扩展网页转换器。技术文章仍可按下文编写 Markdown。
+
 新增板块时，在 `content/courses.json` 的数组中插入一条记录。数组顺序决定卡片顺序。例如：
 
 ```json

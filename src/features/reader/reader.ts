@@ -45,6 +45,31 @@ for (const child of [...body.childNodes]) {
   pages.at(-1)!.append(child)
 }
 mountLessons()
+// 从静态题解构建原生单选题，关闭脚本时也能阅读题目和答案。
+body.querySelectorAll<HTMLElement>('[data-exercise]').forEach((slot, index) => {
+  const quiz = JSON.parse(slot.dataset.exercise!) as {
+    question: string; options: string[]; answer: number; explanation: string
+  }
+  const box = document.createElement('fieldset')
+  box.className = 'practice'
+  const legend = document.createElement('legend')
+  legend.textContent = '随堂练习'
+  const result = document.createElement('output')
+  box.append(legend, quiz.question)
+  quiz.options.forEach((option, i) => {
+    const label = document.createElement('label')
+    const radio = document.createElement('input')
+    radio.type = 'radio'
+    radio.name = 'practice-' + index
+    radio.onchange = () => {
+      result.value = (i + 1 === quiz.answer ? '答对了。' : '再试一次。') + quiz.explanation
+    }
+    label.append(radio, option)
+    box.append(label)
+  })
+  box.append(result)
+  slot.replaceWith(box)
+})
 // Keep downloads below the introduction in both reading modes.
 const files = intro.querySelector('.files')
 if (files) intro.append(files)

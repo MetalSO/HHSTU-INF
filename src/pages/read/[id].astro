@@ -1,6 +1,7 @@
 ---
 import '../../features/reader/reader.css'
 import Lesson from '../../features/visualization/DemoFrame.astro'
+import { href } from '../../lib/routes'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
 import { posts } from '../../lib/catalog'
@@ -19,6 +20,7 @@ const related = posts.filter(post => post.courseId === p.courseId && post.id !==
   <div class="wrap book">
     <a class="return" href={p.course.url}>← 返回{p.category}</a>
     <span>{p.category} · {chapters.length} 章</span>
+    {p.handout && <Button class="handout" variant="ghost" size="sm" href={href('handouts/' + p.id + '.pdf')} download={p.title + '.pdf'}>下载讲义 PDF</Button>}
     <h1>{p.title}</h1>
     {related.length > 0 && (
       <div class="related" role="navigation" aria-label="同分类文章">

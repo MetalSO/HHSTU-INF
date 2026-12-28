@@ -27,6 +27,14 @@ export function chapters() {
       for (const node of tree.children) {
         if (node.type === 'heading' && node.depth === 2) {
           sections.push({ anchor: node.data.hProperties.id, chapter: plainText(node), text: '' })
+        } else if (node.type === 'paragraph' && plainText(node).startsWith('::exercise')) {
+          const index = /^::exercise\{(\d+)\}$/.exec(plainText(node))?.[1]
+          const quiz = file.data.astro.frontmatter.exercises?.[index]
+          if (!quiz || sections.length === 1) throw Error('Invalid exercise ' + index)
+          node.data = { hProperties: { 'data-exercise': JSON.stringify(quiz) } }
+          node.children = [{type:'text', value: quiz.question + '　' + quiz.options.join(' / ') +
+            '。答案为' + quiz.options[quiz.answer - 1] + '。' + quiz.explanation}]
+          sections.at(-1).text += quiz.question + ' '
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {
           const match = /^::demo\{type="([a-z][a-z0-9-]*)"(?: weights="([^"]+)")?\}$/.exec(
             plainText(node).replace(/[“”]/g,'"'),

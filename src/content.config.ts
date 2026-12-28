@@ -20,6 +20,8 @@ const library = defineCollection({
     cover: z.object({ type: z.number().int().min(0).max(2), label: z.string() }).optional(),
     legacy: z.string().optional(),
     legacyChapters: z.array(key).default([]),
+    // 只为编译后的课程提供讲义下载。
+    handout: z.boolean().default(false),
     attachments: z
       .array(key)
       .default([])
