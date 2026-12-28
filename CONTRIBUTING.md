@@ -2,6 +2,8 @@
 
 ## 编写课程
 
+在 `course.with` 中可选传入 `editions` 指定分版 PDF。每个版本用小写英文键、中文 name 和章节标识列表 chapters 或速记条目列表 points 定义。完整示例见 `content/courses/discrete-math/discrete-review.typ`。
+
 讲义源文件放在 `content/courses/<课程 id>/<文章 id>.typ`，可参考离散数学。运行 `npm ci` 后，在 Windows 使用微软雅黑，在 Linux 安装 fonts-noto-cjk。开发预览、检查和构建会自动调用 Typst，生成的 `content/generated/` 与 `public/handouts/` 由编译器独占管理。单独调试可执行 `node scripts/compile-courses.mjs`。
 
 ```typst

@@ -21,6 +21,7 @@ article h2 { line-height: 1.5; margin: 0 0 22px; font-size: 24px }
 .resume { display: block }
 #intro > .btn { font-size: var(--text-ui); text-align: left }
 .book .handout { margin-left: 8px }
+.editions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px }
 .body img[src*="/handouts/"] { display: block; margin: 1em auto; background: #fff; border-radius: 8px }
 .body .practice { min-width: 0; margin: 1.5em 0; padding: 1em; border: 1px solid var(--line); border-radius: 16px }
 .practice legend, .practice output { color: var(--accent); font-weight: bold }

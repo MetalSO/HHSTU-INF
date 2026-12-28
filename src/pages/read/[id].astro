@@ -58,6 +58,13 @@ const related = posts.filter(post => post.courseId === p.courseId && post.id !==
           <Button variant="ghost" size="sm" id="spacing" aria-pressed="false">行距</Button>
         </div>
         <div id="intro">
+          {p.variants.length > 0 && (
+            <div class="editions" aria-label="分版讲义" role="group">
+              {p.variants.map(({key, name}) => (
+                <Button variant="outline" size="sm" href={href('handouts/' + p.id + '.' + key + '.pdf')} download={p.category + '-' + name + '.pdf'}>{name} PDF</Button>
+              ))}
+            </div>
+          )}
           <a class="resume" hidden>继续上次阅读</a>
           {chapters.length > 0 && (
             <Button variant="primary" href={'#' + chapters[0].slug}>开始阅读 · {chapters[0].text}</Button>

@@ -22,6 +22,7 @@ const library = defineCollection({
     legacyChapters: z.array(key).default([]),
     // 只为编译后的课程提供讲义下载。
     handout: z.boolean().default(false),
+    variants: z.array(z.object({ key, name: label })).default([]),
     attachments: z
       .array(key)
       .default([])

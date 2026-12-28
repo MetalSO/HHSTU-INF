@@ -1,8 +1,10 @@
 // 保留原始内容树供网页读取，版面规则只控制打印稿。
 #let ink = rgb("#155c49")
-#let course(info, body) = {
-  [ #metadata((info: info, body: body)) <course-data> ]
-  set document(title: info.title, author: "HHSTU-INF")
+#let course(info, editions: (:), body) = {
+  let version = sys.inputs.at("edition", default: "")
+  let title = if version == "" { info.title } else { info.cover.label + " · " + editions.at(version).name }
+  [ #metadata((info: info, body: body, editions: editions)) <course-data> ]
+  set document(title: title, author: "HHSTU-INF")
   set page(paper: "a4", margin: (x: 20mm, y: 21mm),
     header: text(9pt, fill: ink)[HHSTU-INF  /  课程讲义 #h(1fr) #info.at("cover", default: (label: "学习笔记")).label],
     footer: context align(right, text(9pt, fill: ink)[#counter(page).display("1 / 1", both: true)]))
@@ -15,10 +17,29 @@
   set table(stroke: 0.5pt + rgb("#bfd6ce"), inset: 5pt,
     fill: (_, y) => if y == 0 { rgb("#def2ea") })
   show quote: it => block(inset: 10pt, stroke: (left: 2pt + ink), fill: rgb("#f2f8f6"), it.body)
-  text(size: 21pt, weight: "bold", fill: ink, info.title)
+  text(size: 21pt, weight: "bold", fill: ink, title)
   v(5pt)
   line(length: 100%, stroke: 1pt + ink)
-  body
+  if version == "" {
+    body
+  } else {
+    // 选编版只收录指定章节。移除跳往未收录章节的回看链接。
+    let edition = editions.at(version)
+    set text(size: if "points" in edition { 12pt } else { 10.5pt })
+    set enum(tight: false, spacing: edition.at("spacing", default: 11) * 1pt)
+    show link: it => if type(it.dest) == label { [] } else { it }
+    if "points" in edition {
+      enum(..edition.points)
+    } else {
+      let include-section = false
+      for element in body.children {
+        if element.func() == heading and element.depth == 1 {
+          include-section = edition.chapters.contains(str(element.label))
+        }
+        if include-section { element }
+      }
+    }
+  }
 }
 
 // 网页端读取组件参数，打印稿在相同位置保留推演和练习。

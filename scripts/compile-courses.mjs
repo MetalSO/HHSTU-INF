@@ -59,7 +59,7 @@ export function compileCourses() {
   }
   for (const path of globSync('content/courses/*/*.typ')) {
     const doc = compile({mainFilePath: resolve(path)})
-    const [{value: {info, body}}] = compiler.query(doc, {selector: '<course-data>'})
+    const [{value: {info, body, editions}}] = compiler.query(doc, {selector: '<course-data>'})
     const id = info.id
     if (!/^[a-z][a-z0-9-]*$/.test(id) || outputs.has(generated + '/' + id + '.md'))
       throw Error('无效或重复的课程编号 ' + id)
@@ -81,18 +81,33 @@ export function compileCourses() {
       }
       throw Error('未知教学组件 ' + data.kind)
     })
-    const front = {...info, handout: true, exercises}
+    const variants = []
+    const chapters = new Set(body.children.filter(n => n.func === 'heading').map(n => n.label))
+    for (const [key, edition] of Object.entries(editions)) {
+      if (!/^[a-z]+$/.test(key) || (!edition.points?.length && !edition.chapters?.length))
+        throw Error('无效讲义版本 ' + key)
+      for (const chapter of edition.chapters ?? [])
+        if (!chapters.has('<' + chapter + '>')) throw Error('找不到选编章节 ' + chapter)
+      const pdf = compile({mainFilePath:resolve(path), inputs:{edition:key}})
+      outputs.set(assets + '/' + id + '.' + key + '.pdf', compiler.pdf(pdf))
+      variants.push({ key, name: edition.name })
+    }
+    const front = {...info, handout: true, variants, exercises}
     outputs.set(generated + '/' + id + '.md', '---\n' + JSON.stringify(front) + '\n---\n\n' + markdown + '\n')
     outputs.set(assets + '/' + id + '.pdf', compiler.pdf(doc))
   }
   // 全部课程成功后再发布，清除改名或撤稿留下的派生文件。
-  for (const dir of [generated, assets]) {
-    mkdirSync(dir, {recursive:true})
-    for (const file of globSync(dir + '/*').map(p => p.replaceAll('\\', '/')))
-      if (!outputs.has(file) && /\.(md|svg|pdf)$/.test(file)) unlinkSync(file)
-  }
+  for (const dir of [generated, assets]) mkdirSync(dir, {recursive:true})
+  const manifest = generated + '/outputs.json'
+  const previous = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : []
   for (const [file, content] of outputs) {
     if (!existsSync(file) || !readFileSync(file).equals(Buffer.from(content))) writeFileSync(file, content)
   }
+  // 仅清理由上次构建登记的派生文件。
+  for (const file of previous) {
+    if (!/^(content\/generated|public\/handouts)\/[a-z0-9.-]+\.(md|svg|pdf)$/.test(file)) continue
+    if (!outputs.has(file) && existsSync(file)) unlinkSync(file)
+  }
+  writeFileSync(manifest, JSON.stringify([...outputs.keys()]))
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) compileCourses()
