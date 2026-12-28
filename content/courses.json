@@ -21,6 +21,13 @@
     "icon": "globe"
   },
   {
+    "id": "discrete-math",
+    "title": "离散数学",
+    "description": "逻辑、集合、关系与图论速通",
+    "color": "#91e1dc",
+    "icon": "venn"
+  },
+  {
     "id": "maogai",
     "title": "毛概",
     "description": "考试要求与章节复习",

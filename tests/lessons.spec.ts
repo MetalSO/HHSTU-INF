@@ -13,6 +13,7 @@ test('interactive lessons follow chapters at mobile width', async ({ page }) => 
     'agent-practice': ['evals'],
     'agent-ambition': ['verification'],
     'final-review': ['exam'],
+    'discrete-review': ['normal', 'sets', 'hasse', 'walks', 'mst'],
   })) {
     for (const chapter of chapters) {
       await page.goto('read/' + id + '/#' + chapter)
@@ -27,6 +28,51 @@ test('interactive lessons follow chapters at mobile width', async ({ page }) => 
       expect(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy()
     }
   }
+})
+
+test('离散数学图解可以跳步、回退并还原选边', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('read/discrete-review/#hasse')
+  const hasse = page.locator('[data-lesson=hasse]')
+  await expect(hasse.locator('[data-link]:not(.off)')).toHaveCount(0)
+  await hasse.getByRole('slider').press('End')
+  await expect(hasse.locator('[data-link]:not(.off)')).toHaveCount(6)
+  await expect(hasse.locator('.hot')).toHaveText('6')
+  const toolbar = (await page.locator('.tools').boundingBox())!
+  expect((await hasse.boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height)
+  await expect(hasse.getByRole('slider')).toBeInViewport({ ratio: 1 })
+  await hasse.screenshot({ path: info.outputPath('hasse.png') })
+
+  // 第四条候选边权值为 9，退回上一步时必须恢复候选状态。
+  await page.goto('read/discrete-review/#mst')
+  const mst = page.locator('[data-lesson=mst]')
+  const slider = mst.getByRole('slider')
+  for (let i = 0; i < 4; i++) await slider.press('ArrowRight')
+  await expect(mst.locator('.skipped')).toHaveText('9')
+  expect((await mst.boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height)
+  await expect(slider).toBeInViewport({ ratio: 1 })
+  await mst.screenshot({ path: info.outputPath('mst.png') })
+  await slider.press('ArrowLeft')
+  await expect(mst.locator('.skipped')).toHaveCount(0)
+  await expect(mst.locator('.candidate')).toHaveCount(9)
+  await slider.press('End')
+  await expect(mst.locator('[data-link]:not(.off)')).toHaveText(['4', '5', '7', '12', '16', '25'])
+  await expect(mst.locator('.note')).toContainText('= 69')
+  await mst.getByText('重置').click()
+  await expect(mst.locator('.candidate:not(.off)')).toHaveCount(12)
+})
+
+test('关闭脚本后仍能从离散数学自测读到解法', async ({ browser, baseURL }) => {
+  // 例题推导和自测答案都保留在静态正文中。
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  await page.goto('read/discrete-review/#quiz')
+  await page.getByRole('link', { name: '答案与回看', exact: true }).last().click()
+  await expect(page).toHaveURL(/#answers$/)
+  await page.getByRole('link', { name: '回看最小生成树' }).click()
+  await expect(page).toHaveURL(/#mst$/)
+  await expect(page.getByText('最小总造价 W')).toBeVisible()
+  await page.close()
 })
 
 test('Huffman playback pauses, reverses and resets with reduced motion', async ({ page }) => {

@@ -45,6 +45,27 @@
   [data-edge] text {
     font-size: 14px;
   }
+  /* 细线表示待选，粗线表示保留，虚线表示本步跳过。 */
+  [data-link] line {
+    stroke-width: 4;
+  }
+  [data-link] text {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 6;
+    stroke-linejoin: round;
+  }
+  .candidate line {
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .candidate text {
+    fill: var(--muted);
+  }
+  .skipped line {
+    stroke-dasharray: 0.07 0.05;
+  }
   .hot circle {
     fill: var(--accent);
   }
@@ -172,6 +193,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-node],
+    [data-link],
     [data-edge],
     circle {
       transition:
@@ -180,7 +202,7 @@
     }
     line {
       stroke-dasharray: 1;
-      transition: stroke-dashoffset 380ms ease-out;
+      transition: stroke-dashoffset 380ms ease-out, stroke-width 240ms ease-out;
     }
     .off line {
       stroke-dashoffset: 1;

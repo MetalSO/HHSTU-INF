@@ -39,7 +39,8 @@ function mount(figure: HTMLElement) {
     figure.querySelector('small')!.textContent = `${step + 1} / ${last + 1}`
     note.textContent = lesson.notes[step]
     rows.forEach((row, i) => (row.hidden = step !== i))
-    draw?.(lesson.visible?.[step] ?? Infinity, trace ?? lesson.highlights?.[step] ?? [step], !!trace)
+    // 拖动进度条时按目标步骤还原所有边，回退不依赖播放历史。
+    draw?.(step, trace)
     figure
       .querySelectorAll('.paths button')
       .forEach((button) => button.setAttribute('aria-pressed', 'false'))
@@ -49,13 +50,18 @@ function mount(figure: HTMLElement) {
     lesson = value
     last = lesson.notes.length - 1
     progress.max = String(last)
-    if (value.tree) draw = drawTree(figure.querySelector('svg')!, value.tree)
+    if (value.tree) draw = drawTree(figure.querySelector('svg')!, value)
     show(0)
   }
   function jump(n: number) {
     stop()
     show(n)
   }
+  // 键盘从正文进入播放控件时，同时让上方图解露出，避免干扰触摸拖动。
+  figure.addEventListener('focusin', (event) => {
+    if (event.target instanceof Element && event.target.matches(':focus-visible'))
+      figure.scrollIntoView({ block: 'nearest' })
+  })
   function start() {
     if (step === last) show(0)
     play.textContent = '暂停'

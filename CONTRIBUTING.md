@@ -6,7 +6,7 @@
 {"id":"math","title":"高等数学","description":"微积分与例题","color":"#86e0ab","icon":"book"}
 ```
 
-id 使用小写英文字母开头的稳定短名，允许数字和连字符，保留 all。title 与 id 分别唯一，文章及附件的 courseId 填 id。图标可选 tree、database、globe、book、spark。发布后地址为 `resources/math/`，修改标题时把旧标题加入该课程的 legacyTitles 数组，保留历史链接。
+id 使用小写英文字母开头的稳定短名，允许数字和连字符，保留 all。title 与 id 分别唯一，文章及附件的 courseId 填 id。图标可选 tree、database、globe、book、spark、venn。发布后地址为 `resources/math/`，修改标题时把旧标题加入该课程的 legacyTitles 数组，保留历史链接。
 
 在 content 下任意子目录创建 UTF-8 Markdown 文件。文件名可用中文，网址使用固定 id。示例可保存为 content/courses/math/复习.md。
 
@@ -51,6 +51,8 @@ draft: true
 哈夫曼树支持 2 到 6 个 1–99 的整数。固定演示只写 `::demo{type="queue"}`，type 是 `src/features/visualization/demos/` 下的文件名。现有类型包括 tree、graph、queue、delete、reverse、blocks、layers、keys、maximum、exam、evals、verification。保留正文中的解题过程，让禁用脚本的读者也能理解。
 
 新增固定演示可复制同类文件，默认导出符合 Lesson 的数据。notes 的长度决定步数，rows、bars、visible、highlights 若存在就必须逐步对应。自定义算法和测试见[架构说明](docs/architecture.md)。
+
+离散数学可参考 normal（真值表）、inclusion（容斥）、walks（走法计数）、hasse（哈斯图）、kruskal（最小生成树）。图解用 tree 放置顶点，用 edges 连接任意两个顶点。from、to 是从 0 开始的顶点下标，step 是从 0 开始的选边步骤。设置 weight 的边会先显示为候选，省略 step 表示一直未选，最后一步清除候选。skip 为 true 的边在指定步骤显示虚线，之后隐藏。
 
 ## 交互组件
 

@@ -30,7 +30,8 @@ article p { margin: 1em 0 }
 article table, pre { display: block; overflow: auto; border-collapse: collapse }
 td, th { padding: 9px; border: 1px solid var(--line) }
 article img { max-width: 100%; height: auto }
-.body h2, .body section, #intro { scroll-margin-top: 56px }
+/* 章节和键盘聚焦的图解都要避开固定阅读工具栏。 */
+.body h2, .body section, .body [data-lesson], #intro { scroll-margin-top: 56px }
 .tools { /* Keep repeated clicks on sticky reading controls at a stable position. */ --btn-hover: none; --btn-press: none;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 78px; background: var(--paper);
   border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 24px; font-size: var(--text-ui);
@@ -47,7 +48,7 @@ article img { max-width: 100%; height: auto }
   .tools .btn { --inset: 1px; min-width: var(--touch); font-size: inherit; white-space: nowrap }
   .tools { top: 168px; padding: 4px; gap: 2px; margin-bottom: var(--space-md); font-size: var(--text-sm) }
   @media (max-width: 350px) { .tools { font-size: 12px; margin-inline: -8px } }
-  .body h2, .body section, #intro { scroll-margin-top: 124px }
+  .body h2, .body section, .body [data-lesson], #intro { scroll-margin-top: 124px }
 .reader{display:block}
 }
 @media(max-width:600px){  .book { padding-top: 102px }}

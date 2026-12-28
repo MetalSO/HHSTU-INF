@@ -2,6 +2,8 @@ import { categoryId, courseUrl } from './routes'
 import { z } from 'astro/zod'
 import records from '../../content/courses.json'
 export const icons = {
+  // 三个相交的集合对应离散数学的容斥原理。
+  venn: 'M80 10a40 40 0 1 0 0 80a40 40 0 1 0 0-80M53 56a40 40 0 1 0 0 80a40 40 0 1 0 0-80M107 56a40 40 0 1 0 0 80a40 40 0 1 0 0-80',
   tree: 'M80 25 40 76m40-51 40 51M40 76l-22 44m22-44 22 44m58-44-22 44m22-44 22 44',
   database: 'M22 32a58 20 0 1 0 116 0a58 20 0 1 0-116 0v78a58 20 0 0 0 116 0V32M22 71a58 20 0 0 0 116 0',
   globe:
@@ -18,7 +20,7 @@ const schema = z.object({
   legacyTitles: z.array(z.string().trim().min(1)).default([]),
   description: z.string().trim().min(1),
   color: z.string().regex(/^#[\da-f]{6}$/i),
-  icon: z.enum(['tree', 'database', 'globe', 'book', 'spark']),
+  icon: z.enum(['tree', 'database', 'globe', 'book', 'spark', 'venn']),
 })
 export const courses = schema
   .array()

@@ -22,6 +22,11 @@ export function resolveDemos(raw: unknown) {
     if (
       !count ||
       (!preset.tree && !preset.rows) ||
+      // 在构建期拦截不存在的端点和越界的播放步骤。
+      preset.edges?.some(({ from, to, step }) =>
+        !preset.tree?.[from] || !preset.tree[to] ||
+        (step !== undefined && (!Number.isInteger(step) || step < 0 || step >= count))
+      ) ||
       [preset.visible, preset.rows, preset.bars, preset.highlights].some(
         (rows) => rows && rows.length !== count,
       )
