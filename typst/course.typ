@@ -53,6 +53,19 @@
   }
 }
 
+// 每帧包含上下两行符号与讲解。星号标出本步关注的符号。
+#let derive(id, title, diagram: none, ..frames) = {
+  let steps = frames.pos()
+  assert(steps.len() >= 2)
+  metadata((kind: "derive", id: id, title: title, frames: steps, diagram: diagram))
+  context block(width: 100%, breakable: false, inset: 9pt, radius: 4pt, fill: rgb("#edf7f3"))[
+    #text(fill: ink, weight: "bold", title)
+    #for (top, bottom, note) in steps {
+      par()[#top.replace("*", "")　#strong(bottom.replace("*", ""))　#note]
+    }
+  ]
+}
+
 #let formula(source, alt) = {
   metadata((kind: "formula", source: source, alt: alt))
   context align(center, eval(source, mode: "math"))

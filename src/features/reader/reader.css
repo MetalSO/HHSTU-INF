@@ -17,6 +17,9 @@ aside { position: sticky; top: 104px; align-self: start; padding: 16px }
 article { padding: var(--space-lg) 5%; font-size: 17px; line-height: 1.95 }
 .paper { max-width: 736px; margin: auto }
 article h2 { line-height: 1.5; margin: 0 0 22px; font-size: 24px }
+.body .section-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; color: var(--accent); margin-bottom: 24px }
+.section-links a:hover { text-decoration: underline }
+.body h3 { scroll-margin-top: 140px; margin-top: 1.7em; line-height: 1.5 }
 .resume { padding: 0; color: var(--accent); margin-bottom: 24px; font-size: var(--text-ui) }
 .resume { display: block }
 #intro > .btn { font-size: var(--text-ui); text-align: left }

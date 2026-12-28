@@ -1,6 +1,45 @@
 import { test, expect } from '@playwright/test'
 test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
 
+test('离散数学每个小节都有演示，章内跳转与回退可用', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('read/discrete-review/#logic')
+  await expect(page.locator('.body h3')).toHaveCount(34)
+  // 每个小节独立计数，避免某一节漏配，另一节重复。
+  const missing = await page.locator('.body h3').evaluateAll(headings => headings.filter(h => {
+    let count = 0
+    for (let el = h.nextElementSibling; el && el.tagName !== 'H3'; el = el.nextElementSibling)
+      if (el.matches('[data-lesson]')) count++
+    return count !== 1
+  }).map(h => h.textContent))
+  expect(missing).toEqual([])
+  await page.locator('.section-links:visible').getByText('命题公式的等价性').click()
+  const figure = page.locator('[data-lesson=equivalent]')
+  await expect(figure).toBeInViewport()
+  const slider = figure.getByRole('slider')
+  await slider.press('End')
+  await expect(figure.locator('.note')).toContainText('双重否定')
+  await figure.screenshot({ path: info.outputPath('equivalent.png') })
+  await slider.press('Home')
+  await expect(figure.locator('.note')).toContainText('箭头')
+  await page.goto('read/discrete-review/#graphs')
+  const graph = page.locator('[data-lesson=graphs]')
+  await graph.getByRole('slider').press('End')
+  await expect(graph.locator('[data-link]:not(.candidate)')).toHaveCount(6)
+  await expect(graph.locator('.note')).toContainText('欧拉回路')
+  await page.goto('read/discrete-review/#relations')
+  const closure = page.locator('[data-lesson=closure]')
+  await closure.getByRole('slider').press('End')
+  await expect(closure.locator('[data-shortcut]')).toHaveCSS('stroke-dashoffset', '0px')
+  await closure.screenshot({ path: info.outputPath('closure.png') })
+  await page.goto('read/discrete-review/#classes')
+  const mapping = page.locator('[data-lesson=mapping]')
+  await mapping.getByRole('slider').press('End')
+  await expect(mapping.locator('[data-output=c]')).toHaveCSS('opacity', '1')
+  await mapping.screenshot({ path: info.outputPath('mapping.png') })
+})
+
 test('同一份 Typst 讲义提供公式、即时反馈和可下载的 PDF', async ({ page }) => {
   await page.goto('read/discrete-review/#sets')
   await expect(page.locator('.editions a')).toHaveCount(4)

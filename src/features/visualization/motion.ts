@@ -1,7 +1,9 @@
 import { gsap } from 'gsap'
+import { deriveTimeline } from './derive'
 
 // 每一秒是一个教学步骤。播放、回退和拖动都定位到同一条时间轴。
 export function sceneTimeline(svg: SVGSVGElement) {
+  if (svg.dataset.frames) return deriveTimeline(svg, JSON.parse(svg.dataset.frames))
   const timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
   const select = (key: string) => svg.querySelectorAll('[data-' + key + ']')
   if (svg.classList.contains('venn')) {

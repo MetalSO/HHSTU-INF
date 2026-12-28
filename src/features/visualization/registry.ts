@@ -7,10 +7,20 @@ const directives = z.array(
     type: z.string().regex(/^[a-z][a-z0-9-]*$/),
     chapter: z.string(),
     weights: z.string().optional(),
+    derivation: z.object({
+      id: z.string().regex(/^[a-z][a-z-]*$/),
+      diagram: z.enum(['closure', 'chain', 'mapping']).nullish(),
+      title: z.string().min(1),
+      frames: z.array(z.tuple([z.string(), z.string(), z.string()])).min(2),
+    }).optional(),
   }),
 )
 export function resolveDemos(raw: unknown) {
-  return directives.parse(raw).map(({ type, chapter, weights }) => {
+  return directives.parse(raw).map(({ type, chapter, weights, derivation }) => {
+    // 推导的讲解、图形和纸质版都来自同一份 Typst 帧数据。
+    if (type === 'derive' && derivation) {
+      return { chapter, derivation, title: derivation.title, notes: derivation.frames.map(f => f[2]) }
+    }
     if (type === 'huffman') {
       if (!weights) throw Error('Missing Huffman weights in ' + chapter)
       generateHuffman(weights)

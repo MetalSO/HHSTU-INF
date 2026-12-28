@@ -65,8 +65,10 @@ export function compileCourses() {
       throw Error('无效或重复的课程编号 ' + id)
     if (info.draft) continue
     const exercises = []
+    const derivations = []
     let formula = 0
     const markdown = toMarkdown(body, data => {
+      if (data.kind === 'derive') return '::derive{' + (derivations.push(data) - 1) + '}'
       if (data.kind === 'animation')
         return '::demo{type="' + data.name + '"' + (data.weights ? ' weights="' + data.weights + '"' : '') + '}'
       if (data.kind === 'exercise') {
@@ -92,7 +94,7 @@ export function compileCourses() {
       outputs.set(assets + '/' + id + '.' + key + '.pdf', compiler.pdf(pdf))
       variants.push({ key, name: edition.name })
     }
-    const front = {...info, handout: true, variants, exercises}
+    const front = {...info, handout: true, variants, exercises, derivations}
     outputs.set(generated + '/' + id + '.md', '---\n' + JSON.stringify(front) + '\n---\n\n' + markdown + '\n')
     outputs.set(assets + '/' + id + '.pdf', compiler.pdf(doc))
   }

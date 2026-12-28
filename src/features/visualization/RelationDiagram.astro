@@ -1,0 +1,36 @@
+---
+type Props = { diagram: 'closure' | 'chain' | 'mapping' }
+const { diagram } = Astro.props
+// 使用固定坐标保留对象位置，线和动点由同一条推导时间轴控制。
+---
+<g class="model" transform="translate(0 -124)">
+  {diagram === 'closure' && (
+    <>
+      <path d="M58 89 H153 m-9 -6 9 6 -9 6 M203 89 H298 m-9 -6 9 6 -9 6" />
+      <path data-shortcut pathLength="1" d="M47 68 Q180 -34 312 68 l-13 -1 m13 1 -4 -12" />
+      <circle data-runner cx="35" cy="89" r="24" />
+      {[35,180,325].map((x,i) => <g><circle cx={x} cy="89" r="18"/><text x={x} y="89">{i+1}</text></g>)}
+    </>
+  )}
+  {diagram === 'chain' && (
+    <>
+      {[0,1,2,3,4].map(i => <path transform={`translate(${i*60} 0)`} d="M47 60 H70 m-6 -5 6 5 -6 5"/>)}
+      <circle data-runner cx="30" cy="60" r="23" />
+      {[0,1,2,3,4,5].map(i => <g><circle cx={30+i*60} cy="60" r="16"/><text x={30+i*60} y="60">{i+1}</text></g>)}
+    </>
+  )}
+  {diagram === 'mapping' && (
+    <>
+      <path d="M98 22 H262 m-8 -5 8 5 -8 5 M98 102 H262 m-8 -5 8 5 -8 5"/>
+      <path data-redirect d="M98 62 L262 22 l-8 -4 m8 4 -6 7"/>
+      {[1,2,3].map((n,i) => <g><circle cx="80" cy={22+i*40} r="16"/><text x="80" y={22+i*40}>{n}</text></g>)}
+      {['a','c','b'].map((n,i) => <g data-output={n}><circle cx="280" cy={22+i*40} r="16"/><text x="280" y={22+i*40}>{n}</text></g>)}
+    </>
+  )}
+</g>
+<style>
+  .model path { stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+  .model [data-shortcut], .model [data-redirect] { stroke: #d97729; stroke-width: 3 }
+  .model [data-runner] { stroke: #d97729; stroke-width: 4; fill: none }
+  .model [data-shortcut] { stroke-dasharray: 1 }
+</style>

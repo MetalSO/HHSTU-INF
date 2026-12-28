@@ -51,7 +51,7 @@ export function drawTree(svg: SVGSVGElement, lesson: Lesson) {
     links.forEach((group, i) => {
       const { step: at = Infinity, weight, skip } = edges[i]
       const pending = step < at
-      const hidden = pending ? weight === undefined || step === notes.length - 1 : skip && step > at
+      const hidden = pending ? (weight === undefined && !lesson.showCandidates) || step === notes.length - 1 : skip && step > at
       group.classList.toggle('off', !!hidden)
       group.classList.toggle('candidate', pending)
       group.classList.toggle('skipped', !!skip && step === at)

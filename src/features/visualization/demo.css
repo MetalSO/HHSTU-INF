@@ -45,6 +45,16 @@
   [data-edge] text {
     font-size: 14px;
   }
+  .derivation text {
+    font: 600 21px system-ui, sans-serif;
+  }
+  .derivation rect {
+    stroke: none;
+    fill: var(--accent);
+  }
+  .derivation .emphasis {
+    fill: var(--paper);
+  }
   /* 细线表示待选，粗线表示保留，虚线表示本步跳过。 */
   [data-link] line {
     stroke-width: 4;

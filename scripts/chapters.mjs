@@ -35,6 +35,15 @@ export function chapters() {
           node.children = [{type:'text', value: quiz.question + '　' + quiz.options.join(' / ') +
             '。答案为' + quiz.options[quiz.answer - 1] + '。' + quiz.explanation}]
           sections.at(-1).text += quiz.question + ' '
+        } else if (node.type === 'paragraph' && plainText(node).startsWith('::derive')) {
+          const index = /^::derive\{(\d+)\}$/.exec(plainText(node))?.[1]
+          const derivation = file.data.astro.frontmatter.derivations?.[index]
+          if (!derivation || sections.length === 1) throw Error('Invalid derivation ' + index)
+          node.data = {hProperties: {'data-demo-slot': String(demos.length)}}
+          const notes = derivation.frames.map(frame => frame[2]).join(' ')
+          node.children = [{type:'text', value: derivation.title + '。' + notes}]
+          sections.at(-1).text += derivation.title + ' ' + notes + ' '
+          demos.push({chapter: sections.at(-1).anchor, type: 'derive', derivation})
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {
           const match = /^::demo\{type="([a-z][a-z0-9-]*)"(?: weights="([^"]+)")?\}$/.exec(
             plainText(node).replace(/[“”]/g,'"'),

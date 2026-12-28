@@ -15,6 +15,7 @@ export type Lesson = {
   notes: string[]
   tree?: TreeNode[]
   edges?: GraphEdge[]
+  showCandidates?: boolean
   visible?: number[]
   highlights?: number[][]
   rows?: string[][]

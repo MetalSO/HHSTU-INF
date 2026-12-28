@@ -45,6 +45,22 @@ for (const child of [...body.childNodes]) {
   pages.at(-1)!.append(child)
 }
 mountLessons()
+// 在长章节开头列出小节，保留章节级的阅读进度和书签。
+for (const section of pages.slice(1)) {
+  const headings = section.querySelectorAll('h3[id]')
+  if (headings.length < 2) continue
+  const navigation = document.createElement('div')
+  navigation.setAttribute('role', 'navigation')
+  navigation.className = 'section-links'
+  navigation.setAttribute('aria-label', '本章小节')
+  for (const heading of headings) {
+    const link = document.createElement('a')
+    link.href = '#' + heading.id
+    link.textContent = heading.textContent
+    navigation.append(link)
+  }
+  section.querySelector('h2')!.after(navigation)
+}
 // 从静态题解构建原生单选题，关闭脚本时也能阅读题目和答案。
 body.querySelectorAll<HTMLElement>('[data-exercise]').forEach((slot, index) => {
   const quiz = JSON.parse(slot.dataset.exercise!) as {

@@ -2,6 +2,15 @@
 
 ## 编写课程
 
+同一组符号需要移项或逐步化简时，可使用 `#derive`。每步依次填写上行、下行、讲解。用空格分隔符号，用星号前缀高亮。同名符号按出现顺序移动，纸质版保留分步推导。
+
+```typst
+#derive("implication", "去掉蕴含箭头",
+  ("P → Q", "先看前件", "找出箭头左边的 P。"),
+  ("*¬P ∨ Q", "否定前件", "把箭头改为或，后件不变。"),
+)
+```
+
 在 `course.with` 中可选传入 `editions` 指定分版 PDF。每个版本用小写英文键、中文 name 和章节标识列表 chapters 或速记条目列表 points 定义。完整示例见 `content/courses/discrete-math/discrete-review.typ`。
 
 讲义源文件放在 `content/courses/<课程 id>/<文章 id>.typ`，可参考离散数学。运行 `npm ci` 后，在 Windows 使用微软雅黑，在 Linux 安装 fonts-noto-cjk。开发预览、检查和构建会自动调用 Typst，生成的 `content/generated/` 与 `public/handouts/` 由编译器独占管理。单独调试可执行 `node scripts/compile-courses.mjs`。
