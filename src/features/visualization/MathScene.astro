@@ -1,0 +1,80 @@
+---
+import type { Lesson } from './types'
+type Props = { scene: Lesson['scene'] }
+const { scene } = Astro.props
+// 上方是出发次数，右侧矩阵按行记录出边，底部累加第三列。
+const matrix = ['0110', '1010', '0011', '0010']
+---
+{scene === 'venn' && (
+  <svg class="scene venn" viewBox="0 0 360 224" aria-hidden="true">
+    <rect x="2" y="2" width="356" height="220" rx="16" class="frame" />
+    <text x="56" y="23" class="caption">共 100 人</text>
+    <g data-left>
+      <circle cx="96" cy="112" r="76" class="first" />
+      <text x="96" y="71" class="caption">甲</text>
+      <text x="96" y="112" data-original>47</text>
+    </g>
+    <g data-right>
+      <circle cx="264" cy="112" r="76" class="second" />
+      <text x="264" y="71" class="caption">乙</text>
+      <text x="264" y="112" data-original>35</text>
+    </g>
+    <g data-common>
+      <path d="M180 54.76 A76 76 0 0 1 180 169.24 A76 76 0 0 1 180 54.76" />
+      <text x="180" y="112">23</text>
+    </g>
+    <g data-only>
+      <text x="100" y="112">24</text>
+      <text x="260" y="112">12</text>
+    </g>
+    <text x="180" y="201" data-total>24 + 23 + 12 = 59</text>
+    <g data-neither>
+      <rect x="214" y="5" width="136" height="28" rx="14" />
+      <text x="282" y="19" class="caption">都不会 41 人</text>
+    </g>
+  </svg>
+)}
+{scene === 'matrix' && (
+  <svg class="scene matrix" viewBox="0 0 360 244" aria-hidden="true">
+    <text x="80" y="17" class="caption">上一步走法</text>
+    <text x="251" y="17" class="caption">邻接矩阵 A</text>
+    <rect x="253" y="33" width="35" height="132" rx="9" class="first" data-column />
+    {matrix.map((row, i) => (
+      <g>
+        <text class="caption" x="34" y={49+i*33}>v{i+1}</text>
+        <rect x="65" y={35+i*33} width="52" height="28" rx="7" class="frame"/>
+        {[...row].map((_, j) => (
+          <text x={185+j*43} y={49+i*33}>{row[j]}</text>
+        ))}
+      </g>
+    ))}
+    {[[1,0,0,0],[0,1,1,0],[1,0,2,1]].map(values => (
+      <g data-vector>
+        {values.map((v,i) => <text x="91" y={49+i*33}>{v}</text>)}
+      </g>
+    ))}
+    <g data-products>
+      {[1,0,2,1].map((v,i) => (
+        <text x={61+i*60} y="202">{v}×1</text>
+      ))}
+    </g>
+    <g data-result>
+      {[91,151,211].map(x => <text x={x} y="202">+</text>)}
+      <text x="305" y="202">= 4</text>
+    </g>
+    {['第 0 步 · 只在顶点 1', '第 1 步 · 从 1 到 2、3', '第 2 步 · 下一步要到 3，取第 3 列', '第 3 步 · 共有 4 条走法'].map(label =>
+      <text x="180" y="230" class="caption" data-label>{label}</text>
+    )}
+  </svg>
+)}
+<style>
+  /* SVG 沿用阅读器颜色，文字大小随画布等比缩放。 */
+  svg.scene .frame { fill: var(--paper); stroke: var(--line) }
+  svg.scene text { font: 600 21px/1 system-ui; font-variant-numeric: tabular-nums }
+  svg.scene .caption { font: 500 16px/1 system-ui }
+  svg.scene .first { fill: color-mix(in srgb, var(--accent) 17%, transparent) }
+  svg.scene .second { stroke: #538dce; fill: #538dce30 }
+  svg.scene [data-common] path, svg.scene [data-neither] rect { fill: var(--accent) }
+  svg.scene [data-common] text, svg.scene [data-neither] text { fill: var(--paper) }
+  svg.scene [data-result] text { fill: var(--accent) }
+</style>

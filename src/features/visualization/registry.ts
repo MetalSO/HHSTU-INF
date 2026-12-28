@@ -21,7 +21,7 @@ export function resolveDemos(raw: unknown) {
     const count = preset.notes.length
     if (
       !count ||
-      (!preset.tree && !preset.rows) ||
+      (!preset.tree && !preset.rows && !preset.scene) ||
       // 在构建期拦截不存在的端点和越界的播放步骤。
       preset.edges?.some(({ from, to, step }) =>
         !preset.tree?.[from] || !preset.tree[to] ||

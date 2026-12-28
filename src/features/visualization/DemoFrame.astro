@@ -1,6 +1,7 @@
 ---
 import Button from '../../components/ui/Button.astro'
 import PlaybackControls from './PlaybackControls.astro'
+import MathScene from './MathScene.astro'
 import type { Lesson } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & { chapter: string; index: number; title: string; weights?: string }
@@ -30,6 +31,7 @@ const max = Math.max(...(bars?.flat() ?? [1]))
     </details>
   )}
   {(tree || weights) && <svg aria-hidden="true"></svg>}
+  {Astro.props.scene && <MathScene scene={Astro.props.scene} />}
   {rows?.map((row, n) => (
     <div class:list={['row', { linked, bars }]} hidden>
       {row.map((item, i) => (

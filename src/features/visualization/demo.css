@@ -64,7 +64,14 @@
     fill: var(--muted);
   }
   .skipped line {
+    stroke: #d87532;
     stroke-dasharray: 0.07 0.05;
+  }
+  [data-route] {
+    stroke: #d87532;
+    stroke-width: 10;
+    stroke-dasharray: 1;
+    fill: none;
   }
   .hot circle {
     fill: var(--accent);

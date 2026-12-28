@@ -6,8 +6,11 @@ export type GraphEdge = {
   step?: number
   weight?: number
   skip?: boolean
+  // 跳过候选边时，沿已有路线演示闭环。
+  route?: number[]
 }
 export type Lesson = {
+  scene?: 'venn' | 'matrix'
   title: string
   notes: string[]
   tree?: TreeNode[]

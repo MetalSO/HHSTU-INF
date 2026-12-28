@@ -1,4 +1,5 @@
 import type { Lesson } from '../types'
+import { gsap } from 'gsap'
 export function drawTree(svg: SVGSVGElement, lesson: Lesson) {
   const { tree = [], edges = [], notes, visible, highlights } = lesson
   function add(parent: SVGElement, name: string, attrs: Record<string, number | string>) {
@@ -19,6 +20,10 @@ export function drawTree(svg: SVGSVGElement, lesson: Lesson) {
       add(group, 'text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }).textContent = String(weight)
     return group
   })
+  // 沿保留的道路描出替代路径，放在顶点和权值下方。
+  const route = add(svg, 'polyline', { 'data-route': '', pathLength: 1 })
+  // 路径比已选道路略宽，透过底层描边标出环路，同时保持权值可读。
+  svg.prepend(route)
   tree.forEach(([, x, y, parent, bit], i) => {
     if (parent === undefined) return
     const [, px, py] = tree[parent]
@@ -36,6 +41,13 @@ export function drawTree(svg: SVGSVGElement, lesson: Lesson) {
   return (step: number, trace?: number[]) => {
     const count = visible?.[step] ?? Infinity
     const hot = trace ?? highlights?.[step] ?? [step]
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const path = edges.find(edge => edge.step === step && edge.skip)?.route
+    gsap.killTweensOf(route)
+    route.setAttribute('points', path?.map(i => tree[i].slice(1, 3).join(',')).join(' ') ?? '')
+    if (path) gsap.fromTo(route, { strokeDashoffset: 1 }, {
+      strokeDashoffset: 0, duration: reduced ? 0 : 0.85, ease: 'power1.inOut',
+    })
     links.forEach((group, i) => {
       const { step: at = Infinity, weight, skip } = edges[i]
       const pending = step < at
