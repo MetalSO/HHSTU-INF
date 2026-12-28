@@ -1,4 +1,5 @@
-import { Container, MeshPlane, type Texture } from 'pixi.js'
+import { Container, MeshPlane, Sprite, type Texture } from 'pixi.js'
+import frames from './reading-atlas.json'
 import { clamp, type ReadingPose } from './reading-pose'
 
 // 椭圆内侧保持同一速度，外圈逐渐过渡到邻近材质。
@@ -53,7 +54,7 @@ export function surface(stage: Container, texture: Texture, left = 0, top = 0) {
   }
 }
 
-// 发根跨越底图和三层发丝，按相同的原画坐标求位移，防止交界处错位。
+// 发根跨越人物和三层发丝，按相同的原画坐标求位移，防止交界处错位。
 export function hairRoots({ region }: ReturnType<typeof surface>) {
   const bangs = region((x, y) => patch(x - 1130, y - 300, 74, 86) * clamp((1190 - x) / 55))
   const side = region((x, y) => patch(x - 1138, y - 438, 91, 78))
@@ -65,10 +66,24 @@ export function hairRoots({ region }: ReturnType<typeof surface>) {
   }
 }
 
-export function garden(stage: Container, texture: Texture) {
-  const base = surface(stage, texture)
-  const { region } = base
-  const roots = hairRoots(base)
+export function garden(stage: Container, texture: (name: keyof typeof frames) => Texture) {
+  function layer(name: keyof typeof frames) {
+    return surface(stage, texture(name), frames[name].x, frames[name].y)
+  }
+
+  // 只有云和喷泉内部使用底图网格。风、呼吸和花草都没有写入底图的路径。
+  const base = layer('garden')
+  const clouds = base.region(
+    (x, y) => patch(x - 664, y - 311, 415, 168) * clamp((421 - y) / 70) * clamp((936 - x) / 110),
+  )
+  const water = base.region((x, y) => patch(x - 517, y - 611, 84, 33) * Math.sin(x * 0.19))
+  const shade = stage.addChild(new Sprite(texture('shade')))
+  shade.alpha = 0.14
+  const leaves = layer('canopy')
+  const grass = layer('grass')
+  const reader = layer('reader')
+  const flowers = layer('flowers')
+  const roots = hairRoots(reader)
 
   // 沿真实叶缘分区，树杈比叶尖硬。在头顶、发箍和树干前收住位移。
   function canopy(x: number, y: number) {
@@ -81,26 +96,26 @@ export function garden(stage: Container, texture: Texture) {
     )
     const wood = patch(x - 1480 - 0.72 * y, y, 74, 209)
     const head = patch(x - 1310, y - 292, 218, 177)
-    return edge * (1 - head) * (1 - 0.91 * wood)
+    return edge * (1 - head) * (1 - 0.91 * wood) * clamp(y / 29) * clamp((1608 - x) / 40)
   }
-  const crown = region((x, y) => canopy(x, y) * clamp((x - 1050) / 405) * clamp((1672 - x) / 40))
-  const middle = region((x, y) => canopy(x, y) * clamp(1 - Math.abs(x - 1050) / (x < 1050 ? 350 : 405)))
-  const outer = region((x, y) => canopy(x, y) * clamp((1050 - x) / 350))
-  const flutter = region((x, y) => canopy(x, y) * Math.sin(x / 20 + y / 38) * clamp((1672 - x) / 46))
-  const droop = region((x, y) => canopy(x, y) * clamp(y / 66) * (0.8 + 0.28 * Math.sin(x / 33)))
+  const crown = leaves.region((x, y) => canopy(x, y) * clamp((x - 1050) / 405))
+  const middle = leaves.region((x, y) => canopy(x, y) * clamp(1 - Math.abs(x - 1050) / (x < 1050 ? 350 : 405)))
+  const outer = leaves.region((x, y) => canopy(x, y) * clamp((1050 - x) / 350))
+  const flutter = leaves.region((x, y) => canopy(x, y) * Math.sin(x / 20 + y / 38))
+  const droop = leaves.region((x, y) => canopy(x, y) * clamp(y / 66) * (0.8 + 0.28 * Math.sin(x / 33)))
 
   // 树干沿右侧斜向下延伸，直到肩部才被发梢遮住。轮廓内侧留出柔和过渡。
   function hairEdge(x: number, y: number) {
     const edge = 1518 + 0.22 * y + 52 * clamp((y - 320) / 95)
     return clamp((edge - x) / 38)
   }
-  const flowing = region(
+  const flowing = reader.region(
     (x, y) => patch(x - 1504, y - 270 - 0.45 * (x - 1504), 166, 92) * hairEdge(x, y),
   )
-  const ends = region(
+  const ends = reader.region(
     (x, y) => patch(x - 1607, y - 387, 63, 126) * clamp((y - 275) / 70) * hairEdge(x, y),
   )
-  const shoulder = region(
+  const shoulder = reader.region(
     (x, y) =>
       clamp((x - 1140) / 180) *
       clamp((1610 - x) / 89) *
@@ -108,31 +123,33 @@ export function garden(stage: Container, texture: Texture) {
       clamp((754 - y) / 194) *
       clamp((x - 1150 - (y - 586) * 0.75) / 64),
   )
-  const blouse = region(
+  const blouse = reader.region(
     (x, y) => patch(x - 1308, y - 587, 125, 116) * clamp((x - 1180 - (y - 600)) / 60),
   )
-  const bow = region((x, y) => patch(x - 1276, y - 613, 59, 77))
-  const lawn = region(
-    (x, y) =>
-      clamp((y - 630) / 62) *
-      clamp((941 - y) / 167) *
-      clamp((x - 273) / 125) *
-      clamp((817 - x - (y - 650) * 0.68) / 48),
+  const bow = reader.region((x, y) => patch(x - 1276, y - 613, 59, 77))
+  // 根部和画面两侧固定，草尖随风摆动，露出后面的广场和椅背。
+  const lawn = grass.region(
+    (x, y) => clamp((941 - y) / 167) * clamp((x - 273) / 125) * clamp((808 - x - (y - 665) * 0.7) / 70),
   )
-  const daisies = region((x, y) => patch(x - 1576, y - 832, 109, 104) * clamp((1672 - x) / 56))
-  const shade = region((x, y) => patch(x - 474, y - 700, 300, 53))
-  // 云层位移在发丝上方收束，以免慢速云影牵动发根。
-  const clouds = region(
-    (x, y) => patch(x - 664, y - 311, 415, 168) * clamp((421 - y) / 70) * clamp((936 - x) / 110),
+  const daisies = flowers.region(
+    (x, y) => clamp((941 - y) / 108) * clamp((1672 - x) / 56) * clamp((x - 1210) / 125),
   )
-  const water = region((x, y) => patch(x - 517, y - 611, 84, 33) * Math.sin(x * 0.19))
   return (p: ReadingPose) => {
     base.reset()
+    clouds(-17 * Math.sin(p.time * 0.08), 1.7 * Math.sin(p.time * 0.16))
+    water(0, 1.5 * Math.sin(p.time * 5))
+    base.update()
+    shade.position.set(frames.shade.x - 5 * p.twig, frames.shade.y + 1.8 * p.branch)
+
+    leaves.reset()
     crown(-4.6 * p.branch, 0)
     middle(-7 * p.twig, 0)
     outer(-9 * p.tips, 0)
     flutter(1.35 * p.ripple, 0)
     droop(0, -3 * p.branch - 2 * p.tips + 0.68 * p.ripple)
+    leaves.update()
+
+    reader.reset()
     const [a, b, c, d] = p.locks
     roots(p.locks)
     flowing(-3.8 * a, -5.6 * b)
@@ -140,11 +157,13 @@ export function garden(stage: Container, texture: Texture) {
     shoulder(0, p.shoulder)
     blouse(0.48 * p.shoulder, 0.18 * p.shoulder)
     bow(-1.4 * c, -0.7 * d)
+    reader.update()
+
+    grass.reset()
     lawn(-8 * p.grass, 1.7 * p.tips)
+    grass.update()
+    flowers.reset()
     daisies(-5.3 * p.tips, 1.6 * p.grass)
-    shade(-7 * p.twig, 1.8 * p.branch)
-    clouds(-17 * Math.sin(p.time * 0.08), 1.7 * Math.sin(p.time * 0.16))
-    water(0, 1.5 * Math.sin(p.time * 5))
-    base.update()
+    flowers.update()
   }
 }

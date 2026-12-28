@@ -20,7 +20,7 @@ function rig(stage: Container, source: ImageSource) {
     return sprite
   }
 
-  // 独立发束先沿着底图移动，再叠加各自的发尾摆动。
+  // 独立发束先沿着人物图层移动，再叠加各自的发尾摆动。
   function mesh(name: Frame, weight: (x: number, y: number) => number) {
     const { x, y } = frames[name]
     const layer = surface(stage, texture(name), x, y)
@@ -34,7 +34,7 @@ function rig(stage: Container, source: ImageSource) {
     }
   }
 
-  const drawGarden = garden(stage, texture('garden'))
+  const drawGarden = garden(stage, texture)
   const curl = mesh('curl', (x) => clamp((1050 - x) / 93) ** 1.5)
   const wisp = mesh('wisp', (x) => clamp((981 - x) / 68) ** 1.45)
   const fringe = mesh('fringe', (x) => clamp((1044 - x) / 46) * clamp((x - 986) / 32))

@@ -32,6 +32,10 @@ test('reading scene moves the hair, shirt, cat and tree while the cover stays st
     leftCanopy: [714, 39, 113, 53],
     rightCanopy: [1364, 66, 124, 67],
     grass: [547, 774, 123, 86],
+    // 同时检查前景旁的静物，防止树叶、衣袖或草尖重新拉动背景。
+    sky: [824, 88, 42, 22],
+    bench: [1556, 606, 46, 25],
+    paving: [432, 650, 104, 10],
     trunk: [1638, 267, 27, 58],
     cover: [998, 558, 81, 54],
   }
