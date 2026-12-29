@@ -36,6 +36,13 @@ export function animateDiagram(svg: SVGSVGElement, timeline: gsap.core.Timeline,
     gsap.set(path, { strokeDasharray: 1, strokeDashoffset: 1 })
     timeline.to(path, { strokeDashoffset: 0, duration: 0.78 }, Number(path.dataset.draw) - 0.94)
   }
+  // 选框同时改变位置和大小，能从整列收缩到命中行的单元格。
+  for (const rect of svg.querySelectorAll<SVGElement>('[data-regions]')) {
+    const regions: Record<string, number>[] = JSON.parse(rect.dataset.regions!)
+    regions.forEach((attr, i) => {
+      if (i) timeline.to(rect, { attr, duration: 0.76 }, i - 0.88)
+    })
+  }
   for (const bar of svg.querySelectorAll<SVGElement>('[data-heights]')) {
     const heights: number[] = JSON.parse(bar.dataset.heights!)
     heights.forEach((height, i) => {

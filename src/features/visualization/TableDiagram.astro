@@ -1,0 +1,25 @@
+---
+import { focusLayout, type FocusTable } from './focus'
+type Props = { table: FocusTable; steps: number }
+const { table, steps } = Astro.props
+const { width, height, regions } = focusLayout(table, steps)
+---
+<g class="focus-table" transform="translate(0 -124)">
+  <!-- 保留全部行列，移动同一个选框，体现查找、筛选和比较的范围变化。 -->
+  {table.rows.map((_, i) => i > 0 &&
+    <path class="guide" d={`M6 ${i*height}H354`}/>
+  )}
+  {table.rows[0].map((_, i) => i > 0 &&
+    <path class="guide" d={`M${6+i*width} 2V123`}/>
+  )}
+  <rect class="focus-box" data-regions={JSON.stringify(regions)} {...regions[0]} rx="5" />
+  {table.rows.map((row, i) => row.map((cell, j) =>
+    <text x={6+(j+0.5)*width} y={(i+0.5)*height} class:list={{head: i===0}}>{cell}</text>
+  ))}
+</g>
+<style>
+  .focus-table .guide { stroke: var(--line); stroke-width: 1.25 }
+  .focus-table .focus-box { fill: color-mix(in srgb, var(--accent) 15%, transparent); stroke: var(--accent); stroke-width: 1.8 }
+  .focus-table text { font-size: 18px; font-variant-numeric: tabular-nums }
+  .focus-table text.head { fill: var(--muted); font-size: 16px }
+</style>

@@ -11,11 +11,13 @@ import DiscreteDiagram from './DiscreteDiagram.astro'
 import WorkflowDiagram from './WorkflowDiagram.astro'
 import { indexedLayout } from './indexed'
 import TreeDiagram from './TreeDiagram.astro'
+import TableDiagram from './TableDiagram.astro'
+import type { FocusTable } from './focus'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
   chapter: string; index: number; title: string; weights?: string
-  derivation?: { id: string; frames: string[][]; format?: 'facts'; diagram?: Diagram | null; indexFrom?: 0 | 1 | null }
+  derivation?: { id: string; frames: string[][]; format?: 'facts'; diagram?: Diagram | null; indexFrom?: 0 | 1 | null; focus?: FocusTable | null }
 }
 // 新增图形时必须登记对应组件。不同课程仍复用同一套推导与播放控件。
 const illustrations = {
@@ -81,8 +83,8 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
       ))}
     </ol>
   )}
-  {derivation && derivation.format !== 'facts' && <svg class="scene derivation" viewBox={grid ? "0 -58 360 190" : derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
-    data-diagram={derivation.diagram}
+  {derivation && derivation.format !== 'facts' && <svg class="scene derivation" viewBox={grid ? "0 -58 360 190" : derivation.diagram || derivation.focus ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
+    data-diagram={derivation.focus ? 'table' : derivation.diagram}
     data-columns={grid && JSON.stringify(grid.columns)}
     data-frames={JSON.stringify(derivation.frames.map(([top, bottom]) => [top, bottom]))}>
     {grid && grid.cells.map(({ x, index }) => (
@@ -91,6 +93,7 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
         <rect x={x - grid.pitch / 2 + 2} y="-5" width={grid.pitch - 4} height="50" rx="10" />
       </g>
     ))}
+    {derivation.focus && <TableDiagram table={derivation.focus} steps={derivation.frames.length} />}
     {Illustration && derivation.diagram && <Illustration diagram={derivation.diagram} />}
     <path d="M20 66H340" stroke="var(--line)" />
   </svg>}

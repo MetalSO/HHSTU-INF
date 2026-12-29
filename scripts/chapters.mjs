@@ -84,6 +84,19 @@ export function chapters() {
               })),
             },
           ]
+          if (derivation.focus) {
+            // 纯文本模式在题目下保留原始数据，读者可跟着每一步自己查表。
+            const { rows } = derivation.focus
+            node.children.splice(1, 0, {
+              type: 'table', align: rows[0].map(() => null),
+              children: rows.map(row => ({
+                type: 'tableRow', children: row.map(value => ({
+                  type: 'tableCell', children: [{ type: 'text', value }],
+                })),
+              })),
+            })
+            sections.at(-1).text += rows.flat().join(' ') + ' '
+          }
           sections.at(-1).text += derivation.title + ' ' + notes.map(row => row.label + '。' + row.note).join(' ') + ' '
           demos.push({chapter: sections.at(-1).anchor, type: 'derive', derivation})
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { focusLayout } from '../../src/features/visualization/focus'
 import { indexedLayout } from '../../src/features/visualization/indexed'
 import { chapters } from '../../scripts/chapters.mjs'
 import { generateHuffman } from '../../src/features/visualization/huffman'
@@ -112,4 +113,12 @@ it('按原下标定位缩小后的查找区间', () => {
   expect(layout.columns[1]).toEqual(layout.columns[0].slice(3))
   expect(layout.columns[2][0]).toEqual(layout.cells[4].x)
   expect(() => indexedLayout([['1 2 3'], ['1 3']], 1)).toThrow(/唯一定位/)
+})
+
+// 选区按数据部分计数，最后一格可以选，表头和越界列不能混入。
+it('拒绝超出示例表的范围和缺少的选框', () => {
+  const rows = [['编号','分数'],['01','82'],['02','90']]
+  expect(focusLayout({ rows, areas: [[2,2,1,1]] },1).regions[0].x).toBe(182)
+  expect(() => focusLayout({ rows, areas: [[1,2,1,2]] },1)).toThrow(/超出/)
+  expect(() => focusLayout({ rows, areas: [[1,1,1,1]] },2)).toThrow(/数量/)
 })

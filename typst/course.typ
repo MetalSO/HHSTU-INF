@@ -67,13 +67,25 @@
 }
 
 // 每帧包含上下两行符号与讲解。星号标出本步关注的符号。
-#let derive(id, title, diagram: none, index-from: none, ..frames) = {
+#let derive(id, title, diagram: none, index-from: none, rows: none, ..frames) = {
   let steps = frames.pos()
   assert(steps.len() >= 2)
+  // 表格例题每步额外给出选区，按正文第一行、第一列为 1 计数。
+  let focus = if rows != none {
+    assert(diagram == none and index-from == none, message: "表格已有自己的示意图")
+    assert(steps.all(frame => frame.len() == 4), message: "表格每步都需要标出选区")
+    (rows: rows, areas: steps.map(frame => frame.last()))
+  }
+  if rows != none { steps = steps.map(frame => frame.slice(0, 3)) }
   // 给定起始下标时，网页把上行当作数组，保留真实下标和空位。
-  metadata((kind: "derive", id: id, title: title, frames: steps, diagram: diagram, indexFrom: index-from))
+  metadata((kind: "derive", id: id, title: title, frames: steps, diagram: diagram, indexFrom: index-from, focus: focus))
   context block(width: 100%, breakable: false, inset: 9pt, radius: 4pt, fill: rgb("#edf7f3"))[
     #text(fill: ink, weight: "bold", title)
+    #if rows != none {
+      set text(size: 9pt)
+      table(columns: rows.first().len(), align: center, inset: (x: 9pt, y: 3pt),
+        ..rows.flatten().map(cell => text(cell)))
+    }
     #for (top, bottom, note) in steps {
       par()[#top.replace("*", "")　#strong(bottom.replace("*", ""))　#note]
     }

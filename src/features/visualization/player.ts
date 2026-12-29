@@ -9,6 +9,8 @@ export function mountLessons() {
     if (!slot) throw Error('Missing demo slot: ' + figure.dataset.lesson)
     slot.replaceWith(figure)
     figure.hidden = false
+    const table = slot.querySelector('table')
+    if (table) figure.querySelector('.transcript')!.append(table)
     mount(figure, slot.querySelector('ol, ul'))
   }
 }

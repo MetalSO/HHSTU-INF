@@ -1,5 +1,6 @@
 import { z } from 'astro/zod'
 import { diagrams, type Lesson } from './types'
+import { focusSchema } from './focus'
 import { generateHuffman } from './huffman'
 const presets = import.meta.glob<Lesson>('./demos/*.ts', { eager: true, import: 'default' })
 const directives = z.array(
@@ -11,6 +12,7 @@ const directives = z.array(
       id: z.string().regex(/^[a-z][a-z-]*$/),
       diagram: z.enum(diagrams).nullish(),
       format: z.literal('facts').optional(),
+      focus: focusSchema.nullish(),
       indexFrom: z.union([z.literal(0), z.literal(1)]).nullish(),
       title: z.string().min(1),
       frames: z.array(z.tuple([z.string(), z.string(), z.string()])).min(2),
