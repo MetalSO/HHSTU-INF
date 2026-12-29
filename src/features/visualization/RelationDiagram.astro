@@ -1,5 +1,6 @@
 ---
-type Props = { diagram: 'closure' | 'chain' | 'mapping' }
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
 const { diagram } = Astro.props
 // 使用固定坐标保留对象位置，线和动点由同一条推导时间轴控制。
 ---
