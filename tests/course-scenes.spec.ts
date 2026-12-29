@@ -419,3 +419,44 @@ test('实体联系图保留方向和基数，按部门号只连匹配记录', as
   await expect(join.locator('.note')).toContainText('03 张、05 陈')
   await join.screenshot({ path: info.outputPath('staff-join.png') })
 })
+
+test('量词的辖域、证明中的否定与邻接矩阵读法同步更新', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/discrete-review/#predicates')
+  const scope = page.locator('[data-lesson=scope]')
+  const extent = scope.locator('[data-scope]')
+  await seek(scope, 1)
+  await expect(extent).toHaveAttribute('width', '92')
+  await scope.screenshot({ path: info.outputPath('scope-free.png') })
+  await seek(scope, 1.5)
+  expect(Number(await extent.getAttribute('width'))).toBeCloseTo(173)
+  await seek(scope, 2)
+  await expect(extent).toHaveAttribute('width', '254')
+  await scope.screenshot({ path: info.outputPath('scope-bound.png') })
+  await seek(scope, 0)
+  await expect(extent).toHaveAttribute('width', '92')
+  await page.goto('read/discrete-review/#proof')
+  const deduction = page.locator('[data-lesson=deduction]')
+  await seek(deduction, 1)
+  await expect(deduction.locator('[data-negated="P"]')).toHaveCSS('opacity', '0')
+  await expect(deduction.locator('[data-negated="Q"]')).toHaveCSS('opacity', '1')
+  await seek(deduction, 2)
+  await expect(deduction.locator('[data-negated="P"]')).toHaveCSS('opacity', '1')
+  await deduction.screenshot({ path: info.outputPath('deduction.png') })
+  for (const [chapter, name, step] of [
+    ['logic','statement',1], ['logic','valuation',2], ['logic','equivalent',2],
+    ['proof','witness',2], ['proof','conditional',2], ['walks','adjacency',1],
+  ] as const) {
+    await page.goto('read/discrete-review/#' + chapter)
+    const lesson = page.locator('[data-lesson=' + name + ']')
+    await seek(lesson, step)
+    await lesson.screenshot({ path: info.outputPath(name + '.png') })
+    if (name === 'adjacency') {
+      const selection = lesson.locator('[data-regions]')
+      await expect(selection).toHaveAttribute('height', '112')
+      await seek(lesson, 2)
+      await expect(selection).toHaveAttribute('height', '28')
+      await expect(lesson.locator('.outgoing').first()).toHaveCSS('opacity', '0')
+    }
+  }
+})

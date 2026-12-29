@@ -1,0 +1,46 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+// 用同一组邻接关系比较出度、入度和无向图的度。反向箭头沿平行线绘制，不盖住去程。
+const peers = [18, 62, 106]
+function arrow(y: number, outgoing: boolean) {
+  const dx = outgoing ? 117 : -117
+  const dy = outgoing ? y - 62 : 62 - y
+  const len = Math.hypot(dx,dy)
+  const a = dx/len, b = dy/len
+  const x0 = outgoing ? 196 : 313
+  const y0 = outgoing ? 62 : y
+  const point = (along: number, side: number) =>
+    (x0 + a*along - b*side) + ' ' + (y0 + b*along + a*side)
+  const end = point(len-17, 5)
+  return `M${point(17,5)}L${end} ${point(len-26,1)}M${end}L${point(len-26,9)}`
+}
+const indices = [0,1,2,3]
+---
+<g class="adjacency" transform="translate(0 -124)">
+  <rect x="16" y="6" width="112" height="112" rx="6" class="grid" />
+  <rect x="16" y="6" width="112" height="28" rx="4" class="selected"
+    data-regions='[{"width":112,"height":28},{"width":28,"height":112},{"width":112,"height":28}]' />
+  {indices.map(i => indices.map(j =>
+    <text x={30+j*28} y={20+i*28}>{(i===0) !== (j===0) ? 1 : 0}</text>
+  ))}
+  {peers.map((y, i) =>
+    <g>
+      <path class="outgoing" d={arrow(y,true)} data-window="0 2"/>
+      <g data-window="0 2">
+        <path class="incoming" d={arrow(y,false)} pathLength="1" data-draw="1"/>
+      </g>
+      <path d={`M196 62L313 ${y}`} pathLength="1" data-draw="2"/>
+      <circle cx="313" cy={y} r="16"/>
+      <text x="313" y={y}>{i+2}</text>
+    </g>)}
+  <circle cx="196" cy="62" r="16"/>
+  <text x="196" y="62">1</text>
+</g>
+<style>
+  .adjacency text { font-size: 18px }
+  .adjacency .grid { fill: none; stroke: var(--line) }
+  .adjacency .selected { fill: color-mix(in srgb,var(--accent) 18%,transparent); stroke: var(--accent) }
+  .adjacency .outgoing, .adjacency .incoming { stroke-width: 2.5; stroke-linejoin: round }
+  .adjacency .incoming { stroke: #d9752c }
+</style>

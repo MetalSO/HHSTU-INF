@@ -1,0 +1,118 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+// 把同一个对象或命题固定在一个位置，推演过程中只改变约束范围、真假和关联。
+const readings = ['∀x', 'F(x)', '→', 'G(x)']
+const points = [43, 130, 216, 299]
+---
+<g class="logic" transform="translate(0 -124)">
+  {diagram === 'number-line' && <>
+    <path d="M15 73H345l-10 -6m10 6-10 6"/>
+    <path class="strong" d="M180 73H335"/>
+    {[0,1,2,3,4,5,6].map(n =>
+      <g>
+        <path d={`M${30+n*50} 66v14`}/>
+        <text x={30+n*50} y="97">{n}</text>
+      </g>)}
+    <circle class="hole" cx="180" cy="73" r="6"/>
+    <text class="label" x="248" y="117">大于 3，不包括 3</text>
+    <g data-window="1" data-move="[[30,0],[280,0],[130,0]]" data-value-pointer>
+      <circle class="spot" cy="28" r="15"/>
+      <text y="28">x</text>
+      <path class="pointer" d="M0 43V62m-6 -7 6 7 6 -7"/>
+    </g>
+    <text x="180" y="27" data-window="0 1">先确定 x 落在哪个位置</text>
+  </>}
+  {diagram === 'truth-tree' && <>
+    {['P = 0', 'Q = 1', 'P = 0', 'R = 0'].map((s,i) =>
+      <g>
+        <rect class={i%2 ? 'tile' : 'spot'} x={12+87*i} y="2" width="75" height="27" rx="6"/>
+        <text x={49+87*i} y="15">{s}</text>
+        <path pathLength="1" data-draw="1" d={`M${49+87*i} 30L${92+174*Math.floor(i/2)} 50`} />
+      </g>)}
+    {['0 ∨ 1 = 1','0 ∨ 0 = 0'].map((s,i) =>
+      <g>
+        <g data-window="1">
+          <rect class={i ? 'failing' : 'spot'} x={39+i*174} y="49" width="106" height="28" rx="6"/>
+          <text x={92+i*174} y="63">{s}</text>
+        </g>
+        <path pathLength="1" data-draw="2" d={`M${92+174*i} 77L180 94`}/>
+      </g>)}
+    <g data-window="2">
+      <rect class="failing" x="127" y="94" width="106" height="28" rx="6"/>
+      <text x="180" y="108">1 ∧ 0 = 0</text>
+    </g>
+  </>}
+  {diagram === 'scope' && <>
+    <rect class="spot" x="86" y="29" width="92" height="58" rx="10" data-scope
+      data-regions='[{"width":92},{"width":92},{"width":254}]'/>
+    <path d="M67 43H80l-6 -5m6 5-6 5"/>
+    {readings.map((s,i) => <text class="formula" x={points[i]} y="58">{s}</text>)}
+    <text class="formula" x="98" y="57">(</text>
+    <text class="formula" x="167" y="57" data-move="[[0,0],[0,0],[163,0]]">)</text>
+    <g data-window="0 2"><text class="label" x="130" y="106">受约束</text></g>
+    <g data-window="1 2"><path class="pointer" d="M272 75h54"/><text x="300" y="106">自由</text></g>
+    <text x="212" y="106" data-window="2">括号内两处 x 都受约束</text>
+  </>}
+  {diagram === 'backward' && <>
+    <text x="180" y="12" class="label">前提改写成两个蕴含式</text>
+    <path d="M79 54H148l-10 -6m10 6-10 6M212 54H281l-10 -6m10 6-10 6"/>
+    {['P','Q','R'].map((p,i) =>
+      <g transform={`translate(${48+132*i} 54)`}>
+        <circle r="23"/>
+        <text>{p}</text>
+        <g data-window={2-i} data-negated={p}>
+          <path class="pointer" d="M-17 17 17 -17"/>
+          <text y="48">¬{p}</text>
+        </g>
+      </g>)}
+    {[0,1].map(i => <path class="pointer" data-draw={i+1} pathLength="1"
+      d={`M${286-132*i} 102h-80l10 -6m-10 6 10 6`}/>)}
+  </>}
+  {diagram === 'same-witness' && <>
+    <g data-window="1">
+      <ellipse class="spot" cx="180" cy="61" rx="160" ry="56"/>
+      <text x="273" y="43">满足 G</text>
+    </g>
+    <ellipse class="tile" cx="131" cy="62" rx="74" ry="41"/>
+    <text x="131" y="40">满足 F</text>
+    <circle cx="131" cy="77" r="15" class="spot"/>
+    <text x="131" y="77">a</text>
+    <path data-draw="2" pathLength="1" d="M148 77H237l-10 -6m10 6-10 6"/>
+    <text x="269" y="77" data-window="2 3">G(a)</text>
+    <text x="269" y="77" data-window="3">∃x G(x)</text>
+  </>}
+  {diagram === 'conditional-proof' && <>
+    <g data-window="0 3">
+      <rect class="assumption" x="8" y="5" width="344" height="114" rx="10"/>
+      <text x="91" y="27">假设 ∀x F(x)</text>
+      <text x="260" y="27" data-window="1">F(a) → G(a)</text>
+      <g data-window="2">
+        <text x="91" y="71">F(a)</text><text x="260" y="71">G(a)</text>
+        <text x="260" y="103">∃x G(x)</text>
+      </g>
+      <path d="M91 42v14l-5 -6m5 6 5 -6M116 71H232l-9 -5m9 5-9 5M260 81v9l-5 -6m5 6 5 -6" data-draw="2" pathLength="1"/>
+    </g>
+    <g data-window="3">
+      <text class="label" x="180" y="14">把临时假设放回箭头左边</text>
+      <rect x="8" y="40" width="121" height="47" rx="8" class="spot"/>
+      <text x="68" y="63">∀x F(x)</text>
+      <path d="M130 63H228l-11 -6m11 6-11 6" class="strong"/>
+      <rect x="231" y="40" width="121" height="47" rx="8" class="spot"/>
+      <text x="291" y="63">∃x G(x)</text>
+      <text class="label" x="68" y="105">前件</text><text class="label" x="291" y="105">后件</text>
+    </g>
+  </>}
+</g>
+<style>
+  .logic text { font-size: 18px }
+  .logic .formula { font-size: 22px }
+  .logic .strong { stroke-width: 4; stroke-linejoin: round }
+  .logic .label { fill: var(--muted); font-size: 16px }
+  .logic .tile, .logic .hole { fill: var(--paper); stroke: var(--accent) }
+  .logic .spot { fill: color-mix(in srgb, var(--accent) 16%, var(--paper)); stroke: var(--accent) }
+  .logic .pointer { stroke: #d36c29; stroke-width: 3; stroke-linejoin: round }
+  .logic .assumption { fill: none; stroke: var(--muted); stroke-dasharray: 6 4 }
+  .logic .failing { fill: #d2722726; stroke: #d36c29 }
+</style>
