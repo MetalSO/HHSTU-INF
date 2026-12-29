@@ -174,6 +174,11 @@ test('禁用脚本后保留完整知识点和释义', async ({ browser }) => {
   await expect(fact).toBeVisible()
   await expect(fact).toContainText('以人为本')
   await expect(fact).toContainText('发展成果由人民共享')
+  await page.goto('read/network-exercises/')
+  const crc = page.locator('[data-demo-slot]').filter({ hasText: '计算四位帧检验序列' })
+  await expect(crc).toContainText('101101001 1011')
+  await expect(crc).toContainText('把余数接在原始九位之后')
+  await expect(crc).not.toContainText('*1011')
   await page.close()
 })
 
@@ -206,4 +211,20 @@ test('AI 文章按原文分节，演示任务分流、原型筛选和保留门�
     }
   }
   await expect(page.locator('.body')).not.toContainText('guide-product-three')
+})
+
+test('展开完整推导会暂停动画，收起后可从原进度继续', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/network-review/#physical')
+  const figure = page.locator('[data-lesson=manchester]')
+  await figure.locator('[data-action=play]').click()
+  const summary = figure.getByText('完整步骤', {exact:true})
+  await summary.click()
+  await expect(figure.locator('.transcript li').last()).toBeVisible()
+  const slider = figure.getByRole('slider')
+  const position = await slider.inputValue()
+  await expect(figure.locator('[data-action=play]')).toHaveText('播放')
+  await figure.screenshot({ path: info.outputPath('steps-mobile.png') })
+  await summary.click()
+  await expect(slider).toHaveValue(position)
 })

@@ -62,20 +62,29 @@ export function chapters() {
           if (!derivation || sections.length === 1) throw Error('Invalid derivation ' + index)
           if (lessonIds.has(derivation.id)) throw Error('Duplicate lesson: ' + derivation.id)
           lessonIds.add(derivation.id)
-          node.data = {hProperties: {'data-demo-slot': String(demos.length)}}
-          // 知识点中的标题和关键词也要进入搜索，未开启脚本时保留完整列表。
+          // 同一份逐步说明用于无脚本正文、搜索和播放器的文字版。仅去掉词首的高亮标记。
           const facts = derivation.format === 'facts'
-          const notes = derivation.frames.map(([label, value, note]) =>
-            facts ? label + '　' + value + '。' + note : note
-          )
-          if (facts) {
-            node.type = 'list'
-            node.ordered = false
-            node.children = notes.map(value => ({
-              type: 'listItem', children: [{type: 'paragraph', children: [{type:'text', value}]}],
-            }))
-          } else node.children = [{type:'text', value: derivation.title + '。' + notes.join(' ')}]
-          sections.at(-1).text += derivation.title + ' ' + notes.join(' ') + ' '
+          const clean = text => text.replace(/(^|\s)\*(?=\S)/g, '$1')
+          const notes = derivation.frames.map(([top, bottom, note]) => {
+            const label = facts ? top + '　' + bottom : clean(top) + '　' + clean(bottom)
+            return { label, note }
+          })
+          const strong = value => ({ type: 'strong', children: [{ type: 'text', value }] })
+          node.type = 'blockquote'
+          node.data = { hName: 'div', hProperties: { 'data-demo-slot': String(demos.length) } }
+          node.children = [
+            { type: 'paragraph', children: [strong(derivation.title)] },
+            {
+              type: 'list', ordered: !facts, start: facts ? null : 1, spread: false,
+              children: notes.map(({ label, note }) => ({
+                type: 'listItem', children: [{
+                  type: 'paragraph',
+                  children: [strong(label), { type: 'text', value: '。' + note }],
+                }],
+              })),
+            },
+          ]
+          sections.at(-1).text += derivation.title + ' ' + notes.map(row => row.label + '。' + row.note).join(' ') + ' '
           demos.push({chapter: sections.at(-1).anchor, type: 'derive', derivation})
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {
           const match = /^::demo\{type="([a-z][a-z0-9-]*)"(?: weights="([^"]+)")?\}$/.exec(

@@ -11,7 +11,7 @@
   cover: (type: 2, label: "毛概复习"),
   attachments: ("outline", "requirements",),
   legacyChapters: ("exam", "intro-course", "chapter-one", "chapter-two", "chapter-three", "chapter-four", "chapter-five", "chapter-six", "chapter-seven", "chapter-eight",),
-))
+), numbered: false)
 
 按《概论1复习大纲》的顺序整理，合并《〈概论〉考试相关要求及复习概要》中的复习要点。页码对应大纲标注的教材页码。
 

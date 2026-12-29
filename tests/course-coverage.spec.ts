@@ -63,6 +63,10 @@ for (const [id, count, science] of courses) {
             faults.push(name + ' 播放到第 ' + step + ' 步时进度异常')
         }
         if (note.textContent !== first) faults.push(name + ' 未能回到开头')
+        const transcript = figure.querySelector<HTMLDetailsElement>('.transcript')!
+        if (transcript.querySelectorAll('li').length !== last + 1)
+          faults.push(name + ' 文字版与步骤数不一致')
+        transcript.open = true
         if (figure.scrollWidth > figure.clientWidth + 1) faults.push(name + ' 图解超宽')
       }
       // 逐一选中每个选项，应且仅应有一次判为正确，所有选项均有解析。

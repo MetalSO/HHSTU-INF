@@ -9,10 +9,15 @@ export function mountLessons() {
     if (!slot) throw Error('Missing demo slot: ' + figure.dataset.lesson)
     slot.replaceWith(figure)
     figure.hidden = false
-    mount(figure)
+    mount(figure, slot.querySelector('ol, ul'))
   }
 }
-function mount(figure: HTMLElement) {
+function mount(figure: HTMLElement, fallback: Element | null) {
+  // 直接复用静态讲义的分步内容，展开后无需等待播放就能看完全部公式及释义。
+  const transcript = figure.querySelector<HTMLDetailsElement>('.transcript')!
+  const steps = fallback ?? document.createElement('ol')
+  transcript.append(steps)
+  transcript.ontoggle = () => { if (transcript.open) stop() }
   const button = (key: string) => figure.querySelector<HTMLButtonElement>(`[data-action="${key}"]`)!
   const prev = button('prev'),
     play = button('play'),
@@ -82,6 +87,12 @@ function mount(figure: HTMLElement) {
   function load(value: Lesson) {
     stop()
     lesson = value
+    // 预设和自定义哈夫曼权值会在运行时生成讲解，更新时同步替换文字版。
+    if (!fallback) steps.replaceChildren(...value.notes.map(text => {
+      const row = document.createElement('li')
+      row.textContent = text
+      return row
+    }))
     last = lesson.notes.length - 1
     progress.max = String(last)
     if (value.tree) draw = drawTree(figure.querySelector('svg')!, value)

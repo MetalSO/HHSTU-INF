@@ -93,4 +93,7 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
   )}
   <div class="note" aria-live="polite"></div>
   <PlaybackControls />
+  <details class="transcript">
+    <summary>{derivation?.format === 'facts' ? '全部释义' : '完整步骤'}</summary>
+  </details>
 </figure>

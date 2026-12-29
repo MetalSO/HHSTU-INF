@@ -32,7 +32,9 @@ describe('Markdown records', () => {
         ['目标','写月报','给投资人看。'],['证据','当月表','核对数据。'],
       ] },
     }])
-    expect(lesson.type).toBe('list')
+    expect(lesson).toMatchObject({ data: { hName: 'div' }, children: [
+      { type: 'paragraph' }, { type: 'list', ordered: false },
+    ] })
     expect(JSON.stringify(frontmatter.searchSections)).toContain('证据　当月表。核对数据。')
     expect(JSON.stringify(frontmatter.searchSections)).not.toContain('rules facts')
   })

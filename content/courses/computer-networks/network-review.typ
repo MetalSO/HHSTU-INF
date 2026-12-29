@@ -8,7 +8,7 @@
   layout: "book",
   tags: ("期末复习", "TCP/IP", "视频笔记",),
   cover: (type: 1, label: "计算机网络"),
-))
+), numbered: false)
 
 #link("https://www.bilibili.com/video/BV1HGpY6XEdE/")[橙子粉972 · 一小时速通《计算机网络》] · 约 66 分钟。以下按画面字幕和课件整理，点击各节时间可回看原片。原例沿用视频的简化条件，补充题标注配套选择或判断题号。每小节可先看图，再对照文字复算。
 

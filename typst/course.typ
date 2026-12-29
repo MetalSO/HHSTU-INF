@@ -1,6 +1,6 @@
 // 保留原始内容树供网页读取，版面规则只控制打印稿。
 #let ink = rgb("#155c49")
-#let course(info, editions: (:), body) = {
+#let course(info, editions: (:), numbered: true, body) = {
   let version = sys.inputs.at("edition", default: "")
   let title = if version == "" { info.title } else { info.cover.label + " · " + editions.at(version).name }
   [ #metadata((info: info, body: body, editions: editions)) <course-data> ]
@@ -10,7 +10,8 @@
     footer: context align(right, text(9pt, fill: ink)[#counter(page).display("1 / 1", both: true)]))
   set text(lang: "zh", size: 10.5pt, font: ("Libertinus Serif", "Noto Sans CJK SC", "Microsoft YaHei", "New Computer Modern Math"))
   set par(leading: 0.78em, justify: true)
-  set heading(numbering: "1.1")
+  // 大纲和视频标题已有固定章节号时，不再叠加打印版的自动编号。
+  set heading(numbering: if numbered { "1.1" } else { none })
   show heading: set text(fill: ink)
   show link: set text(fill: ink)
   show raw: set text(size: 9pt)
@@ -84,6 +85,8 @@
 }
 
 #let exercise(question, options, answer, explanation) = {
+  assert(question.trim() != "" and explanation.trim() != "", message: "练习须给出题干和解析")
+  assert(options.len() >= 2 and options.dedup().len() == options.len(), message: "选项不足或重复")
   assert(answer >= 1 and answer <= options.len())
   metadata((kind: "exercise", question: question, options: options, answer: answer, explanation: explanation))
   context block(breakable: false, inset: 10pt, fill: rgb("#edf7f3"))[

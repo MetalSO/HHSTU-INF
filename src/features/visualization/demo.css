@@ -225,6 +225,26 @@
     }
   }
 
+  /* 手动展开完整步骤，不改变播放进度，长公式也能在小屏上换行。 */
+  .transcript {
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .transcript summary {
+    color: var(--accent);
+    cursor: pointer;
+    padding: 8px 2px 0;
+    min-height: 34px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .transcript :is(ol, ul) {
+    padding-inline-start: 1.5em;
+    margin: 10px 0 0;
+  }
+  .transcript li { margin: 8px 0; line-height: 1.65 }
+  .transcript li::marker { color: var(--accent) }
   .settings summary {
     min-height: 32px;
     color: var(--accent);
