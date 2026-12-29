@@ -1,5 +1,62 @@
 // 保留原始内容树供网页读取，版面规则只控制打印稿。
 #let ink = rgb("#155c49")
+// 讲义与练习册共用选项排版。短答案并排放，较长选项单独成行。
+#let choices(options) = {
+  if options.len() <= 3 and options.all(option => option.clusters().len() <= 10) {
+    let cells = ()
+    for (i, option) in options.enumerate() {
+      cells.push([#strong(numbering("A.", i+1)) #option])
+    }
+    grid(columns: (1fr,) * cells.len(), column-gutter: 8pt, ..cells)
+  } else {
+    enum(numbering: "A.", tight: true, ..options)
+  }
+}
+
+// 练习函数生成含有元数据和纸上排版的内容序列，取题时也要遍历嵌套序列。
+#let exercises-in(element) = {
+  if element.func() == metadata and element.value.at("kind", default: "") == "exercise" {
+    return (element.value,)
+  }
+  if not element.has("children") { return () }
+  element.children.map(child => exercises-in(child)).flatten()
+}
+
+// 直接提取正文中的习题及最近的小节标题，题卷不含答案，解析按原顺序回指小节。
+#let drill-book(body) = {
+  let section = []
+  let items = ()
+  for element in body.children {
+    if element.func() == heading { section = element.body }
+    for item in exercises-in(element) { items.push((..item, section: section)) }
+  }
+  assert(items.len() > 0, message: "练习册中没有随堂题")
+  set par(leading: 0.6em, justify: false)
+  [#metadata(items.len()) <drill-count>]
+  text(fill: ink)[共 #items.len() 题，每题选一项。#h(1fr)#link(<drill-solutions>)[第 #context counter(page).at(<drill-solutions>).first() 页起查看解析]]
+  // 末尾三题尽量同页，避免一整页只印一道题或一条答案。
+  for (i, item) in items.enumerate() {
+    block(width: 100%, breakable: false, sticky: i >= items.len()-3 and i < items.len()-1,
+      inset: (x: 8pt, y: 5pt),
+      fill: if calc.even(i) { rgb("#f1f7f5") }, radius: 4pt)[
+      #text(weight: "bold", fill: ink)[#(i+1).] #item.question
+
+      #choices(item.options)
+    ]
+  }
+  pagebreak()
+  [#heading(level: 1, numbering: none)[答案与解析] <drill-solutions>]
+  for (i, item) in items.enumerate() {
+    block(width: 100%, breakable: false, sticky: i >= items.len()-3 and i < items.len()-1,
+      inset: (x: 8pt, y: 5pt),
+      fill: if calc.even(i) { rgb("#f1f7f5") }, radius: 4pt)[
+      #text(weight: "bold", fill: ink)[#(i+1). #numbering("A", item.answer)]　#text(size: 9.5pt)[回看「#item.section」]
+      #linebreak()
+      #item.explanation
+    ]
+  }
+}
+
 #let course(info, editions: (:), numbered: true, body) = {
   let version = sys.inputs.at("edition", default: "")
   let title = if version == "" { info.title } else { info.cover.label + " · " + editions.at(version).name }
@@ -28,8 +85,9 @@
     let edition = editions.at(version)
     set text(size: if "points" in edition { 12pt } else { 10.5pt })
     set enum(tight: false, spacing: edition.at("spacing", default: 11) * 1pt)
-    show link: it => if type(it.dest) == label { [] } else { it }
-    if "points" in edition {
+    if edition.at("exercises", default: false) {
+      drill-book(body)
+    } else if "points" in edition {
       // 速记稿独立排列题型与要点，按左列查找即可，不必逐段扫读。
       let cells = ()
       for (i, point) in edition.points.enumerate() {
@@ -45,6 +103,7 @@
         stroke: none, fill: (_, row) => if calc.even(row) { rgb("#edf7f3") },
         ..cells)
     } else {
+      show link: it => if type(it.dest) == label { [] } else { it }
       let include-section = false
       for element in body.children {
         if element.func() == heading and element.depth == 1 {
@@ -115,10 +174,11 @@
   assert(options.len() >= 2 and options.dedup().len() == options.len(), message: "选项不足或重复")
   assert(answer >= 1 and answer <= options.len())
   metadata((kind: "exercise", question: question, options: options, answer: answer, explanation: explanation))
-  context block(breakable: false, inset: 10pt, fill: rgb("#edf7f3"))[
-    *随堂练习* #question
+  context block(width: 100%, breakable: false, inset: 10pt, radius: 4pt, fill: rgb("#edf7f3"))[
+    #text(weight: "bold", fill: ink)[随堂练习]　#question
 
-    #enum(numbering: "A.", ..options)
+    #choices(options)
+
     #text(fill: ink)[答案 #numbering("A", answer)　#explanation]
   ]
 }

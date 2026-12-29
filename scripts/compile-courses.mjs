@@ -86,7 +86,9 @@ export function compileCourses() {
     const variants = []
     const chapters = new Set(body.children.filter(n => n.func === 'heading').map(n => n.label))
     for (const [key, edition] of Object.entries(editions)) {
-      if (!/^[a-z]+$/.test(key) || (!edition.points?.length && !edition.chapters?.length))
+      const isWorkbook = edition.exercises === true
+      const sources = [isWorkbook, edition.points?.length, edition.chapters?.length].filter(Boolean)
+      if (!/^[a-z]+$/.test(key) || sources.length !== 1 || (isWorkbook && !exercises.length))
         throw Error('无效讲义版本 ' + key)
       for (const chapter of edition.chapters ?? [])
         if (!chapters.has('<' + chapter + '>')) throw Error('找不到选编章节 ' + chapter)
@@ -94,6 +96,11 @@ export function compileCourses() {
       // 速记版供考前单页打印。增补内容时及时指出发生溢出的讲义。
       if (key === 'notes' && pdf.numOfPages !== 1)
         throw Error(id + ' 的一页速记排成了 ' + pdf.numOfPages + ' 页')
+      if (isWorkbook) {
+        const count = compiler.query(pdf, {selector:'<drill-count>'})[0]?.value
+        if (count !== exercises.length) throw Error(id + ' 的练习册与网页题数不一致')
+        if (pdf.numOfPages < 2) throw Error(id + ' 的题目与解析需要分开排版')
+      }
       outputs.set(assets + '/' + id + '.' + key + '.pdf', compiler.pdf(pdf))
       variants.push({ key, name: edition.name })
     }

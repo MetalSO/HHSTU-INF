@@ -45,7 +45,8 @@ test('离散数学每个小节都有演示，章内跳转与回退可用', async
 
 test('同一份 Typst 讲义提供公式、即时反馈和可下载的 PDF', async ({ page }) => {
   await page.goto('read/discrete-review/#sets')
-  await expect(page.locator('.editions a')).toHaveCount(4)
+  await expect(page.locator('.editions a')).toHaveCount(5)
+  await expect(page.locator('.editions a[href$=".drills.pdf"]')).toHaveText('逐节练习册 PDF')
   const link = page.getByRole('link', { name: '下载讲义 PDF' })
   const pdf = await page.request.get((await link.getAttribute('href'))!)
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')

@@ -31,6 +31,13 @@ for (const [id, count, science] of courses) {
       expect(file.ok()).toBeTruthy()
       expect(file.headers()['content-type']).toContain('application/pdf')
     }
+    const book = page.locator('a[href$="/' + id + '.drills.pdf"]')
+    await expect(book).toHaveCount(science ? 1 : 0)
+    if (science) {
+      const pdf = await page.request.get(await book.evaluate((a: HTMLAnchorElement) => a.href))
+      expect(pdf.ok()).toBeTruthy()
+      expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
+    }
     const mode = page.locator('#mode')
     await expect(page.locator('.body section [data-lesson]').first()).toBeAttached()
     if ((await mode.textContent()) === '连续阅读') await mode.click()
