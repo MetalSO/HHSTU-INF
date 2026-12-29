@@ -30,9 +30,82 @@ const points = [[29,62],[115,20],[115,104],[218,62],[321,62]]
       </g>)}
     </>
   )}
+  {diagram === 'queue-gap' && (
+    <>
+      {Array.from({length: 6}, (_,i) => <g transform={`translate(${30+60*i} 65)`}>
+        <rect class={i ? 'tint' : 'gap'} x="-25" y="-21" width="50" height="42" rx="8"/>
+        <text>{i}</text>
+        {i > 0 && <path data-window="1" d="M-11 34l7 7 15 -14"/>}
+      </g>)}
+      <text class="sub" x="91" y="13">front</text>
+      <path d="M90 24v15l-5 -6m5 6 5 -6" />
+      <text class="sub" x="30" y="111">rear</text>
+      <path d="M30 99V88l-5 6m5 -6 5 6" />
+      <path class="warn" d="M30 42Q60 -3 86 42l-9 -3m9 3 0 -9" />
+      <text class="sub" x="230" y="18" data-window="0 1">尾指针试走一格</text>
+      <text class="sub" x="230" y="18" data-window="1 2">五个位置已占用</text>
+      <text class="sub" x="230" y="18" data-window="2">下标 0 留空</text>
+    </>
+  )}
+  {diagram === 'pop-order' && (
+    <>
+      <text class="sub" x="57" y="14">栈</text>
+      <path class="wall" d="M21 32V121H93V32" />
+      <text class="sub" x="241" y="14">弹出次序</text>
+      {[173,241,309].map(x =>
+        <rect class="guide" x={x-26} y="67" width="52" height="39" rx="8"/>)}
+      {[
+        [[57,99],[57,99],[57,99],[57,99],[309,87]],
+        [[57,57],[173,87],[173,87],[173,87],[173,87]],
+        [[57,20],[57,20],[57,57],[241,87],[241,87]],
+      ].map((coords,i) => (
+        <g data-window={i===2 ? '2' : '0'} data-move={JSON.stringify(coords)} data-stack={i}>
+          <rect class="tint" x="-24" y="-17" width="48" height="34" rx="7"/>
+          <text>{'abc'[i]}</text>
+        </g>
+      ))}
+    </>
+  )}
+  {diagram === 'bracket' && (
+    <>
+      <path class="wall" d="M42 20V118H120V20" />
+      <rect class="tint" x="53" y="73" width="56" height="36" rx="8" />
+      <text x="81" y="91">(</text>
+      <rect class="tint" x="53" y="28" width="56" height="36" rx="8" />
+      <text x="81" y="46">[</text>
+      <text class="sub" x="174" y="93">栈底</text>
+      <text class="sub" x="174" y="46" data-window="0 1">栈顶</text>
+      <g data-window="1">
+        <path d="M211 46H131l7 -5m-7 5 7 5" />
+        <text x="246" y="46">)</text>
+      </g>
+      <g data-window="2">
+        <rect class="gap" x="52" y="27" width="58" height="38" rx="8" />
+        <path class="warn" d="M279 35l22 22m-22 0 22 -22" />
+      </g>
+    </>
+  )}
+  {diagram === 'insert-node' && (
+    <>
+      <path data-window="0 2" d="M75 28H285l-9 -6m9 6-9 6" />
+      <path pathLength="1" data-draw="1" d="M207 88 291 46l-10 -1m10 1-6 8"/>
+      <path pathLength="1" data-draw="2" d="M68 46 152 88l-6 -8m6 8-10 1"/>
+      {[[49,28],[180,97],[311,28]].map(([x,y],i) => <g transform={`translate(${x} ${y})`}>
+        <rect class={i===1 ? 'tint' : 'tile'} x="-24" y="-19" width="48" height="38" rx="7" />
+        <text>{'psq'[i]}</text>
+      </g>)}
+    </>
+  )}
 </g>
 <style>
   .model path { stroke-width: 2.3 }
+  .model .tile { fill: var(--paper); stroke: var(--accent) }
+  .model .tint { fill: color-mix(in srgb, var(--accent) 14%, var(--paper)); stroke: var(--accent) }
+  .model .gap { fill: #d875321a; stroke: #d87532; stroke-width: 2.2 }
+  .model .guide { fill: var(--paper); stroke: var(--line) }
+  .model .wall { stroke-width: 3.5 }
+  .model .warn { stroke: #d87532; stroke-width: 3 }
+  .model .sub { font-size: 16px }
   .model .done { fill: var(--accent) }
   .model .inverse { fill: var(--paper) }
 </style>

@@ -14,6 +14,8 @@ export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'ent
   'handshake', 'latency', 'pipeline', 'fragments', 'hops', 'prefix', 'udp', 'ack', 'cwnd', 'arq', 'wave', 'dns-path',
   'implication', 'complement', 'subsets', 'set-pair', 'pairs', 'relation-cells', 'residues', 'upper', 'degree', 'degree-seq', 'reach', 'leaves',
   'parallel', 'workshop', 'risk-grid', 'candidates', 'threshold', 'work-files',
+  'queue-gap', 'pop-order', 'bracket', 'insert-node',
+  'restore-tree', 'tree-height', 'forest', 'cut-leaf', 'directed-edges', 'components', 'kruskal-cycle',
 ] as const
 export type Diagram = typeof diagrams[number]
 

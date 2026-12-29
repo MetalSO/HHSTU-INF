@@ -266,3 +266,34 @@ test('固定数组下标，元素分侧交换，折半查找保留原位置', as
   await expect(heap.locator('[data-index]').first()).toHaveText('1')
   await heap.screenshot({ path: info.outputPath('heap-sort.png') })
 })
+
+test('栈按弹出顺序移动，森林保留原结点，生成树标出会成环的边', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [course,chapter,lesson,step] of [
+    ['structure-linear','stack','pop',3],
+    ['structure-linear','queue','queue-size',1],
+    ['structure-linear','delete','link-insert',2],
+    ['structure-trees','recursion','forest',2],
+    ['structure-trees','graph','degree',1],
+    ['structure-trees','prim','kruskal-practice',2],
+  ] as const) {
+    await page.goto('read/' + course + '/#' + chapter)
+    const demo = page.locator('[data-lesson="' + lesson + '"]')
+    await seek(demo, step)
+    if (lesson === 'pop') expect(await position(demo.locator('[data-stack="2"]'))).toEqual([241,87])
+    if (lesson === 'forest') expect(await position(demo.locator('[data-move]').last())).toEqual([252,64])
+    if (lesson === 'kruskal-practice') {
+      const skipped = demo.locator('[data-skipped]')
+      await expect(skipped).toHaveCSS('opacity', '1')
+      await expect(skipped).toHaveCSS('stroke-dasharray', '5px, 5px')
+      // 防止页面的跳转链接样式把本来可见的边平移到图外。
+      await expect(skipped).toHaveCSS('transform', 'none')
+    }
+    await demo.screenshot({ path: info.outputPath(lesson + '.png') })
+    await seek(demo, 0)
+    if (lesson === 'pop') expect(await position(demo.locator('[data-stack="1"]'))).toEqual([57,57])
+    if (lesson === 'forest') expect(await position(demo.locator('[data-move]').last())).toEqual([292,22])
+    if (lesson === 'kruskal-practice') await expect(demo.locator('[data-skipped]')).toHaveCSS('opacity', '0')
+  }
+})

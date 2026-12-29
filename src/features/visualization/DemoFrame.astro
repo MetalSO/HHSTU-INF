@@ -10,6 +10,7 @@ import NetworkDiagram from './NetworkDiagram.astro'
 import DiscreteDiagram from './DiscreteDiagram.astro'
 import WorkflowDiagram from './WorkflowDiagram.astro'
 import { indexedLayout } from './indexed'
+import TreeDiagram from './TreeDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -31,6 +32,11 @@ const illustrations = {
   'degree-seq': DiscreteDiagram, reach: DiscreteDiagram, leaves: DiscreteDiagram,
   parallel: WorkflowDiagram, workshop: WorkflowDiagram, 'risk-grid': WorkflowDiagram,
   candidates: WorkflowDiagram, threshold: WorkflowDiagram, 'work-files': WorkflowDiagram,
+  'queue-gap': StructureDiagram, 'pop-order': StructureDiagram, bracket: StructureDiagram,
+  'insert-node': StructureDiagram,
+  'restore-tree': TreeDiagram, 'tree-height': TreeDiagram, forest: TreeDiagram,
+  'cut-leaf': TreeDiagram, 'directed-edges': TreeDiagram, components: TreeDiagram,
+  'kruskal-cycle': TreeDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const grid = derivation?.indexFrom != null ? indexedLayout(derivation.frames, derivation.indexFrom) : null
