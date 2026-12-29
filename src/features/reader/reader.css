@@ -26,11 +26,24 @@ article h2 { line-height: 1.5; margin: 0 0 22px; font-size: 24px }
 .book .handout { margin-left: 8px }
 .editions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px }
 .body img[src*="/handouts/"] { display: block; margin: 1em auto; background: #fff; border-radius: 8px }
-.body .practice { min-width: 0; margin: 1.5em 0; padding: 1em; border: 1px solid var(--line); border-radius: 16px }
-.practice legend, .practice output { color: var(--accent); font-weight: bold }
-.practice label { display: block; cursor: pointer; padding: 6px; border-radius: 8px }
-.practice label:has(:checked) { background: color-mix(in srgb, var(--accent) 10%, transparent) }
-.practice input { accent-color: var(--accent); margin-right: 8px }
+.body .practice { --feedback: var(--accent); min-width: 0; margin: 1.5em 0; padding: 1em; border: 1px solid var(--line); border-radius: 16px }
+.practice legend { color: var(--accent); font-weight: bold }
+/* 题解是正文，允许分行，避免沿用工具栏中短状态文字的单行样式。 */
+.practice output:not(:empty) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--feedback);
+  color: var(--fg);
+  font-size: max(14px, 0.94em);
+  line-height: 1.75;
+}
+.practice[data-result="retry"] { --feedback: color-mix(in srgb, #d87532 68%, var(--fg)) }
+.practice label { display: block; cursor: pointer; min-height: 44px; padding: 6px; border-radius: 8px }
+.practice label:has(:checked) { background: color-mix(in srgb, var(--feedback) 12%, transparent) }
+.practice input { accent-color: var(--feedback); margin-right: 8px }
 .files { margin: 24px 0; font-size: var(--text-ui) }
 .files a { overflow-wrap: anywhere }
 .related { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px }

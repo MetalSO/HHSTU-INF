@@ -78,7 +78,10 @@ body.querySelectorAll<HTMLElement>('[data-exercise]').forEach((slot, index) => {
     radio.type = 'radio'
     radio.name = 'practice-' + index
     radio.onchange = () => {
-      result.value = (i + 1 === quiz.answer ? '答对了。' : '再试一次。') + quiz.explanation
+      // 颜色只作提示，读屏和纯文字场景下仍能区分对错。
+      const correct = i + 1 === quiz.answer
+      box.dataset.result = correct ? 'correct' : 'retry'
+      result.value = (correct ? '答对了。' : '再试一次。') + quiz.explanation
     }
     label.append(radio, option)
     box.append(label)
