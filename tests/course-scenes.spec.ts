@@ -496,3 +496,49 @@ test('在索引与块内比较四次，保留广义表外层，再沿哈夫曼�
   await seek(code, 0)
   expect(await position(ring)).toEqual([169,46])
 })
+
+test('网络图解按实际字节数填充，IPv6 两种零段都可还原', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/network-review/#lan')
+  const size = page.locator('[data-lesson=frame-size]')
+  const fill = size.locator('[data-fill-bytes]')
+  await seek(size, 0.5)
+  expect(Number(await fill.getAttribute('width'))).toBeCloseTo(40)
+  await seek(size, 1)
+  await expect(fill).toHaveAttribute('width','80')
+  await size.screenshot({ path: info.outputPath('ethernet-size.png') })
+  await seek(size, 0)
+  await expect(fill).toHaveAttribute('width','0')
+  for (const [path,id,n] of [
+    ['network-review/#helpers','ip-shorten',3], ['network-exercises/#forwarding','ipv-six',5],
+  ] as const) {
+    await page.goto('read/'+path)
+    const ip = page.locator('[data-lesson='+id+']')
+    await seek(ip, 1)
+    await ip.screenshot({ path: info.outputPath(id+'-groups.png') })
+    await seek(ip, 2)
+    await expect(ip.locator('[data-compressed]')).toHaveCSS('opacity','1')
+    await expect(ip.locator('.address')).toContainText('连续的 '+n+' 组零')
+    await ip.screenshot({ path: info.outputPath(id+'-result.png') })
+    await seek(ip, 0)
+    await expect(ip.locator('[data-compressed]')).toHaveCSS('opacity','0')
+  }
+})
+
+test('在窄屏上逐章检查信道、交换机和网页字段的图解', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 748 })
+  for (const [chapter, name, step] of [
+    ['layers','layers-map',2], ['physical','channel',2], ['arq','link-use',2],
+    ['mac','cdma-video',2], ['lan','learn-mac',0], ['routing','route-shortest',2],
+    ['congestion','recovery',3], ['dns','domain',0], ['journey','first-page',3],
+    ['url-parts','parts',1],
+  ] as const) {
+    const id = chapter === 'url-parts' ? 'network-exercises' : 'network-review'
+    await page.goto('read/'+id+'/#'+chapter)
+    const lesson = page.locator('[data-lesson=' + name + ']')
+    await seek(lesson, step)
+    await expect(lesson.locator('.note')).not.toBeEmpty()
+    if (name === 'cdma-video') await expect(lesson.locator('.rate')).toContainText('合计 8，除以 8 得 1')
+    await lesson.screenshot({ path: info.outputPath(name + '.png') })
+  }
+})

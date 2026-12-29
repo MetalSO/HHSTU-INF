@@ -21,6 +21,10 @@ import ErDiagram from './ErDiagram.astro'
 import LogicDiagram from './LogicDiagram.astro'
 import AdjacencyDiagram from './AdjacencyDiagram.astro'
 import LinearDiagram from './LinearDiagram.astro'
+import RateDiagram from './RateDiagram.astro'
+import PacketLength from './PacketLength.astro'
+import NetworkFlow from './NetworkFlow.astro'
+import AddressDiagram from './AddressDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -61,6 +65,14 @@ const illustrations = {
   'degrees-matrix': AdjacencyDiagram,
   quadratic: LinearDiagram, 'tail-list': LinearDiagram, 'block-lookup': LinearDiagram,
   'branch-count': TreeDiagram, 'prefix-route': TreeDiagram,
+  'in-flight': RateDiagram, 'stop-wait': RateDiagram, 'channel-cap': RateDiagram,
+  'sixteen-states': RateDiagram, 'chip-product': RateDiagram, 'window-rate': RateDiagram,
+  'ethernet-size': PacketLength, 'udp-size': PacketLength, 'host-pair': PacketLength,
+  'switch-mode': NetworkFlow, 'learn-mac': NetworkFlow, 'routing-path': NetworkFlow,
+  recovery: NetworkFlow, 'peer-layers': NetworkFlow, journey: NetworkFlow,
+  'layer-map': NetworkFlow,
+  'ipv6-three': AddressDiagram, 'ipv6-five': AddressDiagram, domain: AddressDiagram,
+  'url-parts': AddressDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const grid = derivation?.indexFrom != null ? indexedLayout(derivation.frames, derivation.indexFrom) : null

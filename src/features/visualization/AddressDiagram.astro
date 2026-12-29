@@ -1,0 +1,59 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+
+// 按原题的八组地址划分。只有开头的零可以省写，连续全零组只折叠一次。
+const groups = diagram === 'ipv6-five'
+  ? ['2040','00a0','0000','0000','0000','0000','0000','0050']
+  : ['FE80','0000','0000','0000','AAAA','00C2','00C2','0002']
+const first = groups.indexOf('0000')
+const count = groups.filter(value => value === '0000').length
+const pitch = 336 / (groups.length-count+1)
+const center = (i: number) => 12+(i+0.5)*pitch
+const segmentWidth = Math.min(76, pitch-3)
+const url = diagram === 'url-parts'
+const address = url ? 'http://www.zdxy.cn:8088/index.htm' : 'mail.tsinghua.edu.cn'
+const steps = url
+  ? [['http://www.zdxy.cn','协议与主机'], ['8088','端口'], ['/index.htm','路径']]
+  : [['cn','顶级域'], ['edu','二级域'], ['mail','主机标签']]
+const unit = url ? 9.8 : 14.5
+const regions = steps.map(([key]) => ({
+  x: 180 + (address.indexOf(key)-address.length/2)*unit - 3, width: key.length*unit + 6,
+}))
+---
+<g class="address" transform="translate(0 -124)">
+  {diagram === 'ipv6-three' || diagram === 'ipv6-five' ? <>
+    {groups.map((value,i) => {
+      const initial = [48 + (i%4)*88, 24 + Math.floor(i/4)*45]
+      const empty = value === '0000'
+      const slot = i < first ? i : empty ? first : i-count+1
+      const width = empty ? 76 : segmentWidth
+      return <g data-window={empty ? '0 2' : undefined}
+        data-move={JSON.stringify([initial, initial, [center(slot),47]])}>
+        <rect class={empty ? 'zero' : 'group'} x="-38" y="-19" width="76" height="38" rx="5"
+          data-regions={JSON.stringify([{x:-38,width:76}, {x:-38,width:76}, {x:-width/2,width}])}/>
+        <text class="hex" data-window="0 1">{value}</text>
+        <text class="hex" data-window="1">{value.replace(/^0+(?=.)/,'')}</text>
+      </g>
+    })}
+    <g data-window="2" transform={`translate(${center(first)} 47)`} data-compressed>
+      <rect class="zero" x={-segmentWidth/2} y="-19" width={segmentWidth} height="38" rx="5"/>
+      <text class="hex">::</text>
+    </g>
+    <text x="180" y="109" data-window="0 1">橙色的 {count} 组都是 0000</text>
+    <text x="180" y="109" data-window="1 2">只去掉每组开头多余的 0</text>
+    <text x="180" y="95" data-window="2">双冒号代表连续的 {count} 组零</text>
+  </> : <>
+    <rect y="22" height="45" class="group" rx="6" {...regions[0]} data-regions={JSON.stringify(regions)}/>
+    <text x="180" y="44" class="raw" style={`font-size:${url?16:22}px`} textLength={address.length*unit}
+      lengthAdjust="spacingAndGlyphs">{address}</text>
+    {steps.map(([,name],i) => <text x="180" y="99" data-window={`${i} ${i+1}`}>{name}</text>)}
+  </>}
+</g>
+<style>
+  .address text { font-size: 18px }
+  .address .raw, .address .hex { font: 600 19px monospace }
+  .address .zero { fill: #df792b21; stroke: #ca6a2c }
+  .address .group { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent) }
+</style>

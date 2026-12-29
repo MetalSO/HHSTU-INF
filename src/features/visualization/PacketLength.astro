@@ -1,0 +1,61 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+---
+<g class="lengths" transform="translate(0 -124)">
+  {diagram === 'ethernet-size' && <>
+    <!-- 横向一字节占五个单位，尾部校验字段始终排在填充后面。 -->
+    <text x="180" y="14" data-window="0 1">首部 14 B，尾部校验 4 B</text>
+    <text x="180" y="14" data-window="1 2">数据区至少 46 B，差 16 B</text>
+    <text x="180" y="14" data-window="2">14 ＋ 30 ＋ 16 ＋ 4 ＝ 64 B</text>
+    <rect class="header" x="20" y="38" width="70" height="41"/>
+    <text x="55" y="58">首部</text>
+    <rect class="payload" x="90" y="38" width="150" height="41"/>
+    <text x="165" y="58">数据 30</text>
+    <rect class="padding" x="240" y="38" width="0" height="41" data-fill-bytes
+      data-regions='[{"width":0},{"width":80},{"width":80}]'/>
+    <text x="280" y="58" data-window="1">补 16</text>
+    <g data-move="[[0,0],[80,0],[80,0]]">
+      <rect class="header" x="240" y="38" width="20" height="41"/>
+      <text x="250" y="58">4</text>
+    </g>
+    <path d="M20 86v8H340v-8"/>
+    <text x="180" y="110" class="sub">最短帧长 64 B</text>
+  </>}
+  {diagram === 'udp-size' && <>
+    <!-- 首部各字段先分别计数，再缩回报文前八字节。 -->
+    {['源端口','目的端口','长度','校验和'].map((item,i) =>
+      <g transform={`translate(${12+84*i} 2)`}>
+        <rect class="header" width="84" height="48" />
+        <text x="42" y="13" class="sub">{item}</text><text x="42" y="35">2 B</text>
+      </g>)}
+    <path class="guide" d="M12 50L25 77M348 50L105 77"/>
+    <rect class="header" x="25" y="77" width="80" height="40"/>
+    <text x="65" y="97">8 B</text>
+    <rect class="payload" x="105" y="77" width="230" height="40"/>
+    <text x="220" y="97" data-window="0 1">数据有多少字节？</text>
+    <text x="220" y="97" data-window="1">数据 23 B</text>
+    <rect x="22" y="74" width="316" height="46" rx="4" class="check" data-window="2"/>
+  </>}
+  {diagram === 'host-pair' && <>
+    <text x="180" y="15">200.200.200.200/30</text>
+    {['网络地址','本机','对方','广播地址'].map((role,i) =>
+      <g transform={`translate(${9+86*i} 36)`}>
+        <rect class="payload" width="84" height="55" rx="6"/>
+        {(i === 1 || i === 2) && <rect class="header" width="84" height="55" rx="6" data-window="1" />}
+        <text x="42" y="15">.{200+i}</text>
+        <text x="42" y="39" class="sub" data-window="1">{role}</text>
+      </g>)}
+    <path d="M138 93v15h85V93l-6 8m6 -8 6 8" pathLength="1" data-draw="2"/>
+  </>}
+</g>
+<style>
+  .lengths text { font-size: 18px; font-variant-numeric: tabular-nums }
+  .lengths .sub { font-size: 16px }
+  .lengths .header { fill: color-mix(in srgb, var(--accent) 21%, var(--paper)); stroke: var(--accent) }
+  .lengths .payload { fill: var(--paper); stroke: var(--muted) }
+  .lengths .padding { fill: #de79272b; stroke: #cf712f }
+  .lengths .guide { stroke: var(--muted); stroke-dasharray: 4 4 }
+  .lengths .check { fill: none; stroke: #cf712f; stroke-width: 2 }
+</style>

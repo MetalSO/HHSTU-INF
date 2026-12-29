@@ -26,6 +26,10 @@ export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'ent
   'degrees-matrix',
   'quadratic', 'tail-list', 'block-lookup',
   'branch-count', 'prefix-route',
+  'in-flight', 'stop-wait', 'channel-cap', 'sixteen-states', 'chip-product', 'window-rate',
+  'ethernet-size', 'udp-size', 'host-pair',
+  'switch-mode', 'learn-mac', 'routing-path', 'recovery', 'peer-layers', 'journey', 'layer-map',
+  'ipv6-three', 'ipv6-five', 'domain', 'url-parts',
 ] as const
 export type Diagram = typeof diagrams[number]
 
