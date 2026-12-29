@@ -1,0 +1,54 @@
+---
+import type { Diagram } from './types'
+
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+// 各行固定在时间轴上，false 表示报文从右侧发向左侧。FTP 两种数据连接互斥。
+type Exchange = {
+  endpoints: [string, string]
+  messages: [label: string, forward: boolean][]
+}
+const conversations: Partial<Record<Diagram, Exchange>> = {
+  dhcp: {
+    endpoints: ['客户 68', '服务器 67'],
+    messages: [['Discover · 广播', true], ['Offer', false], ['Request · 广播', true], ['ACK', false]],
+  },
+  'tcp-close': {
+    endpoints: ['客户端', '服务器'],
+    messages: [['FIN · 500', true], ['ACK · 501', false], ['FIN · 900', false], ['ACK · 901', true]],
+  },
+  'ftp-data': {
+    endpoints: ['客户端', '服务器'],
+    messages: [['控制 · 连到 21', true], ['主动 · 从 20 发起', false], ['被动 · 连到临时端口', true]],
+  },
+  'tcp-sides': {
+    endpoints: ['主机 A', '主机 B'],
+    messages: [['3000–3999', true], ['序号 7000 · 确认 4000', false]],
+  },
+}
+const { endpoints, messages } = conversations[diagram]!
+---
+<g class="messages" transform="translate(0 -124)">
+  <text x="45" y="12">{endpoints[0]}</text>
+  <text x="315" y="12">{endpoints[1]}</text>
+  <path class="rail" d="M45 27V119M315 27V119" />
+  {messages.map(([label, forward], i) => {
+    const step = i === 0 ? undefined : i
+    const bound = diagram === 'ftp-data' && i === 1 ? '0 2' : undefined
+    const row = diagram === 'ftp-data' && i > 0 ? 1 : i
+    const y = 29 + row * (messages.length === 4 ? 24 : 38)
+    return <g data-window={bound} transform={`translate(0 ${y})`}>
+      <path pathLength="1" data-draw={step} data-sender={forward ? 'left' : 'right'}
+        d={forward ? 'M45 0L315 14l-11 -7m11 7-12 5' : 'M315 0L45 14l11 -7m-11 7 12 5'} />
+      <text class="caption" x="180" y="7" data-window={step}>{label}</text>
+    </g>
+  })}
+  {diagram === 'tcp-sides' && <text x="180" y="108" data-window="2">B 发了 500 B，下次从 7500 发</text>}
+</g>
+<style>
+  .messages text { font-size: 17px; font-variant-numeric: tabular-nums }
+  .messages .caption { stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke }
+  .messages .rail { stroke: var(--line); stroke-width: 3 }
+  .messages [data-sender] { stroke-width: 3; stroke-linejoin: round }
+  .messages [data-sender="right"] { stroke: #cd6c28 }
+</style>

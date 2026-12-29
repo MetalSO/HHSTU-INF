@@ -16,6 +16,10 @@ export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'ent
   'parallel', 'workshop', 'risk-grid', 'candidates', 'threshold', 'work-files',
   'queue-gap', 'pop-order', 'bracket', 'insert-node',
   'restore-tree', 'tree-height', 'forest', 'cut-leaf', 'directed-edges', 'components', 'kruskal-cycle',
+  'dhcp', 'tcp-close', 'ftp-data', 'tcp-sides',
+  'stuff', 'unstuff', 'mask-and',
+  'tcp-gap', 'send-room', 'send-rounds', 'web-rounds', 'collision-time',
+  'crc-division',
 ] as const
 export type Diagram = typeof diagrams[number]
 

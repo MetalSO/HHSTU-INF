@@ -1,0 +1,96 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+// 同一条刻度上的长度使用同一个单位。窗口是上限，浅色空位不算已经发出的数据。
+const limits = [1, 2, 4, 8, 9]
+const sent = [1, 2, 4, 8, 5]
+const requests = [
+  { label: '逐个建连', rounds: 22, handshake: (n: number) => n % 2 === 0 },
+  { label: '复用串行', rounds: 12, handshake: (n: number) => n === 0 },
+  { label: '复用流水', rounds: 3, handshake: (n: number) => n === 0 },
+]
+---
+<g class="traffic" transform="translate(0 -124)">
+  {diagram === 'tcp-gap' && <>
+    <rect class="stored" x="11" y="44" width="89" height="34" rx="4" />
+    <rect class="missing" x="103" y="44" width="151" height="34" rx="4" />
+    <rect class="stored" x="257" y="44" width="92" height="34" rx="4" />
+    <text x="55" y="61">已收</text><text x="178" y="61">缺 400 B</text><text x="303" y="61">已收</text>
+    <text x="255" y="14">900</text>
+    <text x="102" y="14" data-window="1">500</text>
+    <g data-move="[[255,0],[102,0],[102,0]]" data-missing-byte>
+      <path class="pointer" d="M0 26V41m-7 -8 7 8 7 -8"/>
+    </g>
+    <path d="M247 29H111l8 -5m-8 5 8 5" data-draw="1" pathLength="1"/>
+    <text x="180" y="102" data-window="2">ACK 停在第一个缺口 500</text>
+  </>}
+  {diagram === 'send-room' && <>
+    <rect class="stored" x="24" y="4" width="312" height="29" rx="5" />
+    <text x="180" y="18">拥塞窗口 1200 B</text>
+    <rect class="available" x="24" y="42" height="29" width="208" rx="5" data-receiver
+      data-regions='[{"width":208},{"width":208},{"width":0}]'/>
+    <text x="128" y="56" data-window="0 2">接收窗口 800 B</text>
+    <text x="180" y="56" data-window="2">接收窗口 0 B</text>
+    <g data-window="1 2">
+      <rect class="occupied" x="24" y="80" height="33" width="78" rx="5" />
+      <rect class="available" x="102" y="80" height="33" width="130" rx="5" />
+      <text x="63" y="96" class="small">在途 300</text><text x="167" y="96">可发 500</text>
+    </g>
+    <text x="180" y="96" data-window="2">等待对方腾出空间</text>
+  </>}
+  {diagram === 'send-rounds' && <>
+    <text x="64" y="22" class="small">单位 KB</text>
+    <path class="rule" d="M14 94H347"/>
+    {limits.map((limit, i) => {
+      const x = 44 + 68 * i
+      const step = Math.max(0,i-2)
+      return <g data-window={step}>
+        <rect class="capacity" x={x-20} y={94-8*limit} width="40" height={8*limit} rx="4" />
+        <rect class="stored" data-sent={sent[i]} x={x-20} y={step ? 94 : 94-8*sent[i]} width="40" height={step ? 0 : 8*sent[i]} rx="4"
+          data-regions={JSON.stringify(Array.from({length:3}, (_, n) =>
+            n < step ? { y:94, height:0 } : { y:94-8*sent[i], height:8*sent[i] }))} />
+        <text x={x} y={81-8*sent[i]}>{sent[i]}</text>
+        <text x={x} y="110" class="small">第{i+1}轮</text>
+        {i === 4 && <text x={x} y="12" class="small">上限 9</text>}
+      </g>
+    })}
+  </>}
+  {diagram === 'web-rounds' && <>
+    <text class="small" x="180" y="11">一格为 1 RTT，橙色格用于建连</text>
+    {requests.map(({ label, rounds, handshake }, i) =>
+      <g data-window={i}>
+        <text x="42" y={40+i*32}>{label}</text>
+        {Array.from({length:rounds},(_,n) =>
+          <rect x={85+n*12} y={29+i*32} width="10" height="22" rx="2" class={handshake(n) ? 'setup' : 'request'} />)}
+      </g>)}
+  </>}
+  {diagram === 'collision-time' && <>
+    <text x="43" y="12">A</text><text x="318" y="12">B</text>
+    <path d="M43 25V113M318 25V113" class="rule"/>
+    <path class="travel" d="M43 28 306 61l-11 -8m11 8-12 5"/>
+    <text x="180" y="27" class="small">去程 τ</text>
+    <g data-window="1">
+      <path class="pointer" d="M299 54l14 14m-14 0 14 -14"/>
+      <text x="270" y="56" class="over">碰撞</text>
+      <text x="180" y="99" data-window="1 2">返回约 τ</text>
+    </g>
+    <path class="travel" pathLength="1" data-draw="1" d="M306 61 43 94l12 -8m-12 8 13 5"/>
+    <text x="180" y="111" data-window="2">最迟约 2τ 才能发现碰撞</text>
+  </>}
+</g>
+<style>
+  .traffic text { font-size: 18px; font-variant-numeric: tabular-nums }
+  .traffic .small { font-size: 15px }
+  .traffic .rule { stroke: var(--line); stroke-width: 2.5 }
+  .traffic .travel { stroke-width: 2.8; stroke-linejoin: round }
+  .traffic .over { paint-order: stroke; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round }
+  .traffic .capacity { fill: var(--paper); stroke: var(--muted); stroke-dasharray: 4 3 }
+  .traffic .stored, .traffic .available { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 19%, transparent) }
+  .traffic .available { fill: var(--paper) }
+  .traffic .occupied, .traffic .missing { fill: #df792b22; stroke: #ce6b24 }
+  .traffic .missing { stroke-dasharray: 5 4 }
+  .traffic .pointer { stroke-width: 3; stroke: #ce6b24 }
+  .traffic .setup { fill: #d77a36 }
+  .traffic .request { fill: var(--accent) }
+</style>

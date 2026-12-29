@@ -1,0 +1,62 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram; frames: string[][] }
+const { frames } = Astro.props
+
+// 复用讲义中每一轮的完整结果。最左边的 1 决定下一次对齐的位置。
+const bits = (value: string) => value.replace(/[^01]/g, '')
+const divisor = bits(frames[0][1])
+const rows = frames.slice(0, -1).map(([line]) => bits(line))
+const digits = rows[0].length
+const pitch = Math.min(29, 305 / digits)
+const x = 191 - pitch * (digits - 1) / 2
+const rounds = rows.slice(1).map((after, i) => {
+  const before = rows[i]
+  const start = before.indexOf('1')
+  const result = [...before].map((v, j) => {
+    const b = divisor[j - start]
+    return b === undefined ? v : v === b ? '0' : '1'
+  }).join('')
+  if (start < 0 || start + divisor.length > digits || result !== after)
+    throw Error('模 2 除法第 ' + (i + 1) + ' 轮与讲义不符，应为 ' + result)
+  return { before, after, start }
+})
+const lastStep = frames.length - 1
+const moves = rounds.map(({ start }) => [start * pitch, 0])
+const rest = digits - divisor.length + 1
+const remainder = rows[rows.length - 1]
+if (!moves.length || !divisor.startsWith('1') || remainder.slice(0, rest).includes('1'))
+  throw Error('请核对检错题中的除数和最后一轮')
+---
+<g class="division" transform="translate(0 -124)">
+  <g data-window={`0 ${lastStep}`}>
+    <g data-divisor data-move={JSON.stringify([moves[0], ...moves])}>
+      <rect class="active" x={x - pitch / 2} y="3" width={divisor.length * pitch} height="113" rx="6" />
+      {[...divisor].map((digit, j) => <text class="divisor" x={x + pitch * j} y="52">{digit}</text>)}
+    </g>
+    <text x="17" y="52">⊕</text>
+    <path class="rule" d="M10 74H350"/>
+    {rounds.map(({before, after}, i) => <>
+      <g data-window={`${i === 0 ? 0 : i+1} ${i+2}`}>
+        {[...before].map((digit, j) => <text x={x + pitch * j} y="19">{digit}</text>)}
+      </g>
+      <g data-window={`${i+1} ${i+2}`}>
+        {[...after].map((digit, j) => <text x={x + pitch * j} y="96">{digit}</text>)}
+      </g>
+    </>)}
+    <text x="180" y="96" class="hint" data-window="0 1">异或时，相同得 0，不同得 1</text>
+  </g>
+  <g data-window={lastStep} data-remainder>
+    <rect class="active" x={x + pitch * (rest - 0.5)} y="24" width={(digits-rest)*pitch} height="43" rx="6" />
+    {[...remainder].map((digit, j) => <text class:list={{muted: j < rest}} x={x + pitch * j} y="45">{digit}</text>)}
+    <text x="180" y="95" class="hint">保留末 {digits-rest} 位作为余数</text>
+  </g>
+</g>
+<style>
+  .division text { font: 600 21px monospace }
+  .division .hint { font: 600 17px system-ui, sans-serif }
+  .division .rule { stroke: var(--muted) }
+  .division .active { fill: color-mix(in srgb, var(--accent) 13%, transparent); stroke: var(--accent) }
+  .division .divisor { fill: var(--accent) }
+  .division .muted { fill: var(--muted) }
+</style>

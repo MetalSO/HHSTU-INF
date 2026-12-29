@@ -13,6 +13,10 @@ import { indexedLayout } from './indexed'
 import TreeDiagram from './TreeDiagram.astro'
 import TableDiagram from './TableDiagram.astro'
 import type { FocusTable } from './focus'
+import ExchangeDiagram from './ExchangeDiagram.astro'
+import BitDiagram from './BitDiagram.astro'
+import TrafficDiagram from './TrafficDiagram.astro'
+import CrcDivision from './CrcDivision.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -39,6 +43,12 @@ const illustrations = {
   'restore-tree': TreeDiagram, 'tree-height': TreeDiagram, forest: TreeDiagram,
   'cut-leaf': TreeDiagram, 'directed-edges': TreeDiagram, components: TreeDiagram,
   'kruskal-cycle': TreeDiagram,
+  dhcp: ExchangeDiagram, 'tcp-close': ExchangeDiagram, 'ftp-data': ExchangeDiagram,
+  'tcp-sides': ExchangeDiagram,
+  stuff: BitDiagram, unstuff: BitDiagram, 'mask-and': BitDiagram,
+  'tcp-gap': TrafficDiagram, 'send-room': TrafficDiagram, 'send-rounds': TrafficDiagram,
+  'web-rounds': TrafficDiagram, 'collision-time': TrafficDiagram,
+  'crc-division': CrcDivision,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const grid = derivation?.indexFrom != null ? indexedLayout(derivation.frames, derivation.indexFrom) : null
@@ -94,7 +104,7 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
       </g>
     ))}
     {derivation.focus && <TableDiagram table={derivation.focus} steps={derivation.frames.length} />}
-    {Illustration && derivation.diagram && <Illustration diagram={derivation.diagram} />}
+    {Illustration && derivation.diagram && <Illustration diagram={derivation.diagram} frames={derivation.frames} />}
     <path d="M20 66H340" stroke="var(--line)" />
   </svg>}
   {scene === 'venn' || scene === 'matrix'

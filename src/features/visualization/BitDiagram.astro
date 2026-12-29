@@ -1,0 +1,56 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+
+// 同一位从输入移动到输出。接收端删掉标记位后，保留位按原次序靠拢。
+const sending = diagram === 'stuff'
+const data = sending ? '01111100011' : '11111011111001111100'
+const marked = sending ? [6] : [5, 11, 18]
+const bits = [...data].map((value, i) => {
+  const slot = marked.includes(i)
+  const earlier = marked.filter(pos => pos < i).length
+  const packed = (i - earlier) * (sending ? 30 : 19) + (sending ? 45 : 28)
+  const spread = i * (sending ? 30 : 17) + (sending ? 30 : 18.5)
+  const moves = sending
+    ? [[slot ? spread : packed, slot ? 15 : 62], [spread, 62], [slot ? spread : packed, slot ? 98 : 62]]
+    : [[spread, 56], [spread, slot ? 82 : 48], [slot ? spread : packed, slot ? 109 : 62]]
+  return { slot, value, moves: JSON.stringify(moves) }
+})
+const octets = ['10010110', '11000000', '10000000', '10111111']
+---
+<g class="binary" transform="translate(0 -124)">
+  {diagram === 'mask-and' ? <>
+    {['地址', '掩码', '网络', '广播'].map((label, i) =>
+      <g data-window={i}>
+        <text x="38" y={16+i*30}>{label}</text>
+        {[...octets[i]].map((b, j) => <text class:list={{net:j<2}} x={93+j*34} y={16+i*30}>{b}</text>)}
+      </g>)}
+    <path class="separate" d="M144 3V121"/>
+    <path class="separate" data-window="1" d="M10 61H350"/>
+    <rect class="highlight" data-window="1" x="152" y="4" rx="6" width="194" height="54"
+      data-regions='[{"y":4,"height":54},{"y":4,"height":54},{"y":64,"height":25},{"y":94,"height":25}]'/>
+  </> : <>
+    <text x="180" y="15" data-window="0 1">{sending ? '五个 1 后还有原来的两个 0' : '收到 20 位，每段从五个 1 开始'}</text>
+    <text x="180" y="15" data-window="1 2">{sending ? '插入一个 0，原有两位向右移' : '只移走每组五个 1 后的首个 0'}</text>
+    <text x="180" y="15" data-window="2">{sending ? '移走填充位，还原 10 位数据' : '原数据还剩 17 位'}</text>
+    {bits.map(({slot, value, moves}) =>
+      <g data-move={moves} data-padding={slot ? 'zero' : undefined} data-window={slot ? (sending ? '1 2' : '0 2') : undefined}>
+        {slot && <rect class="padding" data-window={sending ? undefined : 1} x="-9" y="-15" width="18" height="28" rx="4" />}
+        <text class="digit">{value}</text>
+      </g>)}
+    {sending ? <path class="under" d="M60 79v5h120v-5" data-move="[[15,0],[0,0],[15,0]]"/>
+      : [18,120,239].map(x => <path class="under" d={`M${x} 73v4h68v-4`} data-window="0 2"/>)}
+    <text x="180" y="112" class="sub">{sending ? '橙色标记填充位' : '原来的 0 会跟着保留下来'}</text>
+  </>}
+</g>
+<style>
+  .binary text { font: 600 17px system-ui, sans-serif }
+  .binary .digit { font: 600 21px monospace }
+  .binary .net { fill: var(--accent) }
+  .binary .highlight { fill: color-mix(in srgb, var(--accent) 15%, transparent); stroke: var(--accent) }
+  .binary .padding { fill: #df792b3b; stroke: #d27327 }
+  .binary .under { stroke-width: 2.5; stroke-linecap: round }
+  .binary .sub { fill: var(--muted); font-size: 16px }
+  .binary .separate { stroke: var(--line); stroke-width: 2 }
+</style>
