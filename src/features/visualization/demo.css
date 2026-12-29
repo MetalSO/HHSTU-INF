@@ -52,6 +52,12 @@
     stroke: none;
     fill: var(--accent);
   }
+  /* 固定下标留在槽位上方，排序时只有值移动。 */
+  .derivation .cell rect {
+    stroke: var(--line);
+    fill: var(--paper);
+  }
+  .derivation .cell text { font-size: 16px; fill: var(--muted) }
   .derivation .emphasis {
     fill: var(--paper);
   }

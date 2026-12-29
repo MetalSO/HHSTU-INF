@@ -9,11 +9,12 @@ import DatabaseDiagram from './DatabaseDiagram.astro'
 import NetworkDiagram from './NetworkDiagram.astro'
 import DiscreteDiagram from './DiscreteDiagram.astro'
 import WorkflowDiagram from './WorkflowDiagram.astro'
+import { indexedLayout } from './indexed'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
   chapter: string; index: number; title: string; weights?: string
-  derivation?: { id: string; frames: string[][]; format?: 'facts'; diagram?: Diagram | null }
+  derivation?: { id: string; frames: string[][]; format?: 'facts'; diagram?: Diagram | null; indexFrom?: 0 | 1 | null }
 }
 // 新增图形时必须登记对应组件。不同课程仍复用同一套推导与播放控件。
 const illustrations = {
@@ -32,6 +33,8 @@ const illustrations = {
   candidates: WorkflowDiagram, threshold: WorkflowDiagram, 'work-files': WorkflowDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
+const grid = derivation?.indexFrom != null ? indexedLayout(derivation.frames, derivation.indexFrom) : null
+if (grid && derivation?.diagram) throw Error('数组和独立示意图不能占用同一行')
 const Illustration = derivation?.diagram && illustrations[derivation.diagram]
 const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates, visible, highlights, notes, weights } =
   Astro.props
@@ -72,9 +75,16 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
       ))}
     </ol>
   )}
-  {derivation && derivation.format !== 'facts' && <svg class="scene derivation" viewBox={derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
+  {derivation && derivation.format !== 'facts' && <svg class="scene derivation" viewBox={grid ? "0 -58 360 190" : derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
     data-diagram={derivation.diagram}
+    data-columns={grid && JSON.stringify(grid.columns)}
     data-frames={JSON.stringify(derivation.frames.map(([top, bottom]) => [top, bottom]))}>
+    {grid && grid.cells.map(({ x, index }) => (
+      <g class="cell" data-index={index}>
+        <text x={x} y="-37">{index}</text>
+        <rect x={x - grid.pitch / 2 + 2} y="-5" width={grid.pitch - 4} height="50" rx="10" />
+      </g>
+    ))}
     {Illustration && derivation.diagram && <Illustration diagram={derivation.diagram} />}
     <path d="M20 66H340" stroke="var(--line)" />
   </svg>}

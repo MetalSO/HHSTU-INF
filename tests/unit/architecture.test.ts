@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { indexedLayout } from '../../src/features/visualization/indexed'
 import { chapters } from '../../scripts/chapters.mjs'
 import { generateHuffman } from '../../src/features/visualization/huffman'
 import { readState, writeState, pageRange, sortArticles } from '../../src/features/resources/state'
@@ -103,4 +104,12 @@ describe('Huffman', () => {
   it.each(['0,1', '1,-1', '1,2.5', '100,2', '2', '1 2 3 4 5 6 7'])('rejects %s', (input) => {
     expect(() => generateHuffman(input)).toThrow()
   })
+})
+
+// 剩余范围不可定位时在构建阶段报错，避免悄悄把下标从零开始重排。
+it('按原下标定位缩小后的查找区间', () => {
+  const layout = indexedLayout([['1 2 *3 4 5'], ['*4 5'], ['*5']], 0)
+  expect(layout.columns[1]).toEqual(layout.columns[0].slice(3))
+  expect(layout.columns[2][0]).toEqual(layout.cells[4].x)
+  expect(() => indexedLayout([['1 2 3'], ['1 3']], 1)).toThrow(/唯一定位/)
 })

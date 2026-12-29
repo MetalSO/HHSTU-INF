@@ -67,10 +67,11 @@
 }
 
 // 每帧包含上下两行符号与讲解。星号标出本步关注的符号。
-#let derive(id, title, diagram: none, ..frames) = {
+#let derive(id, title, diagram: none, index-from: none, ..frames) = {
   let steps = frames.pos()
   assert(steps.len() >= 2)
-  metadata((kind: "derive", id: id, title: title, frames: steps, diagram: diagram))
+  // 给定起始下标时，网页把上行当作数组，保留真实下标和空位。
+  metadata((kind: "derive", id: id, title: title, frames: steps, diagram: diagram, indexFrom: index-from))
   context block(width: 100%, breakable: false, inset: 9pt, radius: 4pt, fill: rgb("#edf7f3"))[
     #text(fill: ink, weight: "bold", title)
     #for (top, bottom, note) in steps {
