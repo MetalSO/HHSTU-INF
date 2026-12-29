@@ -91,6 +91,9 @@ export function compileCourses() {
       for (const chapter of edition.chapters ?? [])
         if (!chapters.has('<' + chapter + '>')) throw Error('找不到选编章节 ' + chapter)
       const pdf = compile({mainFilePath:resolve(path), inputs:{edition:key}})
+      // 速记版供考前单页打印。增补内容时及时指出发生溢出的讲义。
+      if (key === 'notes' && pdf.numOfPages !== 1)
+        throw Error(id + ' 的一页速记排成了 ' + pdf.numOfPages + ' 页')
       outputs.set(assets + '/' + id + '.' + key + '.pdf', compiler.pdf(pdf))
       variants.push({ key, name: edition.name })
     }

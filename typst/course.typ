@@ -30,7 +30,20 @@
     set enum(tight: false, spacing: edition.at("spacing", default: 11) * 1pt)
     show link: it => if type(it.dest) == label { [] } else { it }
     if "points" in edition {
-      enum(..edition.points)
+      // 速记稿独立排列题型与要点，按左列查找即可，不必逐段扫读。
+      let cells = ()
+      for (i, point) in edition.points.enumerate() {
+        let parts = point.split("　")
+        assert(parts.len() >= 2, message: "速记条目要用全角空格隔开标题和正文")
+        cells.push(text(10pt, fill: ink, if i < 9 { "0" + str(i + 1) } else { str(i + 1) }))
+        cells.push(text(11.5pt, fill: ink, weight: "bold", parts.first()))
+        cells.push(parts.slice(1).join("　"))
+      }
+      set par(leading: 0.62em, justify: false)
+      table(columns: (27pt, 79pt, 1fr), inset: (x: 5pt, y: 9pt),
+        align: (center + horizon, left + horizon, left + horizon),
+        stroke: none, fill: (_, row) => if calc.even(row) { rgb("#edf7f3") },
+        ..cells)
     } else {
       let include-section = false
       for element in body.children {

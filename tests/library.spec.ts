@@ -331,7 +331,8 @@ test('mobile shortcuts, map controls and reading introduction fit the first scre
     expect(Number((await control.boundingBox())!.height.toFixed(3))).toBeGreaterThanOrEqual(44)
   await page.goto('read/final-review/')
   await expect(page.locator('#intro p').first()).toBeInViewport()
-  await page.locator('#intro .btn').click()
+  // 分版讲义也可从简介下载，按按钮名称定位阅读入口。
+  await page.getByRole('link', { name: '开始阅读 · 考试要求' }).click()
   await expect(page.locator('#exam')).toBeInViewport()
   for (const button of await page.locator('.tools button').all())
     expect(Number((await button.boundingBox())!.height.toFixed(3))).toBeGreaterThanOrEqual(44)

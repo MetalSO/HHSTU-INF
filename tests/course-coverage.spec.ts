@@ -23,6 +23,14 @@ for (const [id, count, science] of courses) {
     await page.setViewportSize({ width: 320, height: 748 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('read/' + id + '/')
+    // 速记稿和完整版来自同一份讲义，校验下载链接对应本站的实际 PDF。
+    if (science || id === 'final-review') {
+      const link = page.locator('a[href$="/' + id + '.notes.pdf"]')
+      await expect(link).toHaveText(/一页速记/)
+      const file = await page.request.get(await link.evaluate((a: HTMLAnchorElement) => a.href))
+      expect(file.ok()).toBeTruthy()
+      expect(file.headers()['content-type']).toContain('application/pdf')
+    }
     const mode = page.locator('#mode')
     await expect(page.locator('.body section [data-lesson]').first()).toBeAttached()
     if ((await mode.textContent()) === '连续阅读') await mode.click()
