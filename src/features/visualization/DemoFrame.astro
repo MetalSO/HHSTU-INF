@@ -17,6 +17,7 @@ import ExchangeDiagram from './ExchangeDiagram.astro'
 import BitDiagram from './BitDiagram.astro'
 import TrafficDiagram from './TrafficDiagram.astro'
 import CrcDivision from './CrcDivision.astro'
+import ErDiagram from './ErDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -49,6 +50,9 @@ const illustrations = {
   'tcp-gap': TrafficDiagram, 'send-room': TrafficDiagram, 'send-rounds': TrafficDiagram,
   'web-rounds': TrafficDiagram, 'collision-time': TrafficDiagram,
   'crc-division': CrcDivision,
+  school: ErDiagram, library: ErDiagram,
+  'db-system': DatabaseDiagram, dependency: DatabaseDiagram, 'staff-join': DatabaseDiagram,
+  jdbc: DatabaseDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const grid = derivation?.indexFrom != null ? indexedLayout(derivation.frames, derivation.indexFrom) : null

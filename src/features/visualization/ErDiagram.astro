@@ -1,0 +1,47 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const library = Astro.props.diagram === 'library'
+const entities = library ? ['书库', '图书', '管理员', '读者'] : ['教师', '学院', '学生', '课程']
+// 上、下两条横边共用布局。右侧联系的出现顺序和基数按题意分别设置。
+const horizontal = library
+  ? [['存放', '1', 'N', 0], ['管理', '1', 'N', 1]] as const
+  : [['任职', 'N', '1', 0], ['选修', 'M', 'N', 2]] as const
+const middle = library ? 2 : 1
+---
+<g class="er-map" transform="translate(0 -124)">
+  {entities.map((entity, i) =>
+    <g transform={`translate(${i%2 ? 309 : 51} ${i<2 ? 17 : 107})`}>
+      <rect x="-43" y="-14" width="86" height="28"/>
+      <text>{entity}</text>
+    </g>)}
+  {horizontal.map(([name, from, to, step], i) =>
+    <g transform={`translate(0 ${i ? 107 : 17})`}>
+      <path pathLength="1" data-draw={step || undefined} d="M94 0H137M223 0H266"/>
+      <g data-window={step} data-relation={name}>
+        <text class="over" x="115">{from}</text>
+        <text class="over" x="245">{to}</text>
+        <path class="diamond" d="M137 0 180 -16 223 0 180 16Z"/>
+        <text x="180">{name}</text>
+      </g>
+    </g>)}
+  <path pathLength="1" data-draw={middle} d="M309 31V45M309 79V93" />
+  <g data-window={middle} data-relation={library ? '借阅' : '开设'}>
+    <path class="diamond" d="M267 62 309 45 351 62 309 79Z"/>
+    <text x="309" y="62">{library ? '借阅' : '开设'}</text>
+    <text x="292" y="39">{library ? 'N' : '1'}</text>
+    <text x="292" y="85">{library ? 'M' : 'N'}</text>
+  </g>
+  <g class="legend">
+    <text x="130" y="62" data-window="0 1">{library ? '一本书对应一个书库' : '一名教师隶属一个学院'}</text>
+    <text x="130" y="62" data-window="1 2">{library ? '一位读者对应一名管理员' : '一门课由一个学院开设'}</text>
+    <text x="130" y="62" data-window="2">{library ? '借阅日期记在联系表中' : '每次选修的成绩记在联系表中'}</text>
+  </g>
+</g>
+<style>
+  .er-map rect { fill: var(--paper); stroke: var(--accent) }
+  .er-map text { font-size: 16px }
+  .er-map .over { stroke: var(--bg); stroke-width: 7; paint-order: stroke }
+  .er-map .legend text { font-size: 16px; fill: var(--muted) }
+  .er-map .diamond { fill: color-mix(in srgb, var(--accent) 13%, transparent) }
+</style>

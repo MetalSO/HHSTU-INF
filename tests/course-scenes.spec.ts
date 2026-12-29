@@ -395,3 +395,27 @@ test('填充位、掩码、模二长除法和实际发送量与原题同步', as
   await seek(rounds, 0)
   await expect(last).toHaveAttribute('height','0')
 })
+
+test('实体联系图保留方向和基数，按部门号只连匹配记录', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/database-model/#library-model')
+  for (const [id, relation] of [['library', '借阅'], ['school', '选修']]) {
+    const er = page.locator('[data-lesson=' + id + ']')
+    const edge = er.locator('[data-relation="' + relation + '"]')
+    await seek(er, 1)
+    await expect(edge).toHaveCSS('opacity','0')
+    await seek(er, 2)
+    await expect(edge).toHaveCSS('opacity','1')
+    await expect(edge).toContainText('M')
+    await expect(edge).toContainText('N')
+    await er.screenshot({ path: info.outputPath(id + '-er.png') })
+    await seek(er, 0)
+    await expect(edge).toHaveCSS('opacity','0')
+  }
+  await page.goto('read/database-sql/#attendance')
+  const join = page.locator('[data-lesson=department]')
+  await seek(join, 2)
+  await expect(join.locator('[data-draw]')).toHaveCount(2)
+  await expect(join.locator('.note')).toContainText('03 张、05 陈')
+  await join.screenshot({ path: info.outputPath('staff-join.png') })
+})
