@@ -1,7 +1,7 @@
 import type { Lesson } from './types'
 import { drawTree } from './renderers/tree'
 import { bindWeights } from './weights'
-import { sceneTimeline } from './motion'
+import { factsTimeline, sceneTimeline } from './motion'
 
 export function mountLessons() {
   for (const figure of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
@@ -21,12 +21,16 @@ function mount(figure: HTMLElement) {
   const speed = figure.querySelector('select')!
   const note = figure.querySelector<HTMLElement>('.note')!
   const scene = figure.querySelector<SVGSVGElement>('svg.scene')
+  const facts = [...figure.querySelectorAll<HTMLButtonElement>('[data-fact]')]
+  const continuous = !!scene || facts.length > 0
   // 较长的讲义只提前准备临近视口的场景。键盘跳步和程序定位也能同步初始化。
   let timeline: gsap.core.Timeline | undefined
   const prepare = () => {
-    if (scene && !timeline) timeline = sceneTimeline(scene)
+    if (timeline) return
+    if (scene) timeline = sceneTimeline(scene)
+    else if (facts.length) timeline = factsTimeline(facts)
   }
-  if (scene) {
+  if (continuous) {
     const nearby = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         prepare()
@@ -68,6 +72,7 @@ function mount(figure: HTMLElement) {
     next.disabled = step === last
     figure.querySelector('small')!.textContent = `${step + 1} / ${last + 1}`
     note.textContent = lesson.notes[step]
+    facts.forEach((item, n) => item.setAttribute('aria-current', n === step ? 'step' : 'false'))
     // 拖动进度条时按目标步骤还原所有边，回退不依赖播放历史。
     draw?.(step, trace)
     figure
@@ -115,12 +120,13 @@ function mount(figure: HTMLElement) {
     }
     timer = window.setInterval(() => show(step + 1), 2800 / Number(speed.value))
   }
+  facts.forEach((item, n) => { item.onclick = () => jump(n) })
   prev.onclick = () => jump(step - 1)
   next.onclick = () => jump(step + 1)
   button('reset').onclick = () => jump(0)
   play.onclick = () => (playing ? stop() : start())
   // 手指拖动可以停在推导的任意位置，方向键仍按教学步骤跳转。
-  if (scene) {
+  if (continuous) {
     progress.step = '0.01'
     progress.onkeydown = (event) => {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return

@@ -53,6 +53,18 @@
   }
 }
 
+// 一组知识点只写一次。网页可以逐条点选，纸质版按相同顺序列出完整内容。
+#let facts(id, title, ..items) = {
+  let steps = items.pos()
+  assert(steps.len() >= 2)
+  metadata((kind: "derive", id: id, title: title, frames: steps, format: "facts"))
+  context {
+    for (label, value, detail) in steps {
+      block(breakable: false)[#text(fill: ink, weight: "bold", label)　#strong(value)。#detail]
+    }
+  }
+}
+
 // 每帧包含上下两行符号与讲解。星号标出本步关注的符号。
 #let derive(id, title, diagram: none, ..frames) = {
   let steps = frames.pos()

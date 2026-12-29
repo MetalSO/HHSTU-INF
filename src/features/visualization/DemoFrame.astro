@@ -12,7 +12,7 @@ import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
   chapter: string; index: number; title: string; weights?: string
-  derivation?: { id: string; frames: string[][]; diagram?: Diagram | null }
+  derivation?: { id: string; frames: string[][]; format?: 'facts'; diagram?: Diagram | null }
 }
 // 新增图形时必须登记对应组件。不同课程仍复用同一套推导与播放控件。
 const illustrations = {
@@ -56,7 +56,20 @@ const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates
     </details>
   )}
   {(tree || weights) && <svg aria-hidden="true"></svg>}
-  {derivation && <svg class="scene derivation" viewBox={derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
+  {derivation?.format === 'facts' && (
+    <ol class="facts">
+      {derivation.frames.map(([label, value]) => (
+        <li>
+          <button type="button" data-fact>
+            <span class="highlight" aria-hidden="true"></span>
+            <strong>{label}</strong>
+            <span>{value}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )}
+  {derivation && derivation.format !== 'facts' && <svg class="scene derivation" viewBox={derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
     data-diagram={derivation.diagram}
     data-frames={JSON.stringify(derivation.frames.map(([top, bottom]) => [top, bottom]))}>
     {Illustration && derivation.diagram && <Illustration diagram={derivation.diagram} />}

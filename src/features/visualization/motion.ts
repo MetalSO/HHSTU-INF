@@ -38,3 +38,16 @@ export function sceneTimeline(svg: SVGSVGElement) {
   }
   return timeline
 }
+
+// 每一条保留在原位，色带从上一条移到下一条，长短文字切换时无需测量行高。
+export function factsTimeline(items: HTMLButtonElement[]) {
+  const timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
+  const bands = items.map(item => item.querySelector('.highlight')!)
+  bands.forEach((band, i) => {
+    gsap.set(band, { yPercent: i ? -100 : 0 })
+    if (!i) return
+    timeline.to(bands[i - 1], { yPercent: 100, duration: 0.7 }, i - 0.85)
+      .to(band, { yPercent: 0, duration: 0.7 }, i - 0.85)
+  })
+  return timeline
+}

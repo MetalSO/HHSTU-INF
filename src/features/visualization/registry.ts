@@ -10,6 +10,7 @@ const directives = z.array(
     derivation: z.object({
       id: z.string().regex(/^[a-z][a-z-]*$/),
       diagram: z.enum(diagrams).nullish(),
+      format: z.literal('facts').optional(),
       title: z.string().min(1),
       frames: z.array(z.tuple([z.string(), z.string(), z.string()])).min(2),
     }).optional(),

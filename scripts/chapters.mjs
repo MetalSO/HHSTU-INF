@@ -40,9 +40,19 @@ export function chapters() {
           const derivation = file.data.astro.frontmatter.derivations?.[index]
           if (!derivation || sections.length === 1) throw Error('Invalid derivation ' + index)
           node.data = {hProperties: {'data-demo-slot': String(demos.length)}}
-          const notes = derivation.frames.map(frame => frame[2]).join(' ')
-          node.children = [{type:'text', value: derivation.title + '。' + notes}]
-          sections.at(-1).text += derivation.title + ' ' + notes + ' '
+          // 知识点中的标题和关键词也要进入搜索，未开启脚本时保留完整列表。
+          const facts = derivation.format === 'facts'
+          const notes = derivation.frames.map(([label, value, note]) =>
+            facts ? label + '　' + value + '。' + note : note
+          )
+          if (facts) {
+            node.type = 'list'
+            node.ordered = false
+            node.children = notes.map(value => ({
+              type: 'listItem', children: [{type: 'paragraph', children: [{type:'text', value}]}],
+            }))
+          } else node.children = [{type:'text', value: derivation.title + '。' + notes.join(' ')}]
+          sections.at(-1).text += derivation.title + ' ' + notes.join(' ') + ' '
           demos.push({chapter: sections.at(-1).anchor, type: 'derive', derivation})
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::demo')) {
           const match = /^::demo\{type="([a-z][a-z0-9-]*)"(?: weights="([^"]+)")?\}$/.exec(
