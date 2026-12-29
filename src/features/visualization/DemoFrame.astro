@@ -4,14 +4,15 @@ import PlaybackControls from './PlaybackControls.astro'
 import Sequence from './Sequence.astro'
 import MathScene from './MathScene.astro'
 import RelationDiagram from './RelationDiagram.astro'
-import type { Lesson } from './types'
+import StructureDiagram from './StructureDiagram.astro'
+import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
   chapter: string; index: number; title: string; weights?: string
-  derivation?: { id: string; frames: string[][]; diagram?: 'closure' | 'chain' | 'mapping' | null }
+  derivation?: { id: string; frames: string[][]; diagram?: Diagram | null }
 }
 const { derivation } = Astro.props
-const { chapter, index, title, tree, edges, scene, chart, visible, highlights, notes, weights } =
+const { chapter, index, title, tree, edges, scene, chart, routes, showCandidates, visible, highlights, notes, weights } =
   Astro.props
 
 ---
@@ -19,7 +20,7 @@ const { chapter, index, title, tree, edges, scene, chart, visible, highlights, n
 <figure
   data-lesson={derivation?.id ?? chapter}
   data-slot={index}
-  data-model={JSON.stringify({ tree, edges, notes, visible, highlights })}
+  data-model={JSON.stringify({ tree, edges, notes, visible, highlights, routes, showCandidates })}
   aria-label={title}
   hidden
 >
@@ -40,7 +41,9 @@ const { chapter, index, title, tree, edges, scene, chart, visible, highlights, n
   {derivation && <svg class="scene derivation" viewBox={derivation.diagram ? "0 -124 360 256" : "0 0 360 132"} aria-hidden="true"
     data-diagram={derivation.diagram}
     data-frames={JSON.stringify(derivation.frames.map(([top, bottom]) => [top, bottom]))}>
-    {derivation.diagram && <RelationDiagram diagram={derivation.diagram} />}
+    {derivation.diagram && (derivation.diagram === 'heap' || derivation.diagram === 'topology'
+      ? <StructureDiagram diagram={derivation.diagram} />
+      : <RelationDiagram diagram={derivation.diagram} />)}
     <path d="M20 66H340" stroke="var(--line)" />
   </svg>}
   {scene === 'venn' || scene === 'matrix'

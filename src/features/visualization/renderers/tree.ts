@@ -42,10 +42,10 @@ export function drawTree(svg: SVGSVGElement, lesson: Lesson) {
     const count = visible?.[step] ?? Infinity
     const hot = trace ?? highlights?.[step] ?? [step]
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const path = edges.find(edge => edge.step === step && edge.skip)?.route
+    const path = lesson.routes?.[step] ?? edges.find(edge => edge.step === step && edge.skip)?.route
     gsap.killTweensOf(route)
     route.setAttribute('points', path?.map(i => tree[i].slice(1, 3).join(',')).join(' ') ?? '')
-    if (path) gsap.fromTo(route, { strokeDashoffset: 1 }, {
+    if (path?.length) gsap.fromTo(route, { strokeDashoffset: 1 }, {
       strokeDashoffset: 0, duration: reduced ? 0 : 0.85, ease: 'power1.inOut',
     })
     links.forEach((group, i) => {

@@ -8,8 +8,19 @@ export function animateDiagram(svg: SVGSVGElement, timeline: gsap.core.Timeline,
     const moves: [number, number][] = JSON.parse(el.dataset.move!)
     moves.forEach(([x, y], step) => {
       if (!step) gsap.set(el, { x, y })
-      else if (x !== moves[step - 1][0] || y !== moves[step - 1][1])
-        timeline.to(el, { x, y, duration: 0.76 }, step - 0.88)
+      else {
+        const [fromX, fromY] = moves[step - 1]
+        if (x === fromX && y === fromY) return
+        // 堆中的父子交换时分两侧绕行，避免数值在中点完全重叠。
+        if (el.hasAttribute('data-swap')) {
+          const sign = Math.sign(y - fromY)
+          timeline.to(el, {
+            x: (fromX + x) / 2 + sign * 22, y: (fromY + y) / 2 - Math.sign(x - fromX) * 10,
+            ease: 'power1.in', duration: 0.38,
+          }, step - 0.88)
+          timeline.to(el, { x, y, ease: 'power1.out', duration: 0.38 }, step - 0.5)
+        } else timeline.to(el, { x, y, duration: 0.76 }, step - 0.88)
+      }
     })
   }
   for (const el of svg.querySelectorAll<SVGElement>('[data-window]')) {

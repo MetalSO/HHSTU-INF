@@ -1,4 +1,5 @@
 import { gsap } from 'gsap'
+import { animateDiagram } from './sequence'
 
 // 同名符号按出现顺序匹配。行间移项时沿用原来的节点，重复的数字各自独立。
 export function deriveTimeline(svg: SVGSVGElement, frames: string[][]) {
@@ -9,6 +10,7 @@ export function deriveTimeline(svg: SVGSVGElement, frames: string[][]) {
   const ns = 'http://www.w3.org/2000/svg'
   // 沿链行走、补边、改变映射都和下方的式子共享时间坐标。
   const diagram = svg.dataset.diagram
+  if (diagram) animateDiagram(svg, timeline, frames.length)
   if (diagram === 'chain' || diagram === 'closure') {
     const runner = svg.querySelector('[data-runner]')!
     const spacing = diagram === 'chain' ? 60 : 145

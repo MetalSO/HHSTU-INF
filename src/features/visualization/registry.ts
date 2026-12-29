@@ -1,5 +1,5 @@
 import { z } from 'astro/zod'
-import type { Lesson } from './types'
+import { diagrams, type Lesson } from './types'
 import { generateHuffman } from './huffman'
 const presets = import.meta.glob<Lesson>('./demos/*.ts', { eager: true, import: 'default' })
 const directives = z.array(
@@ -9,7 +9,7 @@ const directives = z.array(
     weights: z.string().optional(),
     derivation: z.object({
       id: z.string().regex(/^[a-z][a-z-]*$/),
-      diagram: z.enum(['closure', 'chain', 'mapping']).nullish(),
+      diagram: z.enum(diagrams).nullish(),
       title: z.string().min(1),
       frames: z.array(z.tuple([z.string(), z.string(), z.string()])).min(2),
     }).optional(),
@@ -38,7 +38,8 @@ export function resolveDemos(raw: unknown) {
         (step !== undefined && (!Number.isInteger(step) || step < 0 || step >= count))
       ) ||
       (preset.chart && preset.chart.values.some(row => row.length !== preset.chart!.labels.length)) ||
-      [preset.visible, preset.chart?.values, preset.highlights].some(
+      preset.routes?.some(route => route.some(i => !preset.tree?.[i])) ||
+      [preset.visible, preset.chart?.values, preset.highlights, preset.routes].some(
         (rows) => rows && rows.length !== count,
       )
     )

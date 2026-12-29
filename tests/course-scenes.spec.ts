@@ -63,3 +63,23 @@ test('同一场景能还原地址块、合并订单和审核数变化', async ({
     if (id === 'verification') await expect(figure.locator('[data-heights]').last()).toHaveAttribute('height','0')
   }
 })
+
+test('大根堆保留结点身份，最短路径能随步骤回退', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('read/structure-trees/#heap')
+  const heap = page.locator('[data-lesson=heap-build]')
+  const five = heap.locator('[data-item="5"]')
+  await seek(heap, 3)
+  expect(await position(five)).toEqual([136,107])
+  await heap.screenshot({ path: info.outputPath('heap.png') })
+  await seek(heap, 0)
+  expect(await position(five)).toEqual([180,17])
+  await page.goto('read/structure-trees/#shortest')
+  const shortest = page.locator('[data-lesson=shortest]')
+  await shortest.getByRole('slider').press('End')
+  await expect(shortest.locator('[data-route]')).toHaveAttribute('points', '32,110 180,190 180,30 328,110')
+  await shortest.screenshot({ path: info.outputPath('distance.png') })
+  await shortest.getByRole('slider').press('ArrowLeft')
+  await expect(shortest.locator('[data-route]')).toHaveAttribute('points', '32,110 180,190 180,30')
+})

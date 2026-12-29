@@ -9,6 +9,10 @@ export type GraphEdge = {
   // 跳过候选边时，沿已有路线演示闭环。
   route?: number[]
 }
+// 每个名称都对应一幅与下方推导同步的示意图。
+export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology'] as const
+export type Diagram = typeof diagrams[number]
+
 export type Lesson = {
   scene?: 'venn' | 'matrix' | 'queue' | 'delete' | 'reverse' | 'blocks' | 'layers'
     | 'maximum' | 'keys' | 'normal' | 'evals'
@@ -18,6 +22,8 @@ export type Lesson = {
   edges?: GraphEdge[]
   showCandidates?: boolean
   visible?: number[]
+  // 沿现有边描出的当前访问路径，空数组表示回到起点。
+  routes?: number[][]
   highlights?: number[][]
   chart?: { labels: string[]; values: number[][] }
 }
