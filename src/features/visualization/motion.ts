@@ -1,4 +1,5 @@
 import { gsap } from 'gsap'
+import { animateDiagram } from './sequence'
 import { deriveTimeline } from './derive'
 
 // 每一秒是一个教学步骤。播放、回退和拖动都定位到同一条时间轴。
@@ -6,7 +7,9 @@ export function sceneTimeline(svg: SVGSVGElement) {
   if (svg.dataset.frames) return deriveTimeline(svg, JSON.parse(svg.dataset.frames))
   const timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
   const select = (key: string) => svg.querySelectorAll('[data-' + key + ']')
-  if (svg.classList.contains('venn')) {
+  if (svg.dataset.steps) {
+    animateDiagram(svg, timeline, Number(svg.dataset.steps))
+  } else if (svg.classList.contains('venn')) {
     timeline
       .to(select('left'), { x: 34, duration: 0.7 }, 0)
       .to(select('right'), { x: -34, duration: 0.7 }, 0)

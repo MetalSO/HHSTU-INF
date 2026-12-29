@@ -92,60 +92,20 @@
   .off {
     opacity: 0;
   }
-  .row {
-    display: flex;
-    align-items: stretch;
-    margin: 30px auto;
-    gap: 5px;
+  .sequence text {
+    font: 600 20px system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
-  .row span {
-    position: relative;
-    text-align: center;
-    flex: 1;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 14px 0;
-    font-size: clamp(12px, 2.2vw, 16px);
-    display: grid;
-    align-content: center;
-  }
-  .row:not(.bars) .hot {
-    background: var(--accent);
-    color: var(--paper);
-  }
-  .linked {
-    gap: 16px;
-  }
-  .linked span + span::before {
-    content: '→';
-    position: absolute;
-    top: 50%;
-    left: -17px;
-    width: 16px;
-    transform: translateY(-50%);
-    color: var(--muted);
-  }
-  .bars span {
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    padding: 0 0 6px;
-    height: 168px;
-  }
-  .bars b {
-    display: grid;
-    align-items: end;
-    padding-bottom: 4px;
-    height: calc(26px + var(--ratio) * 104px);
-    background: color-mix(in srgb, var(--accent) 16%, var(--paper));
-    border-radius: 8px;
-    margin: 4px;
-  }
-  .bars .hot b {
-    background: var(--accent);
-    color: var(--paper);
-  }
+  .sequence .label { font-size: 16px }
+  .sequence .tile { fill: var(--paper); stroke: var(--line) }
+  .sequence .tint { fill: color-mix(in srgb, var(--accent) 13%, var(--paper)) }
+  .sequence .solid { fill: var(--accent) }
+  .sequence .ink { fill: var(--accent) }
+  .sequence .contrast { fill: var(--paper) }
+  .sequence .secondary { stroke: #5285be; fill: #5285be1a }
+  .sequence .muted { fill: var(--muted) }
+  .sequence .guide { stroke: var(--line) }
+  .sequence .signal { stroke: #d87532; stroke-width: 3; fill: none }
   .paths {
     display: flex;
     align-items: center;
@@ -186,9 +146,6 @@
       margin: 6px auto;
       max-width: 320px;
     }
-    .row {
-      margin: 14px auto;
-    }
     .paths {
       margin: 6px 0;
     }
@@ -203,9 +160,6 @@
     }
     .note {
       min-height: 6em;
-    }
-    .row span {
-      font-size: 13px;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -223,24 +177,6 @@
     }
     .off line {
       stroke-dashoffset: 1;
-    }
-    .row:not([hidden]) span {
-      animation: appear 250ms ease-out;
-    }
-    .bars b {
-      transform-origin: bottom;
-      animation: grow 320ms ease-out;
-    }
-    @keyframes appear {
-      from {
-        opacity: 0.45;
-        translate: 0 5px;
-      }
-    }
-    @keyframes grow {
-      from {
-        transform: scaleY(0.6);
-      }
     }
   }
 

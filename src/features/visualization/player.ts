@@ -20,9 +20,21 @@ function mount(figure: HTMLElement) {
   const progress = figure.querySelector<HTMLInputElement>('.timeline')!
   const speed = figure.querySelector('select')!
   const note = figure.querySelector<HTMLElement>('.note')!
-  const rows = figure.querySelectorAll<HTMLElement>('.row')
   const scene = figure.querySelector<SVGSVGElement>('svg.scene')
-  const timeline = scene && sceneTimeline(scene)
+  // 较长的讲义只提前准备临近视口的场景。键盘跳步和程序定位也能同步初始化。
+  let timeline: gsap.core.Timeline | undefined
+  const prepare = () => {
+    if (scene && !timeline) timeline = sceneTimeline(scene)
+  }
+  if (scene) {
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        prepare()
+        nearby.disconnect()
+      }
+    }, { rootMargin: '600px' })
+    nearby.observe(figure)
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let transition: gsap.core.Tween | undefined
   let lesson: Lesson
@@ -43,19 +55,19 @@ function mount(figure: HTMLElement) {
     step = Math.max(0, Math.min(index, last))
     if (!playing || (!scrub && step === last)) stop()
     progress.value = String(step)
-    if (timeline && !scrub) {
+    const sceneTime = timeline
+    if (sceneTime && !scrub) {
       transition?.kill()
-      if (reduced.matches || step === 0) timeline.time(step)
-      else transition = timeline.tweenTo(step, {
+      if (reduced.matches || step === 0) sceneTime.time(step)
+      else transition = sceneTime.tweenTo(step, {
         duration: 0.95 / Number(speed.value),
-        onUpdate: () => { progress.value = String(timeline.time()) },
+        onUpdate: () => { progress.value = String(sceneTime.time()) },
       })
     }
     prev.disabled = step === 0
     next.disabled = step === last
     figure.querySelector('small')!.textContent = `${step + 1} / ${last + 1}`
     note.textContent = lesson.notes[step]
-    rows.forEach((row, i) => (row.hidden = step !== i))
     // 拖动进度条时按目标步骤还原所有边，回退不依赖播放历史。
     draw?.(step, trace)
     figure
@@ -71,6 +83,7 @@ function mount(figure: HTMLElement) {
     show(0)
   }
   function jump(n: number) {
+    prepare()
     stop()
     show(n)
   }
@@ -80,16 +93,18 @@ function mount(figure: HTMLElement) {
       figure.scrollIntoView({ block: 'nearest' })
   })
   function start() {
+    prepare()
     if (timeline ? timeline.time() >= last : step === last) show(0)
     playing = true
     play.textContent = '暂停'
     // 连续场景从当前时间恢复，暂停和变速时不会跳过尚未播完的动作。
-    if (timeline && !reduced.matches) {
+    const sceneTime = timeline
+    if (sceneTime && !reduced.matches) {
       transition?.kill()
-      transition = timeline.tweenTo(last, {
-        duration: (last - timeline.time()) * 2.8 / Number(speed.value),
+      transition = sceneTime.tweenTo(last, {
+        duration: (last - sceneTime.time()) * 2.8 / Number(speed.value),
         onUpdate() {
-          const position = timeline.time()
+          const position = sceneTime.time()
           const nearest = Math.round(position)
           if (step !== nearest) show(nearest, undefined, true)
           progress.value = String(position)
@@ -105,7 +120,7 @@ function mount(figure: HTMLElement) {
   button('reset').onclick = () => jump(0)
   play.onclick = () => (playing ? stop() : start())
   // 手指拖动可以停在推导的任意位置，方向键仍按教学步骤跳转。
-  if (timeline) {
+  if (scene) {
     progress.step = '0.01'
     progress.onkeydown = (event) => {
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
@@ -116,6 +131,7 @@ function mount(figure: HTMLElement) {
     }
   }
   progress.oninput = () => {
+    prepare()
     const position = Number(progress.value)
     if (!timeline || reduced.matches) return jump(Math.round(position))
     stop()
@@ -129,12 +145,14 @@ function mount(figure: HTMLElement) {
       start()
     }
   }
-  reduced.onchange = () => jump(step)
+  reduced.onchange = () => {
+    if (timeline || playing) jump(step)
+  }
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop()
+    if (!entry.isIntersecting && playing) stop()
   }).observe(figure)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop()
+    if (document.hidden && playing) stop()
   })
   if (figure.querySelector('form'))
     bindWeights(figure, load, (path, text) => {

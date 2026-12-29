@@ -10,7 +10,8 @@ export type GraphEdge = {
   route?: number[]
 }
 export type Lesson = {
-  scene?: 'venn' | 'matrix'
+  scene?: 'venn' | 'matrix' | 'queue' | 'delete' | 'reverse' | 'blocks' | 'layers'
+    | 'maximum' | 'keys' | 'normal' | 'evals'
   title: string
   notes: string[]
   tree?: TreeNode[]
@@ -18,7 +19,5 @@ export type Lesson = {
   showCandidates?: boolean
   visible?: number[]
   highlights?: number[][]
-  rows?: string[][]
-  bars?: number[][]
-  linked?: boolean
+  chart?: { labels: string[]; values: number[][] }
 }

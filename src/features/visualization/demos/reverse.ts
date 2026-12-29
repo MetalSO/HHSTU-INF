@@ -1,14 +1,7 @@
 import type { Lesson } from '../types'
 export default {
   title: '头插法逆置链表',
-  linked: true,
-  rows: [
-    ['头', '∅'],
-    ['头', '1', '∅'],
-    ['头', '2', '1', '∅'],
-    ['头', '3', '2', '1', '∅'],
-  ],
-  highlights: [[0], [1], [1], [1]],
+  scene: 'reverse',
   notes: [
     '先断开头结点，p 指向 1。图中显示新链表。',
     '保存后继 2，把 1 插到表头。',

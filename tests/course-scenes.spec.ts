@@ -1,0 +1,65 @@
+import { test, expect, type Locator } from '@playwright/test'
+
+test.use({ baseURL: async ({}, use) => use(process.env.PREVIEW_URL!) })
+
+// 用进度条定位到小数步，核实同一元素确实连续移动，并能回到原来位置。
+async function seek(figure: Locator, position: number) {
+  await figure.getByRole('slider').evaluate((input: HTMLInputElement, n) => {
+    input.value = String(n)
+    input.dispatchEvent(new Event('input'))
+  }, position)
+}
+async function position(element: Locator) {
+  return element.evaluate((el: SVGGElement) => {
+    const transform = el.transform.baseVal.consolidate()?.matrix
+    return [transform?.e ?? 0, transform?.f ?? 0]
+  })
+}
+
+test('队尾绕回下标零，链表结点从待处理区移到新表', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/structure-linear/#queue')
+  const queue = page.locator('[data-lesson=queue]')
+  const rear = queue.locator('[data-pointer=rear]')
+  await seek(queue, 3)
+  expect(await position(rear)).toEqual([316, 0])
+  await seek(queue, 3.5)
+  const [middle] = await position(rear)
+  expect(middle).toBeGreaterThan(44)
+  expect(middle).toBeLessThan(316)
+  await seek(queue, 4)
+  expect(await position(rear)).toEqual([44, 0])
+  await expect(queue.locator('[data-item=a]')).toHaveCSS('opacity', '0')
+  await expect(queue.locator('[data-item=e]')).toHaveCSS('opacity', '1')
+  await queue.screenshot({ path: info.outputPath('queue.png') })
+  await seek(queue, 0)
+  await expect(queue.locator('[data-item=a]')).toHaveCSS('opacity', '1')
+  await expect(queue.locator('[data-item=e]')).toHaveCSS('opacity', '0')
+  await page.goto('read/structure-linear/#reverse')
+  const reverse = page.locator('[data-lesson=reverse]')
+  await seek(reverse, 1.5)
+  const [, y] = await position(reverse.locator('[data-item="2"]'))
+  expect(y).toBeGreaterThan(54)
+  expect(y).toBeLessThan(154)
+  await seek(reverse, 2)
+  await reverse.screenshot({ path: info.outputPath('reverse.png') })
+  await seek(reverse, 3)
+  expect(await position(reverse.locator('[data-item="1"]'))).toEqual([274, 154])
+})
+
+test('同一场景能还原地址块、合并订单和审核数变化', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [doc, id] of [['network-exercises','blocks'],['database-sql','maximum'],['agent-ambition','verification']]) {
+    await page.goto('read/' + doc + '/#' + id)
+    const figure = page.locator('[data-lesson=' + id + ']')
+    await figure.getByRole('slider').press('End')
+    await expect(figure.getByLabel('下一步')).toBeDisabled()
+    if (id === 'blocks') expect(await position(figure.locator('[data-pointer=address]'))).toEqual([0,112])
+    if (id === 'maximum') await expect(figure.locator('[data-window="1"]').first()).toHaveCSS('opacity', '1')
+    if (id === 'verification') await expect(figure.locator('[data-heights]').last()).toHaveAttribute('height','114')
+    await figure.screenshot({ path: info.outputPath(id + '.png') })
+    await figure.getByRole('slider').press('Home')
+    if (id === 'verification') await expect(figure.locator('[data-heights]').last()).toHaveAttribute('height','0')
+  }
+})

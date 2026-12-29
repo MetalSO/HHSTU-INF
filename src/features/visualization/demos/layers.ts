@@ -1,14 +1,7 @@
 import type { Lesson } from '../types'
 export default {
   title: '发送端如何逐层封装',
-  rows: [
-    ['数据'],
-    ['TCP', '数据'],
-    ['IP', 'TCP', '数据'],
-    ['帧头', 'IP', 'TCP', '数据', '帧尾'],
-    ['01', '10', '00', '11', '…'],
-  ],
-  highlights: [[0], [0], [0], [0, 4], [0, 1, 2, 3, 4]],
+  scene: 'layers',
   notes: [
     '应用层生成消息。',
     '传输层加 TCP 首部，端口标识应用。',
