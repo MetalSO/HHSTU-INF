@@ -13,6 +13,7 @@ export type GraphEdge = {
 export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'entity', 'project', 'join',
   'handshake', 'latency', 'pipeline', 'fragments', 'hops', 'prefix', 'udp', 'ack', 'cwnd', 'arq', 'wave', 'dns-path',
   'implication', 'complement', 'subsets', 'set-pair', 'pairs', 'relation-cells', 'residues', 'upper', 'degree', 'degree-seq', 'reach', 'leaves',
+  'parallel', 'workshop', 'risk-grid', 'candidates', 'threshold', 'work-files',
 ] as const
 export type Diagram = typeof diagrams[number]
 

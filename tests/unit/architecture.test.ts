@@ -21,6 +21,28 @@ describe('Markdown records', () => {
     ])
     expect(frontmatter.demos).toEqual([{ chapter: 'tree', type: 'tree' }])
   })
+  // 资料的图解直接跟着小节移动，索引中保留知识点，过滤代码围栏和绘图参数。
+  it('shares the course player and the readable fallback with Markdown lessons', () => {
+    const frontmatter: Record<string, unknown> = {}
+    const data = { astro: { frontmatter } }
+    const lesson = { type: 'code', lang: 'lesson', meta: 'rules facts', value: '验收\n目标 | 写月报 | 给投资人看。\n证据 | 当月表 | 核对数据。' }
+    chapters()({ children: [node('heading', '说明 {#brief}'), lesson] }, { data })
+    expect(frontmatter.demos).toMatchObject([{ chapter: 'brief', type: 'derive',
+      derivation: { id: 'rules', format: 'facts', title: '验收', frames: [
+        ['目标','写月报','给投资人看。'],['证据','当月表','核对数据。'],
+      ] },
+    }])
+    expect(lesson.type).toBe('list')
+    expect(JSON.stringify(frontmatter.searchSections)).toContain('证据　当月表。核对数据。')
+    expect(JSON.stringify(frontmatter.searchSections)).not.toContain('rules facts')
+  })
+  it('rejects incomplete frames and duplicate lesson identifiers', () => {
+    const data = { astro: { frontmatter: {} } }
+    const entry = () => node('heading', '输入 {#source}')
+    const demo = () => ({ type: 'code', lang: 'lesson', meta: 'rules facts', value: '标题\n甲|一|说明\n乙|二|说明' })
+    expect(() => chapters()({ children: [entry(), { ...demo(), value: '标题\n甲|一' }] }, { data })).toThrow(/three fields/)
+    expect(() => chapters()({ children: [entry(), demo(), demo()] }, { data })).toThrow(/Duplicate lesson/)
+  })
   it('rejects directives outside chapters', () => {
     expect(() =>
       chapters()(

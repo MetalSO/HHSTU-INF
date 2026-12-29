@@ -176,3 +176,34 @@ test('禁用脚本后保留完整知识点和释义', async ({ browser }) => {
   await expect(fact).toContainText('发展成果由人民共享')
   await page.close()
 })
+
+test('AI 文章按原文分节，演示任务分流、原型筛选和保留门槛', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('read/agent-practice/#agents')
+  await expect(page.locator('[data-lesson]')).toHaveCount(10)
+  const parallel = page.locator('[data-lesson=guide-agents]')
+  await seek(parallel, 1)
+  expect(await position(parallel.locator('[data-worker="2"]'))).toEqual([123,101])
+  await parallel.screenshot({ path: info.outputPath('parallel.png') })
+  await seek(parallel, 3)
+  expect(await position(parallel.locator('[data-worker="2"]'))).toEqual([335,70])
+  await page.goto('read/agent-ambition/#product-two')
+  await expect(page.locator('[data-lesson]')).toHaveCount(13)
+  const prototypes = page.locator('[data-lesson=guide-product-two]')
+  const weekly = page.locator('[data-lesson=guide-product-three]')
+  for (const [figure, selector, counts] of [
+    [prototypes, '[data-candidate]', [10,5,3,1]],
+    [weekly, '[data-weekly]', [0,0,2,3]],
+  ] as const) {
+    await figure.scrollIntoViewIfNeeded()
+    for (const step of [0,1,2,3,0]) {
+      await seek(figure, step)
+      const filled = await figure.locator(selector).evaluateAll(nodes =>
+        nodes.filter(n => getComputedStyle(n).opacity === '1').length)
+      expect(filled).toBe(counts[step])
+      if (step === 2) await figure.screenshot({ path: info.outputPath((await figure.getAttribute('data-lesson')) + '.png') })
+    }
+  }
+  await expect(page.locator('.body')).not.toContainText('guide-product-three')
+})

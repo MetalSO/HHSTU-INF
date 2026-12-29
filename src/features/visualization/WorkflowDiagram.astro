@@ -1,0 +1,104 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+// 每个圆代表一个原型或一个需求人。数量变化时保留原位，方便和上一帧对照。
+const motion = (...points: [number, number][]) => JSON.stringify(points)
+const slots = [[149,56],[284,56],[149,97],[284,97]]
+---
+<g class="workflow" transform="translate(0 -124)">
+  {diagram === 'work-files' && (
+    <>
+      {['me.md', 'voice.md', 'facts.md'].map((name,i) =>
+        <g>
+          <rect class="tile" x="16" y={3 + i*41} width="116" height="34" rx="7" />
+          <text x="74" y={20 + i*41}>{name}</text>
+          <path class="link" pathLength="1" data-draw={i+1}
+            d={`M132 ${20+i*41} C176 ${20+i*41} 189 ${42+19*i} 235 ${42+19*i}l-7 -5m7 5-7 5`} />
+        </g>)}
+      <rect class="selected" x="236" y="29" width="106" height="64" rx="9" />
+      <text x="289" y="61">月报草稿</text>
+    </>
+  )}
+  {diagram === 'parallel' && (
+    <>
+      <text x="46" y="25">任务</text>
+      <text x="311" y="25">复核</text>
+      {['目录 A','目录 B','目录 C'].map((label,i) =>
+        <g>
+          <path class="guide" d={`M46 70 L141 ${21+40*i} H219 L311 70`} />
+          <rect class="tile" x="140" y={4+i*40} width="80" height="34" rx="7" />
+          <text x="180" y={21+40*i}>{label}</text>
+          <g data-worker={i} data-move={motion([22+i*24,70],[123,21+40*i],[237,21+40*i],[287+i*24,70])}>
+            <circle class="ready" r="10" />
+          </g>
+        </g>)}
+    </>
+  )}
+  {diagram === 'workshop' && (
+    <>
+      <g data-window="0 2">
+        <text x="180" y="14" data-window="0 1">蒸汽机</text>
+        <text x="180" y="14" data-window="1 2">电动机</text>
+        <path class="link" d="M30 37H330" />
+        {[49,180,311].map(x => <path d={`M${x} 37V66`} />)}
+      </g>
+      <g data-window="2">
+        <text x="180" y="16">按加工顺序排列</text>
+        <path class="link" d="M83 74H145l-8 -6m8 6-8 6M215 74H277l-8 -6m8 6-8 6" />
+      </g>
+      {[0,2,1].map((origin,i) =>
+        <g data-machine={i} data-move={motion([49+131*origin,82],[49+131*origin,82],[49+131*i,74])} data-swap>
+          <rect class="tile" x="-32" y="-18" width="64" height="36" rx="7" />
+          <text>{['切割','打磨','组装'][i]}</text>
+        </g>)}
+    </>
+  )}
+  {diagram === 'risk-grid' && (
+    <>
+      <text x="149" y="14">容易验证</text>
+      <text x="284" y="14">难以验证</text>
+      <text x="41" y="56">低风险</text>
+      <text x="41" y="97">高风险</text>
+      <path class="guide" d="M82 34H350V118H82ZM217 34V118M82 76H350"/>
+      <g data-move={JSON.stringify(slots)}>
+        <rect class="selected" x="-63" y="-18" width="126" height="36" rx="6" />
+      </g>
+      {['自动检查','小范围试用','人工审证据','人做决策'].map((label,i) =>
+        <text x={slots[i][0]} y={slots[i][1]}>{label}</text>)}
+    </>
+  )}
+  {diagram === 'candidates' && (
+    <>
+      {['可操作原型','团队试用','用户测试','对照实验'].map((label,i) =>
+        <text x="180" y="18" data-window={i + ' ' + (i+1)}>{label}</text>)}
+      {Array.from({ length: 10 }, (_,i) =>
+        <g transform={`translate(${27+34*i} 66)`}>
+          <circle class="tile" r="14" />
+          <circle class="ready" r="14" data-candidate={i+1} data-window={i>=5?'0 1':i>=3?'0 2':i?'0 3':'0'} />
+          <text class="small" y="40">{i+1}</text>
+        </g>)}
+    </>
+  )}
+  {diagram === 'threshold' && (
+    <>
+      <text x="180" y="13">每个圆代表一位需求人</text>
+      {Array.from({ length: 20 }, (_,i) =>
+        <g transform={`translate(${36+32*(i%10)} ${55+38*Math.floor(i/10)})`}>
+          <circle r="12" class="tile" />
+          {i < 3 && <circle r="12" class="ready" data-weekly data-window={i===2?'3':'2'} />}
+        </g>)}
+      <rect class="boundary" data-window="1" x="19" y="36" width="98" height="38" rx="9" />
+    </>
+  )}
+</g>
+<style>
+  .workflow text { font-size: 18px }
+  .workflow .small { font-size: 16px }
+  .workflow .tile { stroke: var(--muted); fill: var(--paper) }
+  .workflow .selected { fill: color-mix(in srgb, var(--accent) 17%, var(--paper)); stroke: var(--accent) }
+  .workflow .guide { stroke: var(--line); stroke-width: 2.5 }
+  .workflow .link { stroke-width: 3; stroke-linejoin: round }
+  .workflow .ready { fill: var(--accent); stroke: var(--accent) }
+  .workflow .boundary { stroke: #d87532; stroke-width: 3; fill: none }
+</style>

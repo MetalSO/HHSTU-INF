@@ -8,6 +8,7 @@ import StructureDiagram from './StructureDiagram.astro'
 import DatabaseDiagram from './DatabaseDiagram.astro'
 import NetworkDiagram from './NetworkDiagram.astro'
 import DiscreteDiagram from './DiscreteDiagram.astro'
+import WorkflowDiagram from './WorkflowDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -27,6 +28,8 @@ const illustrations = {
   'set-pair': DiscreteDiagram, pairs: DiscreteDiagram, 'relation-cells': DiscreteDiagram,
   residues: DiscreteDiagram, upper: DiscreteDiagram, degree: DiscreteDiagram,
   'degree-seq': DiscreteDiagram, reach: DiscreteDiagram, leaves: DiscreteDiagram,
+  parallel: WorkflowDiagram, workshop: WorkflowDiagram, 'risk-grid': WorkflowDiagram,
+  candidates: WorkflowDiagram, threshold: WorkflowDiagram, 'work-files': WorkflowDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const Illustration = derivation?.diagram && illustrations[derivation.diagram]

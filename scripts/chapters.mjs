@@ -3,6 +3,8 @@ export function chapters() {
   return (tree, file) => {
     const seen = new Set(['intro', 'mode', 'minus', 'plus', 'spacing', 'theme', 'search'])
     function visit(node, parent) {
+      if (node.type === 'code' && node.lang === 'lesson' && parent !== tree)
+        throw Error('Place a lesson directly in a chapter.')
       if (node.type === 'html')
         throw Error('Use Markdown instead of raw HTML: ' + node.value.slice(0, 60))
       if (node.url && !/^(https?:|mailto:|[^:]+$)/i.test(node.url))
@@ -24,7 +26,26 @@ export function chapters() {
     if (file) {
       const demos = []
       const sections = [{ anchor: 'intro', chapter: '', text: '' }]
+      const derivations = [...(file.data.astro.frontmatter.derivations ?? [])]
+      const lessonIds = new Set()
       for (const node of tree.children) {
+        // 文章将图解就近写在正文中。与 Typst 共用校验、索引、无脚本正文和播放器。
+        if (node.type === 'code' && node.lang === 'lesson') {
+          const [title, ...rows] = node.value.trim().split(/\r?\n/)
+          const frames = rows.map(row => row.split('|').map(part => part.trim()))
+          const [id, mode, extra] = (node.meta ?? '').trim().split(/\s+/)
+          if (!id || !mode || extra || !title || frames.length < 2 ||
+              frames.some(row => row.length !== 3 || row.some(value => !value)))
+            throw Error('Expected lesson id, format, title and rows of three fields: ' + title)
+          const diagram = mode === 'derive' || mode === 'facts' ? null : mode
+          const format = mode === 'facts' ? mode : undefined
+          const index = derivations.push({ id, title, frames, diagram, format }) - 1
+          node.type = 'paragraph'
+          delete node.value
+          delete node.meta
+          delete node.lang
+          node.children = [{ type: 'text', value: '::derive{' + index + '}' }]
+        }
         if (node.type === 'heading' && node.depth === 2) {
           sections.push({ anchor: node.data.hProperties.id, chapter: plainText(node), text: '' })
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::exercise')) {
@@ -37,8 +58,10 @@ export function chapters() {
           sections.at(-1).text += quiz.question + ' '
         } else if (node.type === 'paragraph' && plainText(node).startsWith('::derive')) {
           const index = /^::derive\{(\d+)\}$/.exec(plainText(node))?.[1]
-          const derivation = file.data.astro.frontmatter.derivations?.[index]
+          const derivation = derivations[index]
           if (!derivation || sections.length === 1) throw Error('Invalid derivation ' + index)
+          if (lessonIds.has(derivation.id)) throw Error('Duplicate lesson: ' + derivation.id)
+          lessonIds.add(derivation.id)
           node.data = {hProperties: {'data-demo-slot': String(demos.length)}}
           // 知识点中的标题和关键词也要进入搜索，未开启脚本时保留完整列表。
           const facts = derivation.format === 'facts'
