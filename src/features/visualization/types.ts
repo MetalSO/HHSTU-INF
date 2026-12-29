@@ -12,6 +12,7 @@ export type GraphEdge = {
 // 每个名称都对应一幅与下方推导同步的示意图。
 export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'entity', 'project', 'join',
   'handshake', 'latency', 'pipeline', 'fragments', 'hops', 'prefix', 'udp', 'ack', 'cwnd', 'arq', 'wave', 'dns-path',
+  'implication', 'complement', 'subsets', 'set-pair', 'pairs', 'relation-cells', 'residues', 'upper', 'degree', 'degree-seq', 'reach', 'leaves',
 ] as const
 export type Diagram = typeof diagrams[number]
 

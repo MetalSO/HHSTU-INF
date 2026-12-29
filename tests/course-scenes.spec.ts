@@ -122,3 +122,24 @@ test('握手、分片和码元波形按到达顺序出现，回退后重算', as
     else await expect(figure.locator('[data-draw]').last()).toHaveCSS('stroke-dashoffset', '1px')
   }
 })
+
+test('树叶随分支增加，交换箭头时保留同一组赋值', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('read/discrete-review/#trees')
+  const tree = page.locator('[data-lesson=leaves]')
+  const visibleLeaves = () => tree.locator('[data-leaf]').evaluateAll(nodes =>
+    nodes.filter(n => getComputedStyle(n.parentElement!).opacity === '1').length)
+  await seek(tree, 0)
+  expect(await visibleLeaves()).toBe(0)
+  await seek(tree, 1)
+  expect(await visibleLeaves()).toBe(3)
+  await seek(tree, 2)
+  expect(await visibleLeaves()).toBe(7)
+  await tree.screenshot({path: info.outputPath('leaves.png')})
+  await page.goto('read/discrete-review/#logic')
+  const logic = page.locator('[data-lesson=connective]')
+  await seek(logic, 2)
+  expect(await position(logic.locator('.outline'))).toEqual([80,0])
+  await logic.screenshot({path: info.outputPath('implication.png')})
+})

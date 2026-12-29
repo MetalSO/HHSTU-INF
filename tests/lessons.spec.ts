@@ -9,9 +9,12 @@ test('离散数学每个小节都有演示，章内跳转与回退可用', async
   // 每个小节独立计数，避免某一节漏配，另一节重复。
   const missing = await page.locator('.body h3').evaluateAll(headings => headings.filter(h => {
     let count = 0
-    for (let el = h.nextElementSibling; el && el.tagName !== 'H3'; el = el.nextElementSibling)
+    let quizzes = 0
+    for (let el = h.nextElementSibling; el && el.tagName !== 'H3'; el = el.nextElementSibling) {
       if (el.matches('[data-lesson]')) count++
-    return count !== 1
+      if (el.matches('.practice')) quizzes++
+    }
+    return count !== 1 || quizzes !== 1
   }).map(h => h.textContent))
   expect(missing).toEqual([])
   await page.locator('.section-links:visible').getByText('命题公式的等价性').click()
@@ -48,7 +51,7 @@ test('同一份 Typst 讲义提供公式、即时反馈和可下载的 PDF', asy
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-')
   await page.getByAltText('两集合容斥公式').evaluate((img: HTMLImageElement) => img.decode())
   // 允许选错后再次作答，反馈只在当前题显示。
-  const quiz = page.locator('.practice:visible')
+  const quiz = page.locator('.practice:visible').filter({ hasText: '40 人中' })
   await quiz.getByLabel('2 人', { exact: true }).check()
   await expect(quiz.locator('output')).toContainText('再试一次')
   await quiz.getByLabel('10 人', { exact: true }).check()

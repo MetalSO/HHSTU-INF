@@ -7,6 +7,7 @@ import RelationDiagram from './RelationDiagram.astro'
 import StructureDiagram from './StructureDiagram.astro'
 import DatabaseDiagram from './DatabaseDiagram.astro'
 import NetworkDiagram from './NetworkDiagram.astro'
+import DiscreteDiagram from './DiscreteDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -22,6 +23,10 @@ const illustrations = {
   fragments: NetworkDiagram, hops: NetworkDiagram, prefix: NetworkDiagram,
   udp: NetworkDiagram, ack: NetworkDiagram, cwnd: NetworkDiagram,
   arq: NetworkDiagram, wave: NetworkDiagram, 'dns-path': NetworkDiagram,
+  implication: DiscreteDiagram, complement: DiscreteDiagram, subsets: DiscreteDiagram,
+  'set-pair': DiscreteDiagram, pairs: DiscreteDiagram, 'relation-cells': DiscreteDiagram,
+  residues: DiscreteDiagram, upper: DiscreteDiagram, degree: DiscreteDiagram,
+  'degree-seq': DiscreteDiagram, reach: DiscreteDiagram, leaves: DiscreteDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const Illustration = derivation?.diagram && illustrations[derivation.diagram]
