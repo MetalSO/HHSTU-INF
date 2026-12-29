@@ -24,6 +24,8 @@ export const diagrams = ['closure', 'chain', 'mapping', 'heap', 'topology', 'ent
   'db-system', 'dependency', 'staff-join', 'jdbc',
   'number-line', 'truth-tree', 'scope', 'backward', 'same-witness', 'conditional-proof',
   'degrees-matrix',
+  'quadratic', 'tail-list', 'block-lookup',
+  'branch-count', 'prefix-route',
 ] as const
 export type Diagram = typeof diagrams[number]
 

@@ -15,6 +15,18 @@ const arrows = ['M51 29H163l-8 -6m8 6-8 6','M45 40 96 90l-10 -2m10 2-2 -10','M12
 const mst = [[24,62],[137,19],[137,105],[307,19],[307,105]]
 // 后三列是边权、权重标注的位置。边按考题给出的顺序记录。
 const edges = [[0,1,2,78,31],[0,2,3,78,94],[1,2,1,137,62],[1,3,4,220,19],[2,3,5,220,62],[2,4,6,220,105],[3,4,2,307,62]]
+// 五个双分支、三个单分支。每行是坐标和双亲下标，-1 表示根。
+const branches = [
+  [180,12,-1], [91,37,0], [269,37,0], [43,62,1], [139,62,1], [221,62,2], [317,62,2],
+  [19,87,3], [72,87,3], [139,87,4], [221,87,5], [286,87,6], [341,87,6], [139,112,9],
+]
+const leaves = branches.filter((_, i) => !branches.some(node => node[2] === i))
+// 哈夫曼树记录坐标、权值和双亲下标。沿路径从根往下读位，不能从叶往回拼。
+const codes = [
+  [96,16,16,-1], [29,46,7,0], [169,46,9,0], [102,77,4,2],
+  [242,77,5,2], [175,108,2,4], [315,108,3,4],
+]
+const route = [2,4,5]
 ---
 <g class="trees" transform="translate(0 -124)">
   {(diagram === 'restore-tree' || diagram === 'tree-height') && (
@@ -106,6 +118,34 @@ const edges = [[0,1,2,78,31],[0,2,3,78,94],[1,2,1,137,62],[1,3,4,220,19],[2,3,5,
       </g>)}
     </>
   )}
+  {diagram === 'branch-count' && <>
+    {branches.map(([x,y,p]) => p >= 0 && <path d={`M${branches[p][0]} ${branches[p][1]}L${x} ${y}`} />)}
+    {branches.map(([x,y]) => <circle cx={x} cy={y} r="8.5" />)}
+    <circle cx="180" cy="12" r="10" class="cut" data-window="1 2"/>
+    {leaves.map(([x,y]) => <circle cx={x} cy={y} r="9" class="branch-leaf" data-window="2" data-terminal/>)}
+    <text class="rank" x="293" y="12" data-window="0 1">13 条边</text>
+    <text class="rank" x="293" y="12" data-window="1 2">加上根</text>
+    <text class="rank" x="293" y="12" data-window="2">6 片叶子</text>
+  </>}
+  {diagram === 'prefix-route' && <>
+    {codes.map(([x,y,,p], i) => {
+      if (p < 0) return null
+      const [px,py] = codes[p]
+      const step = route.indexOf(i)
+      const path = `M${px} ${py}L${x} ${y}`
+      return <g>
+        <path d={path} class="base" />
+        {step >= 0 && <path d={path} class="link" data-code-edge={step} pathLength="1" data-draw={step || undefined}/>}
+        <text class="weight rank" x={(px+x)/2} y={(py+y)/2}>{x < px ? 0 : 1}</text>
+      </g>
+    })}
+    {codes.map(([x,y,w]) => <g transform={`translate(${x} ${y})`}>
+      <circle r="14"/><text class="code-weight">{w}</text>
+    </g>)}
+    <circle class="code-step" r="16" data-move={JSON.stringify(route.map(i => codes[i].slice(0,2)))}/>
+    {route.map((_, i) =>
+      <text class="rank" x="277" y="22" data-window={`${i} ${i+1}`}>已读 {['1','11','110'][i]}</text>)}
+  </>}
 </g>
 <style>
   .trees text { font-size: 18px; font-variant-numeric: tabular-nums }
@@ -117,4 +157,7 @@ const edges = [[0,1,2,78,31],[0,2,3,78,94],[1,2,1,137,62],[1,3,4,220,19],[2,3,5,
   .trees .cut { stroke-width: 3; stroke: #d87532; fill: var(--paper) }
   .trees .band { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent) }
   .trees .weight { paint-order: stroke; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round }
+  .trees .branch-leaf { fill: var(--accent); stroke: var(--accent) }
+  .trees .code-weight { font-size: 16px }
+  .trees .code-step { stroke: #d87532; fill: none; stroke-width: 3 }
 </style>
