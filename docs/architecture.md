@@ -4,6 +4,8 @@
 
 ## 内容与构建
 
+Typst 讲义由 `typst/course.typ` 保存可读正文和教学组件数据。`scripts/compile-courses.mjs` 在构建时生成 Markdown、公式 SVG 和分版 PDF。网页和打印版都读取同一份题目、表格与解析。速记版必须为一页，练习册题数必须与网页相同。输出清单只清理此前生成的文件，原始附件仍由资料清单管理。
+
 1. content.config.ts 校验 Markdown 元数据，lib/courses.ts 校验板块。文章与附件通过 courseId 关联课程，category 仅用于展示和兼容输出。lib/attachments.ts 校验附件路径，lib/catalog.ts 过滤草稿并校验资源 ID 与附件关联。lib/routes.ts 集中维护导航、站点路径和历史分类锚点。
 2. scripts/chapters.mjs 在 Markdown 语法树上一次提取固定锚点、正文和演示指令。解析脚本内容参与 Astro 缓存版本，修改插件后会重新解析。
 3. catalog.json 包含已发布的章节文本，library.json 提供书签和最近阅读所需的章节标题。二者和阅读页共用 lib/markdown.ts 的章节提取与锚点校验。二者均公开可读，不得写入私有数据。
@@ -31,8 +33,11 @@
 
 ## 演示扩展
 
-固定演示使用自动发现的 demos/*.ts 和行、柱、树渲染器。新算法可以参考 huffman.ts，将纯计算与 DOM 分开。registry.ts 在构建阶段识别指令并验证参数，DemoFrame 负责布局，PlaybackControls 和 player.ts 统一处理单步、暂停、倍速和进度。图形渲染使用 SVG 或原生元素。
+- Typst 的 `#derive`、`#facts` 和 Markdown 的 `lesson` 围栏都交给 `scripts/chapters.mjs` 解析。`registry.ts` 校验图解参数，固定演示则从 `demos/*.ts` 自动加载。算法可参考 `huffman.ts`，把计算与绘制分开。
+- `DemoFrame.astro` 按数据选择符号推演、数组、表格、知识点列表或专用图形。新增专用图形时同时在 `types.ts` 和 `DemoFrame.astro` 登记名称和组件。`indexed.ts` 保留数组原始下标，`focus.ts` 校验表格选区。单步、播放、倍速、拖动和键盘操作由 `PlaybackControls.astro` 与 `player.ts` 统一处理。
+- 同一节中的符号和示意图共用 GSAP 时间轴。步号从 0 开始，`data-move` 指定逐步位移，`data-regions` 指定选框位置和尺寸，`data-window="1 3"` 表示从第 1 步显示到第 3 步前，`data-draw` 指定路径绘制完成的步号。路径需设置 `pathLength="1"`。用初始坐标和绝对目标表示状态，保证倒放能回到原位。
+- 阅读页保留「完整步骤」或「全部释义」，无脚本时可直接阅读。用户启用减少动态效果后可以按步查看。图形中的关键数据和结论也应写进文字。
 
-新增交互类型时先给输入、边界、每步结果写 Vitest，再用 Playwright 从真实文章测试操作、窄屏、键盘和减少动态效果。测试文件分别放在 tests/unit 和 tests 下。CI 执行 npm test 时会自动运行两套测试。
+新增交互类型时先给输入、边界、每步结果写 Vitest，再用 Playwright 从真实文章测试操作、窄屏、键盘和减少动态效果。测试文件分别放在 tests/unit 和 tests 下。`tests/course-coverage.spec.ts` 检查小节覆盖、窄屏回放、练习反馈及下载入口。`tests/course-scenes.spec.ts` 检查具体坐标和往返切换。依次运行 `npm run check`、`npm run build` 和 `npm test`，测试期间保留当前生产构建。
 
 具体内容写法见[贡献指南](../CONTRIBUTING.md)，控件与动画见[设计系统](design-system.md)。
