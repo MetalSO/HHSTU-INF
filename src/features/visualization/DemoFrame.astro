@@ -6,6 +6,7 @@ import MathScene from './MathScene.astro'
 import RelationDiagram from './RelationDiagram.astro'
 import StructureDiagram from './StructureDiagram.astro'
 import DatabaseDiagram from './DatabaseDiagram.astro'
+import NetworkDiagram from './NetworkDiagram.astro'
 import type { Lesson, Diagram } from './types'
 import './demo.css'
 type Props = Partial<Lesson> & {
@@ -17,6 +18,10 @@ const illustrations = {
   closure: RelationDiagram, chain: RelationDiagram, mapping: RelationDiagram,
   heap: StructureDiagram, topology: StructureDiagram,
   entity: DatabaseDiagram, project: DatabaseDiagram, join: DatabaseDiagram,
+  handshake: NetworkDiagram, latency: NetworkDiagram, pipeline: NetworkDiagram,
+  fragments: NetworkDiagram, hops: NetworkDiagram, prefix: NetworkDiagram,
+  udp: NetworkDiagram, ack: NetworkDiagram, cwnd: NetworkDiagram,
+  arq: NetworkDiagram, wave: NetworkDiagram, 'dns-path': NetworkDiagram,
 } satisfies Record<Diagram, unknown>
 const { derivation } = Astro.props
 const Illustration = derivation?.diagram && illustrations[derivation.diagram]

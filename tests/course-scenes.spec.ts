@@ -100,3 +100,25 @@ test('E-R 联系属性和三表连接可以前进和还原', async ({ page }, in
   await expect(join.locator('.note')).toContainText('姓名')
   await join.screenshot({path: info.outputPath('join.png')})
 })
+
+test('握手、分片和码元波形按到达顺序出现，回退后重算', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [doc, chapter, lesson] of [
+    ['network-exercises','tcp-window','connect-tcp'],
+    ['network-exercises','fragments','ip-split'],
+    ['network-review','physical','manchester'],
+    ['network-review','dns','dns-queries'],
+  ]) {
+    await page.goto('read/' + doc + '/#' + chapter)
+    const figure = page.locator('[data-lesson=' + lesson + ']')
+    const progress = figure.getByRole('slider')
+    await progress.press('End')
+    if (lesson === 'ip-split') await expect(figure.locator('.note')).toContainText('最后一片')
+    else await expect(figure.locator('[data-draw]').last()).toHaveCSS('stroke-dashoffset', '0px')
+    await figure.screenshot({path: info.outputPath(lesson + '.png')})
+    await progress.press('Home')
+    if (lesson === 'ip-split') await expect(figure.locator('[data-window="3"]')).toHaveCSS('opacity','0')
+    else await expect(figure.locator('[data-draw]').last()).toHaveCSS('stroke-dashoffset', '1px')
+  }
+})

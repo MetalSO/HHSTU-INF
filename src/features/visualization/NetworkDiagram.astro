@@ -1,0 +1,187 @@
+---
+import type { Diagram } from './types'
+type Props = { diagram: Diagram }
+const { diagram } = Astro.props
+// 线段上直接标目的地或编号。进度与下方推导共用，归位时也清除全部临时标记。
+const hop = JSON.stringify([[39,0],[180,0],[321,0]])
+const windows = [[0,1],[1,2],[2,4],[3,8],[4,9],[5,10],[6,11],[7,12],[8,1]]
+const segments = [['0–299',0],['300–599',1],['600–899',2]]
+---
+<g class="network" transform="translate(0 -124)">
+  {diagram === 'handshake' && (
+    <>
+      <text x="39" y="15">H1</text><text x="314" y="15">Server</text>
+      <path class="guide" d="M39 29V121M314 29V121"/>
+      {['SYN','SYN + ACK','ACK'].map((label,i) =>
+        <g transform={`translate(0 ${30+34*i})`}>
+          <path class="trace" pathLength="1" data-draw={i+1} data-packet={i+1}
+            d={i === 1 ? 'M314 0 39 19l10 -7m-10 7 10 5' : 'M39 0 314 19l-10 -7m10 7-10 5'} />
+          <text class="over" x="177" y="9" data-window={i+1}>{label}</text>
+        </g>)}
+    </>
+  )}
+  {diagram === 'latency' && (
+    <>
+      <path class="guide" d="M43 73H317"/>
+      <text x="37" y="23">A</text><text x="323" y="23">B</text>
+      <text class="sub" x="180" y="23">1500 km</text>
+      <rect class="tile" x="10" y="48" width="53" height="49" rx="7" />
+      <rect class="tile" x="297" y="48" width="53" height="49" rx="7" />
+      <g data-move="[[0,0],[55,0],[286,0],[286,0]]">
+        {[0,1,2,3].map(i => <rect class="bit" x={17+i*10} y="60" width="7" height="25" rx="2" />)}
+      </g>
+      <path class="trace" pathLength="1" data-draw="2" d="M66 94H288l-7 -5m7 5-7 5" />
+    </>
+  )}
+  {diagram === 'pipeline' && (
+    <>
+      {['A','R','B'].map((s,i) => <text x={39+i*141} y="23">{s}</text>)}
+      <path class="guide" d="M39 38V119M180 38V119M321 38V119" />
+      {[0,1,2].map(i => <g data-move={JSON.stringify(Array.from({length:5},(_,s)=>[39+141*Math.max(0,Math.min(2,s-i)),0]))}>
+        <rect class="tile" x="-22" y={36+i*29} width="44" height="26" rx="6" />
+        <text y={49+i*29}>{i+1}</text>
+      </g>)}
+    </>
+  )}
+  {diagram === 'fragments' && (
+    <>
+      <text x="180" y="14">3980 B</text>
+      <path class="guide" d="M12 26H348" />
+      {[1480,1480,1020].map((size,i) => {
+        const x = 13+i*124
+        const w = size * 0.083
+        return <g>
+          <rect class="tile" x={x} y="36" width={w} height="36" rx="4" />
+          <text x={x+w/2} y="54">{size}</text>
+          <g data-window={i+1}>
+            <path class="trace" d={`M${x} 80h${w}`} />
+            <text class="sub" x={x+w/2} y="103">偏移 {185*i}</text>
+          </g>
+        </g>
+      })}
+    </>
+  )}
+  {diagram === 'hops' && (
+    <>
+      <path class="guide" d="M39 78H321"/>
+      {['H1','R','H2'].map((s,i) => <g transform={`translate(${39+i*141} 78)`}>
+        <circle r="21"/><text>{s}</text>
+      </g>)}
+      <g data-move={hop}><rect class="tile" x="-24" y="6" width="48" height="32" rx="7"/><text y="22">IP</text></g>
+      <path class="trace" data-draw="1" pathLength="1" d="M63 78H155l-7 -5m7 5-7 5"/>
+      <path class="trace" data-draw="2" pathLength="1" d="M204 78H296l-7 -5m7 5-7 5"/>
+      <text class="sub" x="110" y="110">第一跳</text><text class="sub" x="250" y="110">第二跳</text>
+    </>
+  )}
+  {diagram === 'prefix' && (
+    <>
+      <text x="180" y="15">128.96.41.251</text>
+      {[40,41,42,43].map((n,i) => <g transform={`translate(${12+i*84} 34)`}>
+        <rect class="tile" width="82" height="35" rx="5" />
+        <text x="41" y="17">.{n}.*</text>
+      </g>)}
+      <rect class="focus" data-window="1" x="96" y="34" width="82" height="35" rx="5"/>
+      <g data-window="2">
+        <path class="guide" d="M96 69 13 86M178 69 347 86" />
+        <text class="sub" x="91" y="101">0–127 · /25</text>
+        <text class="sub" x="263" y="101">128–255</text>
+        <rect class="focus" x="187" y="84" width="152" height="34" rx="5"/>
+      </g>
+    </>
+  )}
+  {diagram === 'udp' && (
+    <>
+      {['源端口','目的端口','长度','校验和'].map((name,i) => (
+        <g transform={`translate(${48+88*i} 59)`}>
+          <text y="-39" class="sub">{name}</text>
+          <rect class="tile" x="-42" y="-19" width="84" height="38" rx="5"/>
+          <text>{['F830','01BB','001F','84BD'][i]}</text>
+          {i < 3 && <text class="sub" data-window={i+1} y="43">{[63536,443,31][i]}</text>}
+        </g>
+      ))}
+      <rect class="focus" data-window="1" data-move="[[0,0],[0,0],[88,0],[176,0]]"
+        x="6" y="40" width="84" height="38" rx="5" />
+    </>
+  )}
+  {diagram === 'ack' && (
+    <>
+      <text class="sub" x="180" y="14">每段 300 字节</text>
+      {segments.map(([range,i]) => <g transform={`translate(${9+Number(i)*114} 34)`}>
+        <rect class="tile" width="111" height="39" rx="6" />
+        <rect class="accepted" data-window={i} width="111" height="39" rx="6" />
+        <text x="55" y="20" class="sub">{range}</text>
+      </g>)}
+      <g data-move="[[0,0],[114,0],[228,0]]">
+        <path class="trace" d="M121 100V78l-5 7m5 -7 5 7" />
+        <text x="103" y="111" class="sub">ACK</text>
+      </g>
+    </>
+  )}
+  {diagram === 'cwnd' && (
+    <>
+      <path class="guide" d="M20 7V110H344" />
+      <path class="threshold" data-move="[[0,0],[0,0],[0,0],[0,16]]" d="M20 46H343" />
+      <text class="sub" x="235" y="87" data-window="0 3">门限 8</text>
+      <text class="sub" x="235" y="87" data-window="3">新门限 6</text>
+      <path class="trace" data-draw="1" pathLength="1" d="M28 102 67 94 106 78 145 46"/>
+      <path class="trace" data-draw="2" pathLength="1" d="M145 46 301 14"/>
+      <path class="loss" data-draw="3" pathLength="1" d="M301 14 340 102"/>
+      {windows.map(([round,n]) => <g data-window={round === 0 ? 0 : round < 4 ? 1 : round < 8 ? 2 : 3}>
+        <circle cx={28+round*39} cy={110-8*n} r="4" />
+        {[0,3,7,8].includes(round) && <text class="sub" x={28+round*39-7} y={round===7 ? 33 : 95-8*n}>{n}</text>}
+      </g>)}
+    </>
+  )}
+  {diagram === 'arq' && (
+    <>
+      {['GBN','SR'].map((label,row) => <g transform={`translate(0 ${33+row*61})`}>
+        <text x="27" class="sub">{label}</text>
+        {[0,1,2,3,4,5,6].map(i => <g transform={`translate(${71+i*44} 0)`}>
+          <rect class="tile" x="-19" y="-18" width="38" height="36" rx="5" />
+          {i < 3 && <rect class="accepted" x="-19" y="-18" width="38" height="36" rx="5" />}
+          {i === 3 && <path class="loss" data-window="1 3" d="M-15 -15 15 15M15 -15-15 15"/>}
+          {i > 3 && row === 1 && <rect data-window="2" class="accepted" x="-19" y="-18" width="38" height="36" rx="5" />}
+          <text>{i}</text>
+        </g>)}
+        <rect class="focus" x="183" y="-20" width={row ? 40 : 172} height="40" rx="6" data-window="3"/>
+      </g>)}
+    </>
+  )}
+  {diagram === 'wave' && (
+    <>
+      <path class="guide" d="M12 38H348M12 99H348M12 25V115M124 25V115M236 25V115M348 25V115"/>
+      {[1,0,1].map((bit,i) => <text x={68+112*i} y="11" class="sub">{bit}</text>)}
+      <path class="trace" d="M12 38H68V99H124" data-draw="1" pathLength="1"/>
+      <path class="trace" d="M124 99H180V38H236" data-draw="2" pathLength="1"/>
+      <path class="trace" d="M236 38H292V99H348" data-draw="3" pathLength="1"/>
+    </>
+  )}
+  {diagram === 'dns-path' && (
+    <>
+      <path class="guide" d="M47 60H159M159 60 266 17M159 60H266M159 60 266 103"/>
+      {['主机','本地','根','顶级','权威'].map((title,i) => (
+        <g transform={`translate(${[44,154,296,296,296][i]} ${[60,60,19,61,103][i]})`}>
+          <rect class="tile" x="-34" y="-17" width="68" height="34" rx="6"/>
+          <text>{title}</text>
+        </g>
+      ))}
+      <path class="trace" d="M79 60H119l-7 -5m7 5-7 5" />
+      <path class="trace" d="M188 48 261 19l-9 -3m9 3-6 7" data-draw="1" pathLength="1"/>
+      <path class="trace" d="M188 60H261l-7 -5m7 5-7 5" data-draw="2" pathLength="1"/>
+      <path class="trace" d="M188 72 261 103l-9 2m9 -2-5 -8" data-draw="3" pathLength="1"/>
+      <path class="loss" d="M154 80Q98 139 44 80l2 10m-2 -10 10 3" data-draw="4" pathLength="1"/>
+    </>
+  )}
+</g>
+<style>
+  .network text { font-size: 18px; font-variant-numeric: tabular-nums }
+  .network .sub { font-size: 16px }
+  .network .over { stroke: var(--bg); stroke-width: 7; paint-order: stroke; stroke-linejoin: round }
+  .network .guide { stroke: var(--line); stroke-width: 2.5 }
+  .network .tile { fill: var(--paper); stroke: var(--accent) }
+  .network .trace { stroke-width: 3; stroke-linejoin: round }
+  .network .focus { stroke: #d87532; stroke-width: 3; fill: #d875321a }
+  .network .accepted { fill: color-mix(in srgb, var(--accent) 25%, transparent) }
+  .network .threshold { stroke: var(--muted); stroke-dasharray: 6 4 }
+  .network .loss { stroke: #d87532; stroke-width: 3 }
+</style>

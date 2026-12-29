@@ -151,11 +151,14 @@ test('encoded categories and decorative characters', async ({ page }) => {
   await expect(page.locator('.listing .tag')).toHaveText('毛概')
   await expect(page.locator('.pagination span')).toHaveText('1')
   await page.click('#reset')
-  for (const q of ['↗', 'KB']) {
-    await page.fill('#resource-query', q)
-    await expect(page.locator('.grid')).not.toHaveAttribute('inert', '')
-    await expect(page.locator('.empty')).toBeVisible()
-  }
+  await page.fill('#resource-query', '↗')
+  await expect(page.locator('.grid')).not.toHaveAttribute('inert', '')
+  await expect(page.locator('.empty')).toBeVisible()
+  // 计网综合题正文使用 KB。附件大小中的同一单位不应进入检索。
+  await page.fill('#resource-query', 'KB')
+  await expect(page.locator('.grid')).not.toHaveAttribute('inert', '')
+  await expect(page.locator('.card[href$="/network-exercises/#tcp-window"]')).toBeVisible()
+  await expect(page.locator('.file-row:visible')).toHaveCount(0)
 })
 
 test('legacy bookmarks and deleted visits are filtered before opening an article', async ({ page }) => {
