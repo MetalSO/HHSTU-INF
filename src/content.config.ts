@@ -15,6 +15,8 @@ const library = defineCollection({
       .array(label)
       .default([])
       .transform((tags) => [...new Set(tags)]),
+    // 主题和章节标识随讲义维护，课程页只负责展示。
+    topics: z.array(z.object({ name: label, chapters: z.array(key).min(1) })).default([]),
     layout: z.enum(['article', 'book']).default('article'),
     draft: z.boolean().default(false),
     cover: z.object({ type: z.number().int().min(0).max(2), label: z.string() }).optional(),

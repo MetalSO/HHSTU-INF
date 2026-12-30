@@ -8,6 +8,13 @@
   summary: "按导论和八章整理 27 节知识点。每条先看关键词，再看含义和教材页码，保留考试分值与原大纲。",
   layout: "book",
   tags: ("期末复习", "思政",),
+  // 复习时可直接定位考试说明或教材相应部分。
+  topics: (
+    (name: "考试要求", chapters: ("exam",)),
+    (name: "导论", chapters: ("intro-course",)),
+    (name: "毛泽东思想", chapters: ("chapter-one", "chapter-two", "chapter-three", "chapter-four")),
+    (name: "中国特色社会主义理论体系", chapters: ("chapter-five", "chapter-six", "chapter-seven", "chapter-eight")),
+  ),
   cover: (type: 2, label: "毛概复习"),
   attachments: ("outline", "requirements",),
   legacyChapters: ("exam", "intro-course", "chapter-one", "chapter-two", "chapter-three", "chapter-four", "chapter-five", "chapter-six", "chapter-seven", "chapter-eight",),

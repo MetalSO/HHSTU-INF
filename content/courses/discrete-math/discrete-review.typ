@@ -7,6 +7,14 @@
   summary: "从读懂符号到写出解题步骤。用真值表、容斥、哈斯图、矩阵和最小生成树练计算，再用两套模板练证明。附考前自测和逐题解析。",
   layout: "book",
   tags: ("期末复习", "零基础", "命题逻辑", "集合", "二元关系", "图论",),
+  // 目录按学习主题定位，保留正文原有的顺序与链接。
+  topics: (
+    (name: "命题逻辑", chapters: ("logic", "normal", "predicates", "proof")),
+    (name: "集合", chapters: ("sets",)),
+    (name: "二元关系", chapters: ("relations", "classes", "hasse")),
+    (name: "图论", chapters: ("graphs", "walks", "trees", "mst")),
+    (name: "考前自测", chapters: ("quiz", "answers")),
+  ),
   cover: (type: 1, label: "离散数学"),
 ), editions: (
   sprint: (name: "期末速通版", chapters: ("normal", "sets", "relations", "trees", "mst", "proof")),

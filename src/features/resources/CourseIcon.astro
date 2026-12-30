@@ -1,0 +1,14 @@
+---
+import { icons } from '../../lib/courses'
+interface Props {
+  icon: keyof typeof icons
+}
+const { icon } = Astro.props
+---
+
+<svg class="course-icon" viewBox="0 0 160 152" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5">
+  <path d={icons[icon]} />
+  {icon === 'tree' &&
+    [[80, 25], [40, 76], [120, 76], [18, 120], [62, 120], [98, 120], [142, 120]]
+      .map(([x, y]) => <circle cx={x} cy={y} r="10" fill="var(--ink)" />)}
+</svg>

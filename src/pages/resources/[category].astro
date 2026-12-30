@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro'
-import PageHero from '../../components/ui/PageHero.astro'
 import Shelf from '../../features/resources/Shelf.astro'
 import { courses } from '../../lib/courses'
 export function getStaticPaths() {
@@ -18,8 +17,5 @@ const { course } = Astro.props
 ---
 
 <Layout title={course.title + ' · 资源中心'} summary={course.description}>
-  <PageHero path="resources" label="资源中心" title="" accent={course.title} tone={course.color}>
-    {course.description}
-  </PageHero>
   <Shelf category={course.title} courseId={course.id === 'all' ? undefined : course.id} />
 </Layout>

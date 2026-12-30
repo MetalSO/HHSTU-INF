@@ -1,57 +1,50 @@
 ---
 import Layout from '../../layouts/Layout.astro'
 import Button from '../../components/ui/Button.astro'
-import PageHero from '../../components/ui/PageHero.astro'
 import Shelf from '../../features/resources/Shelf.astro'
-import { posts } from '../../lib/catalog'
-import { files } from '../../lib/attachments'
-import { categoryId } from '../../lib/routes'
-import { courses, icons } from '../../lib/courses'
+import CourseIcon from '../../features/resources/CourseIcon.astro'
+import { resourcesFor } from '../../lib/catalog'
+import { renderPost } from '../../lib/markdown'
+import { base, categoryId } from '../../lib/routes'
+import { courses } from '../../lib/courses'
+
+// 课程入口使用实际章节与习题数量，随着内容增减自动更新。
+const subjects = await Promise.all(courses.map(async (course) => {
+  const { posts, files } = resourcesFor(course.id)
+  const lessons = await Promise.all(posts.map(renderPost))
+  const chapters = lessons.reduce((sum, p) => sum + p.chapters.length, 0)
+  const questions = lessons.reduce((sum, p) => sum + p.exerciseCount, 0)
+  const detail = questions ? questions + ' 道随堂题'
+    : files.length ? files.length + ' 份资料' : posts.length + ' 篇文章'
+  return { ...course, chapters, detail }
+}))
 ---
 
-<Layout>
-  <PageHero path="resources" label="资源中心" title="课程资料与" accent="技术文章">
-    <span class="total">{posts.length + files.length} 项资源</span>
-    选择板块，阅读笔记、操作演示或下载配套资料。
-  </PageHero>
-
+<Layout title="资源中心" summary="按课程查找讲义、技术文章、练习册和复习资料。">
   <Shelf>
-    <div class="categories" role="group" aria-label="资源分类">
-      {courses.map(({ id, legacyTitles, title: category, description: summary, color: ink, icon, url }, i) => {
-        const path = icons[icon]
-        const count = files.filter((f) => f.courseId === id).length
-        return (
+    <div class="directory">
+      <div class="section-heading">
+        <h2>课程与文章</h2>
+        <a href={base + 'resources/all/'}>全部资源 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="categories" role="group" aria-label="资源分类">
+        {subjects.map(({ legacyTitles, title, description, color, icon, url, chapters, detail }, i) => (
           <Button
             class="subject"
-            id={categoryId(category)}
-            data-tag={category}
+            id={categoryId(title)}
+            data-tag={title}
             data-aliases={JSON.stringify(legacyTitles.map(categoryId))}
             href={url}
-            style={`--ink:${ink};--order:${i}`}
+            style={`--ink:${color};--order:${i}`}
           >
-            <small>
-              0{i + 1} / {posts.filter((p) => p.courseId === id).length} 篇文章
-              {count ? ' · ' + count + ' 份资料' : ''}
-            </small>
-            <strong>{category}</strong>
-            <span>{summary}</span>
-            <svg viewBox="0 0 160 152" aria-hidden="true">
-              <path d={path} />
-              {icon === 'tree' &&
-                [
-                  [80, 25],
-                  [40, 76],
-                  [120, 76],
-                  [18, 120],
-                  [62, 120],
-                  [98, 120],
-                  [142, 120],
-                ].map(([x, y]) => <circle cx={x} cy={y} r="10" />)}
-            </svg>
+            <strong>{title}</strong>
+            <span>{description}</span>
+            <small>{chapters} 章 · {detail}</small>
+            <CourseIcon icon={icon} />
             <b aria-hidden="true">↗</b>
           </Button>
-        )
-      })}
+        ))}
+      </div>
     </div>
   </Shelf>
 

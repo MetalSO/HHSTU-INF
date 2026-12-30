@@ -288,7 +288,9 @@ test('resource sort, filtering and pagination', async ({ page }) => {
   await page.locator('.categories').getByText('毛概').click()
   await expect(cards).toHaveCount(1)
   await expect(cards.first()).toHaveCSS('grid-column-start', 'auto')
-  await expect(page.locator('.stats')).toContainText('显示 3 项')
+  // 在线阅读与配套资料独立计数，避免把两个附件算成三篇文章。
+  await expect(page.locator('.stats')).toHaveText('1 篇')
+  await expect(page.locator('.attachments > summary')).toContainText('2 份')
 })
 
 test('paginate articles and files together, reset on filtering', async ({ page }) => {

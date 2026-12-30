@@ -1,67 +1,118 @@
-.info p {color:var(--muted);line-height:1.85}
-.shelf { padding: 22px 0 72px }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); padding-top: 24px }
-.attachments { margin-top: 32px }
-.attachments h2 { font-size: 21px }
-.file-row { display: flex; align-items: center; gap: var(--space-md); padding: 16px; margin-top: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere }
-.file-row:hover { border-color: var(--accent) }
-.file-row span { flex: none; width: 52px; text-align: center; padding: 12px 0; border-radius: 10px; font: bold 13px monospace; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent) }
-.file-row small { display: block; color: var(--muted); margin-top: 4px }
-.file-row b { margin-left: auto; font-size: 22px }
-.card { display: flex; flex-direction: column; position: relative; border-radius: var(--radius-md); border: 1px solid var(--line); overflow: hidden; background: var(--paper) }
-.card:is(:hover, :focus-visible) { border-color: var(--accent); box-shadow: 0 14px 35px #104c3016 }
-.cover { aspect-ratio: 16/9; position: relative; background: radial-gradient(ellipse at 77% 80%, #117849, transparent 67%), #071e15; color: #70dfa4; overflow: hidden; container-type: inline-size }
-.c1 { background: radial-gradient(circle at 75% 54%, #d55422, transparent 45%), #24131c; color: #ff8757 }
-.c2 { background: linear-gradient(120deg, #07271c, #127759); color: #72e6b5 }
-.cover svg { width: 100% }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card { transition: border-color var(--duration-fast), box-shadow 240ms ease-out }
-  .cover svg { transition: transform var(--duration-normal) ease-out }
-  .card:hover .cover svg { transform: scale(1.04); transition: transform 380ms cubic-bezier(.2,.8,.2,1) 35ms }
-}
-.label { position: absolute; top: 36%; left: 7%; color: #fff; font-size: 2cqw; letter-spacing: 0.12em }
-.label strong { display: block; font: bold 6.5cqw/1.8 'Microsoft YaHei', sans-serif; letter-spacing: 0.01em }
-.info > small { position: absolute; top: 12px; left: 12px; background: var(--bg); color: var(--fg); padding: 4px 11px; border-radius: 20px; font: 11px monospace }
-.resource-item { min-width: 0 }
-/* 首页第一次搜索时先装入全部资源，查询完成前不闪现尚未过滤的结果。 */
+/* 同一篇文章的阅读、下载和章节入口放在一起，配套原件位于阅读列表之后。 */
+.collection, .grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px }
 .collection[aria-busy="true"] { visibility: hidden }
-.pdfs { display: flex; flex-wrap: wrap; gap: 0 14px }
-.pdf-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); gap: 4px; font-size: 14px; font-weight: 600 }
+.resource-item {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0 22px;
+  container-type: inline-size;
+}
+.resource-item:has(.card:is(:hover, :focus-visible)) { border-color: var(--accent); box-shadow: 0 8px 24px #104c300d }
+.shelf .card { display: flex; gap: 20px; color: var(--fg); padding: 20px 0 14px; align-items: flex-start }
+.artwork { flex: 0 0 84px }
+.cover {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ink) 55%, #20392f), #0c2a1d);
+  color: var(--ink);
+  overflow: hidden;
+}
+.cover svg { width: 100%; display: block }
+.info { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.info h3 { margin: 0; font-size: 20px; line-height: 1.5; text-wrap: pretty }
+.info p { margin: 6px 0 0; color: var(--muted); line-height: 1.75; font-size: 14px }
+.article-meta, .read-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted) }
+.article-meta { margin-bottom: 5px }
+.shelf[data-course-id] .article-meta { display: none }
+.read-line { margin-top: 9px }
+.read-line small { font-size: inherit }
+.read-action { margin-left: auto; font-size: 14px; color: var(--accent); white-space: nowrap }
+.card:is(:hover, :focus-visible) h3 { color: var(--accent) }
+.pdfs { display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; padding-block: 4px; border-top: 1px solid var(--line) }
+.pdf-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; font-weight: 600 }
+.pdf-link span { font-size: 17px }
 .pdf-link:hover { text-decoration: underline; text-underline-offset: 4px }
-.searching .artwork, .searching .info > small, .chapter-hit:not([hidden]) ~ p { display: none }
-.chapter-hit { grid-column: 1 / -1 }
+.edition-match .pdfs { background: color-mix(in srgb, var(--accent) 6%, transparent) }
+
+.chapter-index { border-top: 1px solid var(--line) }
+.chapter-index summary, .attachments > summary { padding: 0; min-height: 48px; font-weight: 600 }
+.chapter-index summary small, .file-set h3 small, .attachments > summary small { color: var(--muted); font-weight: 400; font-size: 13px }
+.chapter-index > summary::after, .attachments > summary::after { margin-left: auto; content: '+'; color: var(--accent); font-size: 19px; font-weight: 400 }
+:is(.chapter-index, .attachments)[open] > summary::after { content: '−' }
+.topics { padding: 4px 0 14px }
+.chapter-index ol { margin: 0; padding: 0 0 14px; list-style: none }
+.chapter-index a { min-height: 44px; padding: 8px 0; display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--line); font-size: 15px }
+.chapter-index a:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--paper)) }
+.chapter-index a span { font: 13px monospace; color: var(--accent) }
+.chapter-index a::after { content: '›'; color: var(--muted); margin-left: auto; font-size: 17px }
+
+/* 正文匹配到章节时以标题和原文片段替换摘要。 */
+.searching .artwork, .searching .chapter-index, .chapter-hit:not([hidden]) ~ p, .chapter-hit:not([hidden]) ~ .read-line { display: none }
+.chapter-hit { margin-top: 8px }
 .chapter-hit strong, .other-hits strong { color: var(--accent); display: block }
-.other-hits a { display: block; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.other-hits a { display: block; padding: 12px 0; border-top: 1px solid var(--line) }
 .other-hits a:hover strong { text-decoration: underline }
 .chapter-hit small, .other-hits small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
 .resource-item mark { color: inherit; background: color-mix(in srgb, var(--accent) 18%, transparent) }
-.info { flex: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 18px 20px }
-.info h2, .info p { grid-column: 1 / -1; align-self: start }
-.info b { color: var(--accent); line-height: 1 }
-.info h2 { margin: 0; font-size: 18px }
-.info p { font-size: var(--text-ui); margin: 6px 0 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
-.asset { display: flex; align-items: center; gap: var(--space-md) }
-.asset:has([hidden]) { display: none }
-.file-set:not(:has(.file-row:not([hidden]))) { display: none }
-.file-set.paired { padding-block: 12px; border-top: 1px solid var(--line); scroll-margin-top: 12px }
+
+.attachments {
+  padding: 6px 18px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 13%, var(--paper));
+  scroll-margin-top: 12px;
+  container-type: inline-size;
+}
+.attachments:not([open]) { padding-bottom: 6px }
+.attachments > summary { font-size: 18px }
+.file-set { display: grid; gap: 8px; margin-top: 8px; min-width: 0; scroll-margin-top: 12px }
+.file-set:not(:has(.file-row:not([hidden]))), .asset:has(.file-row[hidden]) { display: none }
+.file-set.paired { padding-top: 12px; border-top: 1px solid var(--line); grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px }
+.file-set.paired:first-of-type { margin-top: 0 }
 .file-set h3 { margin: 0; font-size: 16px }
-.file-set h3 small { margin-left: 6px; color: var(--muted); font-weight: 400 }
-.file-set .judge-guide { margin-top: 8px }
-.asset > .file-row { flex: 1; min-width: 0 }
-.recent, .saved { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; margin: 14px 0 0; color: var(--muted) }
-.recent summary, .saved summary { padding: 6px; color: var(--fg) }
-.recent a, .saved a { display: block; padding: 6px 0; color: var(--accent) }
-.filters { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: 16px }
-@media (min-width: 801px) {
-  .recent summary::after, .saved summary::after { content: '+'; margin-left: auto }
-  .recent[open] summary::after, .saved[open] summary::after { content: '−' }
+.file-set h3 small { margin-left: 6px }
+.file-set h3, .file-set .judge-guide { grid-column: 1 / -1 }
+.asset { display: flex; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; min-width: 0; padding: 0 4px }
+.asset:has(.file-row:is(:hover, :focus-visible)) { border-color: var(--accent) }
+.asset .btn { --inset: 5px; flex: none }
+.file-row { flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 6px; min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 600 }
+.file-row span { flex: none; color: var(--accent); font: bold 12px monospace }
+.file-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 3px }
+.file-row b { margin-left: auto; font-size: 18px; color: var(--accent) }
+.paired .file-row { flex-direction: row-reverse; justify-content: flex-end; gap: 6px }
+.paired .file-row b { margin-left: 0 }
+@container (min-width: 760px) {
+  .chapter-index ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px }
 }
-@media (min-width: 1120px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
-@media(max-width:800px){
-  .card:not([hidden]) { display: block; margin-bottom: 20px }
-.grid{display:block}
+@container (max-width: 520px) {
+  .shelf .card { padding: 15px 0 10px; gap: 10px }
+  .artwork { display: none }
+  .info h3 { font-size: 17px }
+  .read-line { font-size: 12px; margin-top: 6px; gap: 4px }
+  .pdfs { gap: 0 14px; padding: 0 }
+  .pdf-link { font-size: 13px; gap: 3px }
+  .chapter-index a { font-size: 14px }
 }
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
- .file-row b { transition: translate 200ms var(--action-ease) 35ms }
- .file-row:hover b { translate:0 3px }
+@container (max-width: 355px) {
+  .paired .asset { display: block; padding: 0 8px }
+  .paired .file-row { padding: 6px 0 }
+  .paired .btn { width: 100%; border-radius: 0; border-top-color: var(--line); min-height: 44px }
+}
+@media (min-width: 961px) {
+  .collection:has(.grid:not([hidden])):has(.attachments:not([hidden])) { grid-template-columns: minmax(0, 1.6fr) minmax(370px, 1fr); gap: 24px }
+  .collection:has(.attachments[hidden]) .grid:has(.resource-item:not([hidden]) ~ .resource-item:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 800px) {
+  .collection, .grid { gap: 14px }
+  .resource-item { padding: 0 14px }
+  .attachments { padding: 4px 12px 12px }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .resource-item { transition: border-color var(--duration-fast), box-shadow 240ms ease-out }
+  .cover svg, .read-action, .file-row b { transition: transform var(--duration-normal) var(--action-ease) }
+  .card:hover .cover svg { transform: scale(1.12) }
+  .card:hover .read-action { transform: translateX(3px) }
+  .file-row:hover b { transform: translateY(3px) }
 }

@@ -1,48 +1,85 @@
 ---
+import Button from '../../components/ui/Button.astro'
+import { renderPost } from '../../lib/markdown'
 import Cover from './Cover.astro'
 import { handouts } from '../../lib/handouts'
 import type { Post } from '../../lib/catalog'
 import type { Resource } from './filter'
 interface Props {
   p: Post
+  single: boolean
 }
-const { p } = Astro.props
+const { p, single } = Astro.props
+const { chapters, demos, exerciseCount } = await renderPost(p)
+const stats = [
+  chapters.length + (p.handout ? ' 章' : ' 节'),
+  demos.length && demos.length + ' 个图解',
+  exerciseCount && exerciseCount + ' 道随堂题',
+].filter(Boolean).join(' · ')
 const pdfs = handouts(p)
 const resource: Omit<Resource, 'path'> = {
   id: p.id,
   title: p.title,
-  tags: p.tags,
+  tags: single ? [...p.tags, ...p.topics.map((topic) => topic.name)] : p.tags,
   date: p.date,
   search: [p.summary, p.category, p.date].join(' '),
   editions: pdfs.map(pdf => ({ key: pdf.key, text: pdf.name + ' PDF' })),
 }
 ---
 
-<div class="resource-item">
-<a class="card" data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
-  <div class="artwork">
-    <Cover {...p.cover} />
-  </div>
-  <div class="info">
-    <small>{p.category}</small>
-    <div class="chapter-hit" hidden></div>
-    <h2>{p.title}</h2>
-    <p>{p.summary}</p>
-    <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
-    <b class="read-action" aria-hidden="true">
-      ↗
-    </b>
-  </div>
-</a>
-<div class="other-hits" hidden></div>
-{pdfs.length > 0 && (
-  <div class="pdfs" role="group" aria-label={p.title + '的下载版本'}>
-    {pdfs.map(pdf =>
-      <a class="pdf-link" data-edition={pdf.key} href={pdf.url} download={pdf.filename}
-        aria-label={'下载' + pdf.name + ' PDF，' + p.title}>
-        <span aria-hidden="true">↓</span>{pdf.label}
-      </a>
-    )}
-  </div>
-)}
+<div class="resource-item" style={'--ink:' + p.course.color}>
+  <a class="card" data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
+    <div class="artwork" aria-hidden="true">
+      <Cover {...p.cover} />
+    </div>
+    <div class="info">
+      <div class="article-meta">
+        <span>{p.category}</span>
+        <time datetime={p.date}>{p.date}</time>
+      </div>
+      <h3>{p.title}</h3>
+      <div class="chapter-hit" hidden></div>
+      <p>{p.summary}</p>
+      <div class="read-line">
+        <small>{stats}</small>
+        <b class="read-action">在线读 <span aria-hidden="true">→</span></b>
+      </div>
+    </div>
+  </a>
+  <div class="other-hits" hidden></div>
+  {pdfs.length > 0 && (
+    <div class="pdfs" role="group" aria-label={p.title + '的下载版本'}>
+      {pdfs.map(pdf =>
+        <a class="pdf-link" data-edition={pdf.key} href={pdf.url} download={pdf.filename}
+          aria-label={'下载' + pdf.name + ' PDF，' + p.title}>
+          <span aria-hidden="true">↓</span>{pdf.label}
+        </a>
+      )}
+    </div>
+  )}
+  {chapters.length > 0 && (
+    <details class="chapter-index" open={single}>
+      <summary>章节目录 <small>{chapters.length} {p.handout ? '章' : '节'}</small></summary>
+      {single && p.topics.length > 0 && (
+        <div class="filters topics" role="group" aria-label="按主题选章节" hidden>
+          <Button variant="outline" size="sm" data-filter="" aria-pressed="true">全部章节</Button>
+          {p.topics.map(({ name, chapters }) => (
+            <Button variant="outline" size="sm" data-filter={name} data-chapters={chapters.join(' ')} aria-pressed="false">
+              {name}
+            </Button>
+          ))}
+        </div>
+      )}
+      <ol>
+        {chapters.map(({ number, slug, label }) => (
+          <li data-chapter={slug}>
+            <a href={p.url + '#' + slug}>
+              {number && <span>{number}</span>}
+              {label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )}
 </div>

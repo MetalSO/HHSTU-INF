@@ -1,9 +1,21 @@
 import { render } from 'astro:content'
 import type { Post } from './catalog'
 
-export async function renderPost({ entry, legacyChapters }: Post) {
+export async function renderPost({ entry, legacyChapters, topics }: Post) {
   const { Content, headings, remarkPluginFrontmatter } = await render(entry)
-  const chapters = headings.filter((h) => h.depth === 2)
+  const titles = headings.filter((h) => h.depth === 2)
+  // 目录只编一次号。教材章号、译文步骤沿用作者的编号，正文和锚点不变。
+  const authored = titles.some(({ text }) => /^(第[一二三四五六七八九十百\d]+章|\d+\.)\s/.test(text))
+  const chapters = titles.map((h, i) => {
+    const number = authored ? '' : String(i + 1).padStart(2, '0')
+    const label = number && h.text.startsWith(number + ' ') ? h.text.slice(number.length + 1) : h.text
+    return { ...h, number, label }
+  })
+  for (const topic of topics) {
+    for (const slug of topic.chapters) {
+      if (!chapters.some((h) => h.slug === slug)) throw Error(entry.id + ' 找不到主题章节 ' + slug)
+    }
+  }
   for (const key of legacyChapters)
     if (!chapters.some((h) => h.slug === key)) throw Error('Missing legacy chapter ' + key)
   const sections = remarkPluginFrontmatter.searchSections
@@ -14,7 +26,8 @@ export async function renderPost({ entry, legacyChapters }: Post) {
     sections.some((section, i) => section.anchor !== anchors[i])
   )
     throw Error('Invalid search chapters: ' + entry.id)
-  return { Content, chapters, sections, demos: remarkPluginFrontmatter.demos }
+  const exerciseCount: number = remarkPluginFrontmatter.exercises?.length ?? 0
+  return { Content, chapters, sections, demos: remarkPluginFrontmatter.demos, exerciseCount }
 }
 
 export async function libraryEntry(p: Post) {
@@ -23,6 +36,8 @@ export async function libraryEntry(p: Post) {
   return {
     id,
     title,
+    category: p.category,
+    courseId: p.courseId,
     legacy,
     legacyChapters,
     url,

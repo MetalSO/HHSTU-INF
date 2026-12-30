@@ -12,10 +12,12 @@ import { showArticle } from './results'
 const site = document.body.dataset.base!
 const base = site + 'resources/'
 const course = el('.shelf').dataset.course!
-const categories = document.querySelector<HTMLElement>('.categories')
+const categories = document.querySelector<HTMLElement>('.directory')
 const query = el<HTMLInputElement>('#resource-query')
 const sort = el<HTMLSelectElement>('#sort')
 const tags = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
+const topics = document.querySelector<HTMLElement>('.topics')
+const filterToggle = document.querySelector<HTMLButtonElement>('#filter-tags')
 const output = el('output')
 const collection = el('.collection')
 const reset = el<HTMLAnchorElement>('#reset')
@@ -43,6 +45,20 @@ function persist() {
   back.hash = ''
   reset.href = writeState(back, { ...state, q: '', tag: '', page: 1 }).href
 }
+// 长讲义的主题只筛选章目录，点击后保留真实章号与深链接。
+function renderTopics() {
+  if (!topics) return
+  const selected = tags.find((button) => button.dataset.filter === state.tag)
+  const slugs = selected?.dataset.chapters?.split(' ')
+  const index = topics.closest('details')!
+  topics.hidden = false
+  if (slugs) index.open = true
+  const chapters = index.querySelectorAll<HTMLElement>('[data-chapter]')
+  for (const chapter of chapters) chapter.hidden = !!slugs && !slugs.includes(chapter.dataset.chapter!)
+  index.querySelector('summary small')!.textContent = slugs
+    ? slugs.length + ' / ' + chapters.length + ' 章'
+    : chapters.length + ' 章'
+}
 let hits: Hit[] = []
 let warning = ''
 function render() {
@@ -63,18 +79,27 @@ function render() {
         hits.filter(h => h.path === item.path), q, editions.get(item.id))
     }
   }
-  el('.grid').hidden = !collection.querySelector('.card:not([hidden])')
-  el('.attachments').hidden = !collection.querySelector('.file-row:not([hidden])')
+  renderTopics()
+  const posts = collection.querySelectorAll('.card:not([hidden])').length
+  const files = collection.querySelectorAll('.file-row:not([hidden])').length
+  el('.grid').hidden = !posts
+  el('.attachments').hidden = !files
+  el('.attachments > summary small').textContent = files + ' 份'
   el('.empty').hidden = count > 0
   el('.pagination').hidden = pages <= 1
   prev.disabled = page <= 1
   next.disabled = page >= pages
   el('.pagination span').textContent = String(page)
   el('.pagination p').textContent = `第 ${page} 页 / 共 ${pages} 页 · ${pageSize} 项/页`
-  el('.stats').textContent =
-    `共 ${items.length} 项 · 显示 ${pages > 1 ? start + 1 + '–' + end : count} 项`
+  // 在课程内分开统计阅读篇数和附件份数，跨课分页保留合计范围。
+  const searching = !!q || !course
+  el('.stats').textContent = pages > 1
+    ? `显示 ${start + 1}–${end} 项，共 ${count} 项`
+    : searching ? count + ' 项' : posts + ' 篇'
+  el('.listing h2').textContent = searching ? '搜索结果' : '在线阅读'
   el('.listing .tag').textContent = [course, state.tag].filter(Boolean).join(' / ') || '搜索结果'
-  output.textContent = warning || count + ' 项'
+  output.classList.toggle('warning', !!warning)
+  output.textContent = warning || (state.q.trim() ? count + ' 项' : '')
   persist()
   busy(false)
 }
@@ -83,14 +108,18 @@ function update(change: Partial<ResourceState>, delay = 0) {
   const stale = () => current !== version
   clearTimeout(timer)
   state = { ...state, page: 1, ...change }
+  // 输入关键词即进入全文搜索，避免用收起的目录主题暗中限制结果。
+  if (topics && state.q.trim()) state.tag = ''
   persist()
   const q = searchQuery(state.q)
   collection.classList.toggle('searching', !!q)
   const browsing = Boolean(course || q || state.tag)
   if (categories) categories.hidden = browsing
   el('.results').hidden = !browsing
-  el('.controls label:has(select)').hidden = !browsing
-  el('.tags').hidden = !browsing || tags.length < 2
+  el('.refine').hidden = !browsing || sort.hidden
+  if (filterToggle) filterToggle.textContent = state.tag ? '标签 · ' + state.tag : '按标签筛选'
+  el('.tags').hidden = !browsing || tags.length < 2 || !!topics ||
+    filterToggle?.getAttribute('aria-expanded') === 'false'
   tags.forEach((button) =>
     button.setAttribute('aria-pressed', String(button.dataset.filter === state.tag)),
   )
@@ -99,6 +128,7 @@ function update(change: Partial<ResourceState>, delay = 0) {
     output.textContent = ''
     return
   }
+  output.classList.remove('warning')
   if (q) output.textContent = '搜索中…'
   busy(true)
   async function run() {
@@ -118,6 +148,7 @@ function update(change: Partial<ResourceState>, delay = 0) {
       loading = undefined
       if (stale()) return
       busy(false)
+      output.classList.add('warning')
       output.textContent = '资源加载失败，请重试'
       console.error(error)
     }
@@ -153,6 +184,19 @@ function go(delta: number) {
   el('.listing').scrollIntoView()
   el('.collection [data-category]:not([hidden])').focus({ preventScroll: true })
 }
+filterToggle?.addEventListener('click', () => {
+  const expanded = filterToggle.getAttribute('aria-expanded') === 'true'
+  filterToggle.setAttribute('aria-expanded', String(!expanded))
+  el('.tags').hidden = expanded
+})
+el('#clear-filters').onclick = () => {
+  query.value = ''
+  update({ q: '', tag: '' })
+  query.focus()
+}
+document.querySelector('.jump')?.addEventListener('click', () => {
+  el<HTMLDetailsElement>('.attachments').open = true
+})
 el('.controls').hidden = false
 query.oninput = () => update({ q: query.value }, 120)
 sort.onchange = () => update({ sort: sort.value as ResourceState['sort'] })

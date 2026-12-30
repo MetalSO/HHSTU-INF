@@ -6,7 +6,8 @@ import AttachmentRow from './AttachmentRow.astro'
 import JudgeGuide from './JudgeGuide.astro'
 import { groupFiles } from '../../lib/attachments'
 import { base } from '../../lib/routes'
-import { categories } from '../../lib/courses'
+import CourseIcon from './CourseIcon.astro'
+import { categories, courseFor } from '../../lib/courses'
 import { resourcesFor } from '../../lib/catalog'
 import './cards.css'
 import './resources.css'
@@ -17,93 +18,111 @@ interface Props {
 }
 const { category = '', courseId } = Astro.props
 const { posts, files } = resourcesFor(courseId)
-const resources = [...posts, ...files]
+const course = courseId ? courseFor(courseId) : undefined
+const single = !!course && posts.length === 1
+const labels = [...new Set(posts.flatMap((p) => p.tags))].filter((tag) => !categories.includes(tag))
+// 同一门课优先给出能区分讲义的标签，完整标签仍用于搜索和旧链接。
+const distinct = labels.filter((tag) => !posts.every((p) => p.tags.includes(tag)))
+const index = base + 'resources/'
 ---
 
-<div class="wrap shelf" data-course={category}>
-  <slot />
-  <div class="controls" data-reveal hidden>
-    <div>
-      <label for="resource-query">搜索文章与附件</label>
-      <SearchField id="resource-query" label="筛选资源">
-        <output aria-live="polite" />
-      </SearchField>
+<div class="shelf" data-course={category} data-course-id={courseId} style={'--ink:' + (course?.color ?? '#86e0ab')}>
+  <div class="resource-head">
+    <div class="wrap">
+      <div class="course-heading">
+        {category && <a id="reset" href={index}><span aria-hidden="true">←</span> 资源中心</a>}
+        <h1>{category || '资源中心'}</h1>
+        {course && <CourseIcon icon={course.icon} />}
+      </div>
+      <div class="controls" hidden>
+        <SearchField
+          id="resource-query"
+          label="筛选资源"
+          placeholder={course ? '搜' + category + '的章节、考点或资料' : '搜课程、考点、练习册或速记'}
+        />
+        <output for="resource-query" aria-live="polite"></output>
+      </div>
     </div>
-    <label>
-      文章排序
-      <select class="choice" id="sort">
-        <option value="default">默认顺序</option>
-        <option value="new">最新发布</option>
-        <option value="old">最早发布</option>
-        <option value="title">按标题排序</option>
-      </select>
-    </label>
   </div>
-  <div class="filters tags" role="group" aria-label="资源标签" hidden>
-    <Button variant="outline" size="sm" data-filter="" aria-pressed="true">
-      全部标签
-    </Button>
-    {[...new Set(posts.flatMap((p) => p.tags))]
-      .filter((tag) => !categories.includes(tag))
-      .map((tag) => (
-        <Button variant="outline" size="sm" data-filter={tag} aria-pressed="false">
-          {tag}
-        </Button>
-      ))}
-  </div>
-  <details class="saved" data-reveal hidden>
-    <summary>我的书签</summary>
-    <div></div>
-  </details>
-  <details class="recent" data-reveal hidden>
-    <summary>最近阅读</summary>
-    <div></div>
-    <Button variant="ghost" size="sm" id="clear-history" title="同时清除阅读位置，保留书签和阅读偏好">
-      清除历史
-    </Button>
-  </details>
-  <div class="results" hidden={!category}>
-    <div class="listing" id="all" tabindex="-1">
-      <span class="tag">{category || '全部资源'}</span>
-      <Button variant="ghost" size="sm" id="reset" href={base + 'resources/'}>
-        返回板块
-      </Button>
-      <span class="stats">共 {resources.length} 项</span>
+  <div class="wrap shelf-body">
+    <div class="personal" hidden>
+      <a class="continue-reading" hidden>
+        <span><small></small><strong></strong></span>
+        <b>继续读 <span aria-hidden="true">→</span></b>
+      </a>
+      <div class="records">
+        <details class="recent" hidden>
+          <summary>最近阅读</summary>
+          <div></div>
+          <Button variant="ghost" size="sm" id="clear-history" title="同时清除所有课程的阅读位置，保留书签和阅读偏好">
+            清除全部阅读历史
+          </Button>
+        </details>
+        <details class="saved" hidden>
+          <summary>我的书签</summary>
+          <div></div>
+        </details>
+      </div>
     </div>
-    <div class="collection">
-      {category && (
-        <>
-          <div class="grid">
-            {posts.map((p) => (
-              <ResourceCard p={p} />
+    <slot />
+    <div class="results" hidden={!category}>
+      <div class="refine" hidden>
+        {!course && <Button id="filter-tags" size="sm" variant="outline" aria-expanded="false" aria-controls="resource-tags">按标签筛选</Button>}
+        <div id="resource-tags" class="filters tags" role="group" aria-label="资源标签" hidden>
+          {!single && <>
+            <Button variant="outline" size="sm" data-filter="" aria-pressed="true">全部标签</Button>
+            {labels.map((tag) => (
+              <Button variant="outline" size="sm" data-filter={tag} aria-pressed="false"
+                data-common={course && distinct.length > 0 && !distinct.includes(tag) ? '' : undefined}>
+                {tag}
+              </Button>
             ))}
-          </div>
-          <details class="attachments" open hidden={!files.length}>
-            <summary>配套资料</summary>
-            {groupFiles(files).map(({ paper, group }) => (
-              <div class:list={['file-set', { paired: paper }]} id={paper?.id}>
-                {paper && <h3>{paper.title} <small>{paper.count} 题</small></h3>}
-                {paper?.id === 'net-judge' && <JudgeGuide />}
-                {group.map(f => <AttachmentRow f={f} />)}
-              </div>
-            ))}
-          </details>
-        </>
-      )}
-    </div>
-    <p class="empty" hidden>
-      <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
-      没有匹配的资源。试试更短的关键词，或清空筛选。
-    </p>
-    <div class="pagination" role="navigation" aria-label="资源分页" hidden>
-      <Button variant="outline" class="prev">
-        ‹　上一页
-      </Button>
-      <span aria-current="page"></span>
-      <Button variant="outline" class="next">
-        下一页　›
-      </Button>
-      <p aria-live="polite"></p>
+          </>}
+        </div>
+        <select class="choice" id="sort" aria-label="文章排序" hidden={single}>
+          <option value="default">默认顺序</option>
+          <option value="new">最新发布</option>
+          <option value="old">最早发布</option>
+          <option value="title">按标题排序</option>
+        </select>
+      </div>
+      <div class="listing section-heading" id="all" tabindex="-1">
+        <h2>{category ? '在线阅读' : '搜索结果'}</h2>
+        <span class="tag">{category || '全部资源'}</span>
+        <span class="stats">{posts.length} 篇</span>
+        {!category && <a id="reset" href={index}>返回资源中心</a>}
+        {category && files.length > 0 && <a class="jump" href="#materials">配套资料 ↓</a>}
+      </div>
+      <div class="collection">
+        {category && (
+          <>
+            <div class="grid">
+              {posts.map((p) => <ResourceCard p={p} single={single} />)}
+            </div>
+            <details class="attachments" id="materials" open hidden={!files.length}>
+              <summary>配套资料 <small>{files.length} 份</small></summary>
+              {groupFiles(files).map(({ paper, group }) => (
+                <div class:list={['file-set', { paired: paper }]} id={paper?.id}>
+                  {paper && <h3>{paper.title} <small>{paper.count} 题</small></h3>}
+                  {paper?.id === 'net-judge' && <JudgeGuide />}
+                  {group.map(f => <AttachmentRow f={f} />)}
+                </div>
+              ))}
+            </details>
+          </>
+        )}
+      </div>
+      <div class="empty" hidden>
+        <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
+        <p>没有匹配的资源，试试更短的关键词。</p>
+        <Button variant="outline" id="clear-filters">清空筛选</Button>
+      </div>
+      <div class="pagination" role="navigation" aria-label="资源分页" hidden>
+        <Button variant="outline" class="prev">‹　上一页</Button>
+        <span aria-current="page"></span>
+        <Button variant="outline" class="next">下一页　›</Button>
+        <p aria-live="polite"></p>
+      </div>
     </div>
   </div>
 </div>

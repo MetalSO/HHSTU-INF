@@ -1,12 +1,11 @@
 ---
 interface Props {
   type: number
-  label: string
   i: number
 }
-const { type, label, i } = Astro.props
-const paths = Array.from({ length: 76 }, (_, j) => {
-  const t = j / 75
+const { type, i } = Astro.props
+const paths = Array.from({ length: 32 }, (_, j) => {
+  const t = j / 31
   if (type === 1)
     return `<ellipse cx="490" cy="182" rx="${88 + t * 79}" ry="76" transform="rotate(${t * 164 - 50} 465 182)"/>`
   return `<path d="M-20 ${310 + t * 86} C175 ${340 - t * 330} 305 ${440 - t * 24} 400 ${172 + t * 120} S540 ${30 + t * 400} 680 ${70 + t * 180}"/>`
@@ -14,7 +13,7 @@ const paths = Array.from({ length: 76 }, (_, j) => {
 ---
 
 <div class={`cover c${type}`}>
-  <svg viewBox="0 0 640 360" aria-hidden="true">
+  <svg viewBox="260 0 360 360" aria-hidden="true">
     <defs>
       <linearGradient id={'g' + i} x2="95%" y2="35%">
         <stop stop-color="currentColor" stop-opacity=".05" />
@@ -22,10 +21,6 @@ const paths = Array.from({ length: 76 }, (_, j) => {
         <stop offset="1" stop-color="white" />
       </linearGradient>
     </defs>
-    <g fill="none" stroke={'url(#g' + i + ')'} stroke-width=".95" set:html={paths} />
+    <g fill="none" stroke={'url(#g' + i + ')'} stroke-width="2.4" set:html={paths} />
   </svg>
-  <div class="label">
-    HHSTU &nbsp; / &nbsp; VOL. {String(i + 1).padStart(2, '0')}
-    <strong>{label}</strong>
-  </div>
 </div>

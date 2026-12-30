@@ -33,7 +33,8 @@ for (const width of [1280, 390]) {
 }
 
 test('资源分类首屏保留原有入场，屏幕下方的分类随滚动渐显', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 })
+  // 两列目录在普通手机上已能完整呈现，短视口仍需验证屏外项随滚动渐显。
+  await page.setViewportSize({ width: 390, height: 440 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('resources/')
   const subjects = page.locator('.categories .subject')
