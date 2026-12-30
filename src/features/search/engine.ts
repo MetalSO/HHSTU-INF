@@ -3,7 +3,7 @@ import { tokens } from '../../lib/tokens.mjs'
 const base = document.body.dataset.base!
 export type Hit = Record<'path' | 'title' | 'chapter' | 'anchor' | 'category' | 'tags' | 'text', string>
 type Result = { data: () => Promise<{ meta: Hit }> }
-export async function search(q: string, stale: () => boolean, direct?: Set<string | null>) {
+export async function search(q: string, stale: () => boolean, direct?: Set<string>) {
   const hits: Hit[] = []
   let failed = false
   // 共享的课名、文章名和标签会出现在每章索引里，不能把它们误报成整本逐章命中。
@@ -30,7 +30,7 @@ export async function search(q: string, stale: () => boolean, direct?: Set<strin
       const api = await bounded(import(/* @vite-ignore */ path))
       if (stale()) return
       const { results }: { results: Result[] } = await bounded(api.search(terms))
-      // The resource grid needs every matching article. The dialog needs only 30 plus one.
+      // 资源列表需要全部命中，弹窗只需前 30 条并判断是否有更多结果。
       for (let i = 0; i < results.length; i += 6) {
         if (stale()) return
         const batch = await Promise.allSettled(

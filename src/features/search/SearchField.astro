@@ -11,7 +11,7 @@ const { id, label, placeholder = '搜索文章、正文或附件名…' } = Astr
 
 <div class="search-field">
   <span><SearchIcon /></span>
-  <input {id} type="search" placeholder={placeholder} aria-label={label} />
+  <input {id} type="search" placeholder={placeholder} aria-label={label} autocomplete="off" enterkeyhint="search" />
   <slot />
 </div>
 
@@ -23,5 +23,8 @@ const { id, label, placeholder = '搜索文章、正文或附件名…' } = Astr
   @media (max-width: 800px) {
     span { display: none }
     .search-field { gap: 4px; padding: 0 8px }
+    /* 避免移动浏览器在聚焦较小字号的输入框时放大整个页面。 */
+    input { font-size: 16px }
+    input::placeholder { font-size: 14px }
   }
 </style>

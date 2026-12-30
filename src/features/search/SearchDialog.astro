@@ -3,27 +3,37 @@ import './dialog.css'
 import Button from '../../components/ui/Button.astro'
 import SearchField from './SearchField.astro'
 import { base } from '../../lib/routes'
-import { campusLinks, resourceLinks, editionLinks } from './sources'
+import { courses } from '../../lib/courses'
+import { maps } from '../../lib/campus'
+import { searchIndex } from './sources'
 
+// 文件名和标题来自内容库。转义小于号以免正文提前结束 JSON 数据块。
+const entries = JSON.stringify(searchIndex).replaceAll('<', '\\u003c')
 ---
-
-<template id="campus-links">
-  {campusLinks.map(([path, title, hint]) => <a href={base + path}>{title} <small>{hint}</small></a>)}
-</template>
-<template id="edition-links">
-  {editionLinks.map(pdf => (
-    <a href={pdf.url} download={pdf.filename} data-parent={pdf.parent} data-edition={pdf.name + ' PDF'}>
-      {pdf.name} PDF<small>{pdf.title}</small>
-    </a>
-  ))}
-</template>
-<dialog aria-label="全站搜索">
-  <SearchField label="搜索" placeholder="搜校园服务、考点、速记或附件">
-    <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">×</Button>
+<script is:inline type="application/json" data-search-index set:html={entries} />
+<dialog class="site-search" aria-label="全站搜索">
+  <SearchField label="搜索" placeholder="搜地点、课程、考点或附件">
+    <Button variant="ghost" size="sm" data-close-search>关闭</Button>
   </SearchField>
   <div class="search-status" role="status"></div>
   <section aria-label="搜索结果">
-    {resourceLinks.map(({url,title,download}) => <a href={url} download={download || undefined}>{title}</a>)}
+    <div class="search-start">
+      <h2>校园生活</h2>
+      <div class="campus-options">
+        {maps.map(({ id, title }) => <a href={base + 'campus/#' + id}>{title}</a>)}
+        <a href={base + 'faq/'}>新生答疑</a>
+      </div>
+      <h2>课程与文章</h2>
+      <div class="course-options">
+        {courses.map(({ title, color, url }) => (
+          <a href={url} style={'--course:' + color}>{title}</a>
+        ))}
+      </div>
+    </div>
   </section>
-  <div class="search-help">↑ ↓ 选择　Enter 打开　Esc 关闭</div>
+  <div class="search-help">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+    <span><kbd>Enter</kbd> 打开</span>
+    <span><kbd>Esc</kbd> 关闭</span>
+  </div>
 </dialog>

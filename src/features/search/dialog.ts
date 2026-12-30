@@ -1,17 +1,19 @@
 import { el } from '../../scripts/dom'
-import { matches, matchesEdition, searchQuery } from './matches'
-import { excerpt } from './excerpt'
+import { directResults, type SearchLink } from './direct'
+import { searchQuery } from './matches'
+import { excerpt, highlight } from './excerpt'
 import { search } from './engine'
-import { findPlaces } from '../campus/places'
-const dialog = el<HTMLDialogElement>('dialog')
-const input = el<HTMLInputElement>('dialog input')
 
-const results = el('dialog section')
-const status = el('dialog .search-status')
-const links = [...results.querySelectorAll('a')]
-const editions = [...el<HTMLTemplateElement>('#edition-links').content.querySelectorAll('a')]
-const campusLinks = [...el<HTMLTemplateElement>('#campus-links').content.querySelectorAll('a')]
+const dialog = el<HTMLDialogElement>('.site-search')
+const input = dialog.querySelector('input')!
+const results = dialog.querySelector('section')!
+const shortcuts = el('.search-start')
+const status = el('.search-status')
 const base = document.body.dataset.base!
+let index: SearchLink[] | undefined
+let version = 0
+let timer: number
+let openFirst = false
 
 function open() {
   dialog.showModal()
@@ -19,19 +21,41 @@ function open() {
   input.select()
   if (results.getAttribute('aria-busy') === 'true') refresh()
 }
+for (const trigger of document.querySelectorAll<HTMLElement>('#search, [data-open-search]')) {
+  trigger.hidden = false
+  trigger.onclick = open
+}
+el('[data-close-search]').onclick = () => dialog.close()
 results.onclick = (event) => {
   if (event.target instanceof Element && event.target.closest('a')) dialog.close()
 }
+dialog.onclick = (event) => {
+  if (event.target !== dialog) return
+  // 仅点击遮罩关闭，点弹窗内部的留白不会丢失输入焦点。
+  const box = dialog.getBoundingClientRect()
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+    dialog.close()
+}
+document.addEventListener('keydown', (event) => {
+  if (dialog.open || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.key.toLowerCase() !== 'k') return
+  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return
+  event.preventDefault()
+  open()
+})
 dialog.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
-  // 搜索框原生的 Esc 只会清空文字。关闭弹窗并保留查询，方便下次接着查。
+  // 搜索框原生的 Esc 只清空文字，关闭弹窗时保留查询以便下次接着查。
   if (event.key === 'Escape') {
     event.preventDefault()
     dialog.close()
     return
   }
   if (event.key === 'Enter' && event.target === input) {
-    results.querySelector('a')?.click()
+    event.preventDefault()
+    if (!input.value.trim()) return
+    const first = results.querySelector('a')
+    if (first) first.click()
+    else openFirst = results.getAttribute('aria-busy') === 'true'
     return
   }
   if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
@@ -42,69 +66,71 @@ dialog.addEventListener('keydown', (event) => {
   const step = event.key === 'ArrowDown' ? 1 : -1
   items[(current + step + items.length) % items.length].focus()
 })
-for (const trigger of document.querySelectorAll<HTMLElement>('#search, [data-open-search]')) {
-  trigger.hidden = false
-  trigger.onclick = open
-}
-el('[data-close-search]').onclick = () => dialog.close()
-document.addEventListener('keydown', (e) => {
-  if (dialog.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'k')
-    return
-  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]'))
-    return
-  e.preventDefault()
-  open()
-})
 
-let version = 0
-let timer: number
-// 关闭弹窗后停止后续批次，重新打开时仅恢复未完成的查询。
-dialog.addEventListener('close', () => {
-  if (dialog.open) return
-  clearTimeout(timer)
-  version++
-})
-input.oninput = refresh
-// 在本地同步匹配，全文索引离线时也能直接打开地点。
-function placeLinks(q: string) {
-  return findPlaces(q).map(({ id, label, name, note }) => {
-    const link = document.createElement('a')
-    link.href = base + 'campus/#' + id
-    link.textContent = label + ' / ' + name
-    if (note) {
-      const detail = document.createElement('small')
-      detail.textContent = note
-      link.append(detail)
-    }
-    return link
-  })
+function resultLink(kind: string, title: string, url: string, q: string) {
+  const link = document.createElement('a')
+  link.href = url
+  link.className = 'search-hit'
+  const label = document.createElement('span')
+  label.textContent = kind
+  const heading = document.createElement('strong')
+  heading.append(highlight(title, q))
+  link.append(label, heading)
+  return link
 }
-function refresh() {
-  const current = ++version
+
+function cancel() {
   clearTimeout(timer)
+  openFirst = false
+  version++
+}
+// 取消旧请求的展示和待执行的回车操作，避免关窗、换词或输入法选词后跳错页面。
+dialog.addEventListener('close', () => { if (!dialog.open) cancel() })
+input.onblur = () => { openFirst = false }
+input.oninput = (event) => {
+  if (event instanceof InputEvent && event.isComposing) {
+    cancel()
+    results.replaceChildren()
+    results.setAttribute('aria-busy', 'false')
+    status.textContent = ''
+  } else refresh()
+}
+input.addEventListener('compositionend', refresh)
+
+function refresh() {
+  cancel()
+  const current = version
   const q = searchQuery(input.value)
-  const direct = q ? [
-    ...editions.filter(a => matchesEdition(a.dataset.parent!, a.dataset.edition!, q)),
-    ...placeLinks(q),
-    ...[...links, ...campusLinks].filter(a => matches(a.textContent || '', q)),
-  ] : links
-  results.setAttribute('aria-busy', String(!!q))
   status.textContent = q ? '正在搜索全文…' : ''
-  results.replaceChildren(...direct)
+  results.setAttribute('aria-busy', String(!!q))
   results.scrollTop = 0
-  if (!q) return
+  if (!q) {
+    results.replaceChildren(shortcuts)
+    return
+  }
+  index ??= JSON.parse(el('[data-search-index]').textContent!) as SearchLink[]
+  const direct = directResults(index, q, base)
+  results.replaceChildren(...direct.map(({ kind, title, url, filename, note }) => {
+    const link = resultLink(kind, title, url, q)
+    if (filename) link.download = filename
+    if (note && !title.includes(note)) link.append(excerpt(note, q))
+    return link
+  }))
+
   timer = window.setTimeout(async () => {
     const stale = () => current !== version || !dialog.open
-    const result = await search(q, stale, new Set(direct.map((a) => a.getAttribute('href'))))
+    const result = await search(q, stale, new Set(direct.map(({ url }) => url)))
     if (!result || stale()) return
     const { hits, warning } = result
-    results.setAttribute('aria-busy', 'false')
     for (const h of hits.slice(0, 30)) {
-      const a = document.createElement('a')
-      a.href = base + h.path + '#' + h.anchor
-      a.textContent = h.title + (h.chapter ? ' / ' + h.chapter : '')
-      if (h.text) a.append(excerpt(h.text, q))
-      results.append(a)
+      const link = resultLink(h.chapter ? '章节' : '阅读', h.chapter || h.title, base + h.path + '#' + h.anchor, q)
+      if (h.chapter) {
+        const source = document.createElement('small')
+        source.textContent = h.title
+        link.append(source)
+      }
+      if (h.text) link.append(excerpt(h.text, q))
+      results.append(link)
     }
     const count = direct.length + Math.min(30, hits.length)
     status.textContent = `显示 ${count} 条结果`
@@ -112,17 +138,20 @@ function refresh() {
     if (warning) {
       const notice = document.createElement('p')
       notice.setAttribute('role', 'alert')
-      notice.textContent = warning
+      notice.textContent = warning + '，仍可查找校园地点、标题和附件名。'
       results.prepend(notice)
     }
-    if (!results.childElementCount && !warning) {
+    if (!count) {
       const message = document.createElement('p')
       message.className = 'empty'
       const cat = new Image(56, 56)
       cat.alt = ''
       cat.src = base + 'cat-small.webp'
-      message.append(cat, '没有匹配的资源。试试更短的关键词。')
+      message.append(cat, '没有匹配的结果。试试更短的关键词，或用空格分开多个词。')
       results.append(message)
     }
+    results.setAttribute('aria-busy', 'false')
+    if (openFirst && document.activeElement === input) results.querySelector('a')?.click()
+    openFirst = false
   }, 120)
 }
