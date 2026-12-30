@@ -3,6 +3,8 @@ import SearchField from '../search/SearchField.astro'
 import Button from '../../components/ui/Button.astro'
 import ResourceCard from './ResourceCard.astro'
 import AttachmentRow from './AttachmentRow.astro'
+import JudgeGuide from './JudgeGuide.astro'
+import { groupFiles } from '../../lib/attachments'
 import { base } from '../../lib/routes'
 import { categories } from '../../lib/courses'
 import { resourcesFor } from '../../lib/catalog'
@@ -78,8 +80,12 @@ const resources = [...posts, ...files]
           </div>
           <details class="attachments" open hidden={!files.length}>
             <summary>配套资料</summary>
-            {files.map((f) => (
-              <AttachmentRow f={f} />
+            {groupFiles(files).map(({ paper, group }) => (
+              <div class:list={['file-set', { paired: paper }]} id={paper?.id}>
+                {paper && <h3>{paper.title} <small>{paper.count} 题</small></h3>}
+                {paper?.id === 'net-judge' && <JudgeGuide />}
+                {group.map(f => <AttachmentRow f={f} />)}
+              </div>
             ))}
           </details>
         </>

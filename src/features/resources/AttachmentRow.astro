@@ -1,39 +1,42 @@
 ---
 import Button from '../../components/ui/Button.astro'
-import type { files } from '../../lib/attachments'
+import type { Attachment } from '../../lib/attachments'
 import type { Resource } from './filter'
 interface Props {
-  f: (typeof files)[number]
+  f: Attachment
 }
 const { f } = Astro.props
+const action = f.paper?.answer === f.id ? '原版答案' : '题卷'
 const resource: Omit<Resource, 'path'> = {
   id: f.id,
   title: f.name,
   tags: [],
   date: '',
-  search: [f.type, f.category].join(' '),
+  search: [f.type, f.category, f.paper?.title, f.paper && action].join(' '),
 }
 ---
 
-<div class="asset" data-reveal>
+<div class="asset">
   <a
     class="file-row"
     data-resource={JSON.stringify(resource)}
     data-category={f.category}
     href={f.url}
+    title={f.name}
+    aria-label={f.paper ? '下载' + f.category + f.paper.title + action : undefined}
     download
   >
-    <span>{f.type}</span>
+    {!f.paper && <span>{f.type}</span>}
     <div>
-      {f.name}
+      {f.paper ? action : f.name}
       <small>
-        {f.category} · {f.size} KB
+        {f.paper ? f.type : f.category}　{f.size} KB
       </small>
     </div>
     <b>↓</b>
   </a>
   {f.type === 'PDF' && (
-    <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener">
+    <Button variant="ghost" size="sm" href={f.url} target="_blank" rel="noopener" aria-label={'预览' + f.name}>
       预览
     </Button>
   )}

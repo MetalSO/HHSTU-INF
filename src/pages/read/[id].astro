@@ -4,6 +4,7 @@ import Lesson from '../../features/visualization/DemoFrame.astro'
 import { href } from '../../lib/routes'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
+import JudgeGuide from '../../features/resources/JudgeGuide.astro'
 import { posts } from '../../lib/catalog'
 import { renderPost } from '../../lib/markdown'
 import Layout from '../../layouts/Layout.astro'
@@ -70,9 +71,12 @@ const related = posts.filter(post => post.courseId === p.courseId && post.id !==
             <Button variant="primary" href={'#' + chapters[0].slug}>开始阅读 · {chapters[0].text}</Button>
           )}
           {p.downloads.length > 0 && (
-            <div class="files">
-              <h3>附件</h3>
-              {p.downloads.map((f) => <a download href={f.url}>↓ {f.name}</a>)}
+            <div class="reader-downloads">
+              {p.downloads.some(f => f.paper?.id === 'net-judge') && <JudgeGuide />}
+              <div class="files">
+                <h3>附件</h3>
+                {p.downloads.map((f) => <a download href={f.url}>↓ {f.name}</a>)}
+              </div>
             </div>
           )}
         </div>

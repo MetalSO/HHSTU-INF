@@ -23,7 +23,9 @@ import Desk from './Desk.astro'
               <a class="resource" href={p.url}><small>笔记</small>{p.title}</a>
             )}
             {files.filter(f => f.courseId === course.id).slice(0, 3).map(f =>
-              <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
+              f.paper?.id === 'net-judge'
+                ? <a class="resource" href={course.url + '#net-judge'}><small>判断题</small>下载题卷与核对答案</a>
+                : <a class="resource" href={f.url} download><small>下载</small>{f.name}</a>
             )}
             <Button variant="primary" class="all" href={course.url}>查看全部{course.title}资料</Button>
             </div>

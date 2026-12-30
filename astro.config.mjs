@@ -16,7 +16,7 @@ export default defineConfig({
       'astro:server:setup': ({ server, logger }) => {
         server.watcher.add(['content/courses', 'typst'])
         server.watcher.on('all', (_, file) => {
-          if (!file.endsWith('.typ')) return
+          if (!file.endsWith('.typ') && !file.endsWith('judgments.json')) return
           try { compileCourses() } catch (error) { logger.error(String(error)) }
         })
       },

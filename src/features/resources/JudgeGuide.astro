@@ -1,0 +1,55 @@
+---
+import Button from '../../components/ui/Button.astro'
+import answers from '../../../content/courses/computer-networks/judgments.json'
+import { href } from '../../lib/routes'
+import '../../styles/choice.css'
+---
+
+<div class="judge-guide">
+  <p><strong>判断卷与答案卷的题号不同。</strong>题卷首页误标为“选择题”。</p>
+  <details>
+    <summary>按题卷号查答案</summary>
+    <hhstu-judge>
+      <label>
+        题卷号与考点
+        <select class="choice">
+          {answers.map(({number, key, topic, verdict}) => (
+            <option value={number} data-key={key} data-verdict={verdict}>第 {number} 题　{topic}</option>
+          ))}
+        </select>
+      </label>
+      <div class="check-line">
+        <strong role="status" aria-atomic="true"></strong>
+        <Button variant="outline" size="sm" data-step="-1">上一题</Button>
+        <Button variant="outline" size="sm" data-step="1">下一题</Button>
+      </div>
+    </hhstu-judge>
+    <a href={href('read/network-exercises/') + '#判断题-60-题对照'}>查看讲义中的 60 题对照表</a>
+  </details>
+</div>
+
+<script>
+  import './judge'
+</script>
+
+<style>
+  .judge-guide {
+    background: color-mix(in srgb, #f6bd42 14%, var(--paper));
+    color: var(--fg);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  .judge-guide p { margin: 0 }
+  .judge-guide summary, .judge-guide a { padding: 0; color: var(--accent); min-height: 44px; display: flex; align-items: center; font-weight: 600 }
+  .judge-guide summary::after { content: '+'; margin-left: auto }
+  .judge-guide details[open] summary::after { content: '−' }
+  hhstu-judge:not(:defined) { display: none }
+  hhstu-judge { display: block; padding-block: 8px; border-block: 1px solid var(--line) }
+  label { display: block; font-size: 13px; color: var(--muted) }
+  select { margin: 4px 0 10px; width: 100%; padding: 0 9px; min-height: 44px }
+  .check-line { display:flex; gap:6px; align-items:center; flex-wrap:wrap }
+  .check-line strong { margin-right:auto }
+</style>

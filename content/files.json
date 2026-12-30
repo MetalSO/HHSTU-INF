@@ -11,6 +11,7 @@
   },
   {
     "id": "net-choice",
+    "paper": { "title": "选择题", "count": 108, "answer": "net-choice-key" },
     "courseId": "computer-networks",
     "file": "计算机网络/01计算机网络-选择题专项复习2026.pdf"
   },
@@ -21,6 +22,7 @@
   },
   {
     "id": "net-judge",
+    "paper": { "title": "判断题", "count": 60, "answer": "net-judge-key" },
     "courseId": "computer-networks",
     "file": "计算机网络/02计算机网络-判断题专项复习2026.pdf"
   },
@@ -31,6 +33,7 @@
   },
   {
     "id": "net-practice",
+    "paper": { "title": "综合题", "count": 19, "answer": "net-practice-key" },
     "courseId": "computer-networks",
     "file": "计算机网络/03计算机网络-综合题专项复习2026.pdf"
   },

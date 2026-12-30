@@ -89,8 +89,8 @@ body.querySelectorAll<HTMLElement>('[data-exercise]').forEach((slot, index) => {
   box.append(result)
   slot.replaceWith(box)
 })
-// Keep downloads below the introduction in both reading modes.
-const files = intro.querySelector('.files')
+// 两种阅读模式下，下载提示与附件始终紧邻，放在介绍之后。
+const files = intro.querySelector('.reader-downloads')
 if (files) intro.append(files)
 const mode = el('#mode'), bookmark = el('.bookmark'), pager = el('.pager')
 let book = (get(key + ':mode') || root.dataset.layout) === 'book'

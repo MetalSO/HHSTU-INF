@@ -29,6 +29,11 @@
 .info p { font-size: var(--text-ui); margin: 6px 0 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
 .asset { display: flex; align-items: center; gap: var(--space-md) }
 .asset:has([hidden]) { display: none }
+.file-set:not(:has(.file-row:not([hidden]))) { display: none }
+.file-set.paired { padding-block: 12px; border-top: 1px solid var(--line); scroll-margin-top: 12px }
+.file-set h3 { margin: 0; font-size: 16px }
+.file-set h3 small { margin-left: 6px; color: var(--muted); font-weight: 400 }
+.file-set .judge-guide { margin-top: 8px }
 .asset > .file-row { flex: 1; min-width: 0 }
 .recent, .saved { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; margin: 14px 0 0; color: var(--muted) }
 .recent summary, .saved summary { padding: 6px; color: var(--fg) }

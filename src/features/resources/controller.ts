@@ -1,3 +1,5 @@
+// 首页按需载入课程 HTML，不会自动执行其中的组件脚本。
+import './judge'
 import { el, decodeHash } from '../../scripts/dom'
 import { search, type Hit } from '../search/engine'
 import { readState, writeState, pageSize, type ResourceState } from './state'
