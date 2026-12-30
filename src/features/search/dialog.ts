@@ -1,5 +1,6 @@
 import { el } from '../../scripts/dom'
-import { matches } from './matches'
+import { matches, matchesEdition, searchQuery } from './matches'
+import { excerpt } from './excerpt'
 import { search } from './engine'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
@@ -7,33 +8,9 @@ const input = el<HTMLInputElement>('dialog input')
 const results = el('dialog section')
 const status = el('dialog .search-status')
 const links = [...results.querySelectorAll('a')]
+const editions = [...el<HTMLTemplateElement>('#edition-links').content.querySelectorAll('a')]
 const campusLinks = [...el<HTMLTemplateElement>('#campus-links').content.querySelectorAll('a')]
 const base = document.body.dataset.base!
-// 摘要围绕正文中实际出现的关键词展开，标题里的词可能不在正文中。
-function excerpt(text: string, query: string) {
-  const p = document.createElement('small')
-  const lower = text.toLowerCase()
-  const words = [...new Set(query.split(/\s+/))].sort((a, b) => b.length - a.length)
-  const first = Math.min(...words.map(word => lower.indexOf(word)).filter(at => at >= 0))
-  const start = Number.isFinite(first) ? Math.max(0, first - 20) : 0
-  const end = Math.min(text.length, start + 80)
-  if (start) p.append('…')
-  let plain = start
-  for (let i = start; i < end;) {
-    const word = words.find(w => lower.startsWith(w, i) && i + w.length <= end)
-    if (!word) {
-      i++
-      continue
-    }
-    const mark = document.createElement('mark')
-    mark.textContent = text.slice(i, i + word.length)
-    p.append(text.slice(plain, i), mark)
-    i += word.length
-    plain = i
-  }
-  p.append(text.slice(plain, end), end < text.length ? '…' : '')
-  return p
-}
 
 function open() {
   dialog.showModal()
@@ -46,6 +23,12 @@ results.onclick = (event) => {
 }
 dialog.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+  // 搜索框原生的 Esc 只会清空文字。关闭弹窗并保留查询，方便下次接着查。
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    dialog.close()
+    return
+  }
   if (event.key === 'Enter' && event.target === input) {
     results.querySelector('a')?.click()
     return
@@ -84,8 +67,11 @@ input.oninput = refresh
 function refresh() {
   const current = ++version
   clearTimeout(timer)
-  const q = input.value.trim().toLowerCase()
-  const direct = q ? [...links, ...campusLinks].filter((a) => matches(a.textContent || '', q)) : links
+  const q = searchQuery(input.value)
+  const direct = q ? [
+    ...editions.filter(a => matchesEdition(a.dataset.parent!, a.dataset.edition!, q)),
+    ...[...links, ...campusLinks].filter(a => matches(a.textContent || '', q)),
+  ] : links
   results.setAttribute('aria-busy', String(!!q))
   status.textContent = q ? '正在搜索全文…' : ''
   results.replaceChildren(...direct)

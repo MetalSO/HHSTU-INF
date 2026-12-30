@@ -3,15 +3,22 @@ import './dialog.css'
 import Button from '../../components/ui/Button.astro'
 import SearchField from './SearchField.astro'
 import { base } from '../../lib/routes'
-import { campusLinks, resourceLinks } from './sources'
+import { campusLinks, resourceLinks, editionLinks } from './sources'
 
 ---
 
 <template id="campus-links">
   {campusLinks.map(([path, title, hint]) => <a href={base + path}>{title} <small>{hint}</small></a>)}
 </template>
+<template id="edition-links">
+  {editionLinks.map(pdf => (
+    <a href={pdf.url} download={pdf.filename} data-parent={pdf.parent} data-edition={pdf.name + ' PDF'}>
+      {pdf.name} PDF<small>{pdf.title}</small>
+    </a>
+  ))}
+</template>
 <dialog aria-label="全站搜索">
-  <SearchField label="搜索" placeholder="搜索校园服务、文章、附件…">
+  <SearchField label="搜索" placeholder="搜校园服务、考点、速记或附件">
     <Button variant="ghost" size="sm" iconOnly data-close-search aria-label="关闭">×</Button>
   </SearchField>
   <div class="search-status" role="status"></div>

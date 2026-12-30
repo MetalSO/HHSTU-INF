@@ -1,6 +1,7 @@
 ---
 import Button from '../../components/ui/Button.astro'
 import type { Attachment } from '../../lib/attachments'
+import { posts } from '../../lib/catalog'
 import type { Resource } from './filter'
 interface Props {
   f: Attachment
@@ -10,7 +11,8 @@ const action = f.paper?.answer === f.id ? '原版答案' : '题卷'
 const resource: Omit<Resource, 'path'> = {
   id: f.id,
   title: f.name,
-  tags: [],
+  // 筛选讲义时保留它的配套原件。多篇共用的题库取各篇标签的并集。
+  tags: [...new Set(posts.filter(p => p.downloads.includes(f)).flatMap(p => p.tags))],
   date: '',
   search: [f.type, f.category, f.paper?.title, f.paper && action].join(' '),
 }

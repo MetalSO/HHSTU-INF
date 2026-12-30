@@ -1,26 +1,31 @@
 ---
 import Cover from './Cover.astro'
+import { handouts } from '../../lib/handouts'
 import type { Post } from '../../lib/catalog'
 import type { Resource } from './filter'
 interface Props {
   p: Post
 }
 const { p } = Astro.props
+const pdfs = handouts(p)
 const resource: Omit<Resource, 'path'> = {
   id: p.id,
   title: p.title,
   tags: p.tags,
   date: p.date,
   search: [p.summary, p.category, p.date].join(' '),
+  editions: pdfs.map(pdf => ({ key: pdf.key, text: pdf.name + ' PDF' })),
 }
 ---
 
-<a class="card" data-reveal data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
+<div class="resource-item">
+<a class="card" data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
   <div class="artwork">
     <Cover {...p.cover} />
   </div>
   <div class="info">
     <small>{p.category}</small>
+    <div class="chapter-hit" hidden></div>
     <h2>{p.title}</h2>
     <p>{p.summary}</p>
     <time datetime={p.date}>{p.date.replace('-', '年').replace('-', '月')}日</time>
@@ -29,3 +34,15 @@ const resource: Omit<Resource, 'path'> = {
     </b>
   </div>
 </a>
+<div class="other-hits" hidden></div>
+{pdfs.length > 0 && (
+  <div class="pdfs" role="group" aria-label={p.title + '的下载版本'}>
+    {pdfs.map(pdf =>
+      <a class="pdf-link" data-edition={pdf.key} href={pdf.url} download={pdf.filename}
+        aria-label={'下载' + pdf.name + ' PDF，' + p.title}>
+        <span aria-hidden="true">↓</span>{pdf.label}
+      </a>
+    )}
+  </div>
+)}
+</div>

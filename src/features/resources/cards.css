@@ -21,7 +21,20 @@
 }
 .label { position: absolute; top: 36%; left: 7%; color: #fff; font-size: 2cqw; letter-spacing: 0.12em }
 .label strong { display: block; font: bold 6.5cqw/1.8 'Microsoft YaHei', sans-serif; letter-spacing: 0.01em }
-.card small { position: absolute; top: 12px; left: 12px; background: var(--bg); color: var(--fg); padding: 4px 11px; border-radius: 20px; font: 11px monospace }
+.info > small { position: absolute; top: 12px; left: 12px; background: var(--bg); color: var(--fg); padding: 4px 11px; border-radius: 20px; font: 11px monospace }
+.resource-item { min-width: 0 }
+/* 首页第一次搜索时先装入全部资源，查询完成前不闪现尚未过滤的结果。 */
+.collection[aria-busy="true"] { visibility: hidden }
+.pdfs { display: flex; flex-wrap: wrap; gap: 0 14px }
+.pdf-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); gap: 4px; font-size: 14px; font-weight: 600 }
+.pdf-link:hover { text-decoration: underline; text-underline-offset: 4px }
+.searching .artwork, .searching .info > small, .chapter-hit:not([hidden]) ~ p { display: none }
+.chapter-hit { grid-column: 1 / -1 }
+.chapter-hit strong, .other-hits strong { color: var(--accent); display: block }
+.other-hits a { display: block; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.other-hits a:hover strong { text-decoration: underline }
+.chapter-hit small, .other-hits small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
+.resource-item mark { color: inherit; background: color-mix(in srgb, var(--accent) 18%, transparent) }
 .info { flex: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 18px 20px }
 .info h2, .info p { grid-column: 1 / -1; align-self: start }
 .info b { color: var(--accent); line-height: 1 }

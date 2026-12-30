@@ -6,6 +6,8 @@ import { readState, writeState, pageSize, type ResourceState } from './state'
 
 import { loadCollection, readCollection } from './collection'
 import { filterResources } from './filter'
+import { searchQuery } from '../search/matches'
+import { showArticle } from './results'
 
 const site = document.body.dataset.base!
 const base = site + 'resources/'
@@ -44,17 +46,22 @@ function persist() {
 let hits: Hit[] = []
 let warning = ''
 function render() {
-  const { articles, visible, anchors, count, page, pages, start, end } = filterResources(
+  const { articles, visible, anchors, editions, count, page, pages, start, end } = filterResources(
     items,
     state,
     hits,
   )
   state.page = page
-  el('.grid').replaceChildren(...articles.map((a) => nodes.get(a.id)!))
+  el('.grid').replaceChildren(...articles.map((a) => nodes.get(a.id)!.closest('.resource-item')!))
+  const q = searchQuery(state.q)
   for (const item of items) {
     const node = nodes.get(item.id)!
     node.hidden = !visible.has(item.id)
-    if (item.date) node.href = site + item.path + (anchors.get(item.path) ?? '')
+    if (item.date) {
+      node.closest<HTMLElement>('.resource-item')!.hidden = node.hidden
+      if (!node.hidden) showArticle(node, site + item.path, anchors.get(item.path) ?? '',
+        hits.filter(h => h.path === item.path), q, editions.get(item.id))
+    }
   }
   el('.grid').hidden = !collection.querySelector('.card:not([hidden])')
   el('.attachments').hidden = !collection.querySelector('.file-row:not([hidden])')
@@ -77,7 +84,8 @@ function update(change: Partial<ResourceState>, delay = 0) {
   clearTimeout(timer)
   state = { ...state, page: 1, ...change }
   persist()
-  const q = state.q.trim().toLowerCase()
+  const q = searchQuery(state.q)
+  collection.classList.toggle('searching', !!q)
   const browsing = Boolean(course || q || state.tag)
   if (categories) categories.hidden = browsing
   el('.results').hidden = !browsing
@@ -91,6 +99,7 @@ function update(change: Partial<ResourceState>, delay = 0) {
     output.textContent = ''
     return
   }
+  if (q) output.textContent = '搜索中…'
   busy(true)
   async function run() {
     try {

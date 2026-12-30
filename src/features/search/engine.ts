@@ -6,6 +6,7 @@ type Result = { data: () => Promise<{ meta: Hit }> }
 export async function search(q: string, stale: () => boolean, direct?: Set<string | null>) {
   const hits: Hit[] = []
   let failed = false
+  // 共享的课名、文章名和标签会出现在每章索引里，不能把它们误报成整本逐章命中。
   function relevant(h: Hit) {
     if (!h.chapter) return !direct?.has(base + h.path)
     return (
@@ -47,7 +48,7 @@ export async function search(q: string, stale: () => boolean, direct?: Set<strin
           const h = item.value
           if (
             matches([h.title, h.category, h.tags, h.chapter, h.text].join(' '), q) &&
-            (!direct || relevant(h))
+            relevant(h)
           )
             hits.push(h)
         }
