@@ -1,3 +1,4 @@
+import { readingBar } from './reading-bar'
 import { mountLessons } from '../visualization/player'
 import { el, decodeHash, modified } from '../../scripts/dom'
 import { get, list, save, saveSetting, warnStorage } from '../../scripts/storage'
@@ -31,8 +32,7 @@ function syncResume() {
 syncResume()
 const generation = get(resetKey)
 recentIds(new Set(root.dataset.published!.split(',')), root.dataset.id)
-const menu = el<HTMLDetailsElement>('aside details')
-const mobile = matchMedia('(max-width:800px)')
+const bar = readingBar(links)
 const body = el('.body')
 const intro = el('#intro')
 const pages = [intro]
@@ -103,6 +103,7 @@ function renderMarks(i: number) {
   const marked = saved.has(ids[i])
   bookmark.setAttribute('aria-pressed', String(marked))
   bookmark.textContent = marked ? '已加书签' : '书签'
+  bookmark.title = marked ? '移除本章书签' : '为本章添加书签'
   if (pending.has(ids[i])) {
     const hint = document.createElement('span')
     hint.className = 'temporary'
@@ -133,8 +134,7 @@ function select(i: number) {
     resume.href = '#' + ids[i]
     resume.hidden = false
   }
-  const toc = el('.toc')
-  toc.scrollTop = links[i].offsetTop - toc.clientHeight / 2
+  bar.select(i)
 }
 let requested = -1
 function read() {
@@ -148,7 +148,7 @@ function read() {
   select(index)
   pages.forEach((p, n) => (p.hidden = book && n !== index))
   mode.textContent = book ? '连续阅读' : '分章阅读'
-  menu.open = !mobile.matches
+  mode.title = book ? '切换到连续阅读' : '切换到分章阅读'
   pager.hidden = !book || !index
   const [prev, , next] = pager.querySelectorAll('a')
   prev.textContent = index === 1 ? '← 介绍' : '← 上一章'
@@ -156,7 +156,7 @@ function read() {
   next.hidden = index === ids.length - 1
   if (next.hidden) next.removeAttribute('href')
   else next.href = '#' + ids[index + 1]
-  if (target) target.scrollIntoView()
+  bar.navigate(target)
   progress()
 }
 bookmark.onclick = () => {
@@ -192,7 +192,7 @@ function progress() {
   const height = document.documentElement.scrollHeight - innerHeight
   progressBar.style.transform = 'scaleX(' + scrollY / Math.max(1, height) + ')'
   if (!book) {
-    const top = mobile.matches ? 225 : 165
+    const top = bar.line()
     const bottom = height > 0 && scrollY >= height - 1
     // A short chapter near the end cannot always scroll to the reading line.
     if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return
@@ -225,7 +225,6 @@ spacing.onclick = () => {
   saveSetting('spacing', article.style.lineHeight)
 }
 el('.tools').hidden = false
-mobile.onchange = () => (menu.open = !mobile.matches)
 // Clicking the current fragment does not dispatch hashchange.
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || modified(event)) return

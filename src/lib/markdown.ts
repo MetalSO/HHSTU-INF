@@ -1,7 +1,7 @@
 import { render } from 'astro:content'
 import type { Post } from './catalog'
 
-export async function renderPost({ entry, legacyChapters, topics }: Post) {
+export async function renderPost({ entry, legacyChapters, topics, handout }: Post) {
   const { Content, headings, remarkPluginFrontmatter } = await render(entry)
   const titles = headings.filter((h) => h.depth === 2)
   // 目录只编一次号。教材章号、译文步骤沿用作者的编号，正文和锚点不变。
@@ -27,7 +27,14 @@ export async function renderPost({ entry, legacyChapters, topics }: Post) {
   )
     throw Error('Invalid search chapters: ' + entry.id)
   const exerciseCount: number = remarkPluginFrontmatter.exercises?.length ?? 0
-  return { Content, chapters, sections, demos: remarkPluginFrontmatter.demos, exerciseCount }
+  // 课程目录与正文页展示同一份统计，章节、图解和题目均来自实际内容。
+  const demos = remarkPluginFrontmatter.demos
+  const stats = [
+    chapters.length + (handout ? ' 章' : ' 节'),
+    demos.length && demos.length + ' 个图解',
+    exerciseCount && exerciseCount + ' 道随堂题',
+  ].filter(Boolean).join(' · ')
+  return { Content, chapters, sections, demos, exerciseCount, stats }
 }
 
 export async function libraryEntry(p: Post) {

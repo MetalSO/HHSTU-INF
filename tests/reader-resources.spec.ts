@@ -141,3 +141,67 @@ test('六类内容沿用相同布局并在无结果时就地清空筛选', async
   await expect(page.locator('.card:visible')).toHaveCount(2)
   await expect(page.locator('#resource-query')).toBeFocused()
 })
+
+// 固定阅读栏须同时满足窄屏触控、深链接定位和目录键盘操作。
+test('小屏阅读只固定一行，回看导航后跳章仍露出完整标题', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('read/network-review/#cidr')
+  const bar = page.locator('.reader-bar')
+  const menu = bar.locator('summary')
+  const toc = bar.locator('.toc')
+  await expect(page.locator('#cidr')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('header')).not.toBeInViewport()
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(60)
+  for (const button of await bar.locator('summary, button').all()) {
+    const box = (await button.boundingBox())!
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  }
+  await menu.click()
+  await expect(toc.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(toc).toBeHidden()
+  await expect(menu).toBeFocused()
+  await page.mouse.move(140, 440)
+  await page.mouse.wheel(0, 650)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(650)
+  await page.mouse.wheel(0, -130)
+  await expect(page.locator('header')).toBeInViewport({ ratio: 1 })
+  await menu.click()
+  await toc.locator('a[href="#delay"]').click()
+  await expect(toc).toBeHidden()
+  await expect(page).toHaveURL(/#delay$/)
+  await expect(page.locator('header')).not.toBeInViewport()
+  await expect(page.locator('#delay')).toBeInViewport({ ratio: 1 })
+  const box = (await bar.boundingBox())!
+  expect((await page.locator('#delay').boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height)
+  await expect(page.locator('.toc [aria-current=page]')).toHaveAttribute('href', '#delay')
+})
+
+test('阅读目录保留原有章号，译文步骤和教材章节只编号一次', async ({ page }) => {
+  for (const [slug, chapter, name] of [
+    ['network-review', 'cidr', '11 IP 地址、子网与最长前缀匹配'],
+    ['agent-practice', 'instructions', '1. 像给新同事交代工作一样写任务说明'],
+    ['final-review', 'chapter-one', '第一章 毛泽东思想及其历史地位'],
+  ]) {
+    await page.goto('read/' + slug + '/#' + chapter)
+    const current = page.locator('.toc [aria-current="page"]')
+    await expect(current).toHaveAttribute('href', '#' + chapter)
+    await expect(current).toHaveText(name)
+    await expect(page.locator('.book .return')).toHaveCount(1)
+    await expect(page.locator('.now-reading')).toBeVisible()
+  }
+})
+
+test('哈夫曼树在短屏上能同时看清标题、图和播放键', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('read/structure-trees/#huffman')
+  await expect(page.locator('.mini-title')).toHaveText('哈夫曼树与编码')
+  const figure = page.locator('.body [data-lesson]').filter({ hasText: '哈夫曼树 · 每次合并两个最小权值' }).first()
+  await figure.evaluate(el => el.scrollIntoView({ block: 'start' }))
+  const toolbar = (await page.locator('.reader-bar').boundingBox())!
+  expect(toolbar.height).toBeLessThanOrEqual(60)
+  expect((await figure.locator('figcaption').boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height)
+  await expect(figure.locator('svg').first()).toBeInViewport({ ratio: 1 })
+  await expect(figure.locator('.actions').getByText('播放')).toBeInViewport({ ratio: 1 })
+})

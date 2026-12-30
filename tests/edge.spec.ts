@@ -203,8 +203,12 @@ test('storage warning leaves narrow chapter visible', async ({ page }) => {
   await page.goto('read/agent-practice/#skills')
   await expect(page.locator('.storage-warning')).toContainText('进度')
   await expect(page.locator('.resume')).toBeHidden()
+  // 吸顶工具获得焦点不应滚向上一章，尤其不能在错误章节保存书签。
+  const before = await page.evaluate(() => scrollY)
   await page.click('.bookmark')
   await expect(page.locator('.storage-warning')).toContainText('书签')
+  await expect(page.locator('.toc a.marked')).toHaveAttribute('href', '#skills')
+  expect(await page.evaluate(() => scrollY)).toBe(before)
   const toolbar = (await page.locator('.tools').boundingBox())!
   expect((await page.locator('#skills').boundingBox())!.y).toBeGreaterThanOrEqual(
     toolbar.y + toolbar.height,

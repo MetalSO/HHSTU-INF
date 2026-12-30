@@ -1,6 +1,7 @@
 ---
 import '../../features/reader/reader.css'
 import Lesson from '../../features/visualization/DemoFrame.astro'
+import { groupFiles } from '../../lib/attachments'
 import { handouts } from '../../lib/handouts'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
@@ -13,71 +14,88 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props
 const [full, ...editions] = handouts(p)
-const { Content, chapters, demos } = await renderPost(p)
+const { Content, chapters, demos, stats } = await renderPost(p)
 const related = posts.filter(post => post.courseId === p.courseId && post.id !== p.id)
+// 课名与副标题分行时保留词组完整，不在手机上把“选择题”等词从中间拆开。
+const [title, ...rest] = p.title.split('｜')
+const subtitle = rest.join('｜')
 ---
 
 <Layout {...p}>
   <div class="progress"></div>
-  <div class="wrap book">
-    <a class="return" href={p.course.url}>← 返回{p.category}</a>
-    <span>{p.category} · {chapters.length} 章</span>
-    {full && <Button class="handout" variant="ghost" size="sm" href={full.url} download={full.filename}>下载讲义 PDF</Button>}
-    <h1>{p.title}</h1>
-    {related.length > 0 && (
-      <div class="related" role="navigation" aria-label="同分类文章">
-        <span>切换文章</span>
-        {related.map(post => (
-          <Button size="sm" variant="outline" href={post.url}>
-            <span>{post.title}</span><span aria-hidden="true">→</span>
-          </Button>
-        ))}
+  <div class="book-head" style={'--ink:' + p.course.color}>
+    <div class="wrap book">
+      <div class="book-meta">
+        <a class="return" href={p.course.url}>← 返回{p.category}</a>
+        <span>{stats}</span>
       </div>
-    )}
-  </div>
-  <div class="wrap reader" data-id={p.id} data-published={posts.map(post => post.id).join(",")} data-layout={p.layout} data-legacy={p.legacy} data-map={p.legacyChapters.join(',')}>
-    <aside>
-      <details open>
-        <summary>书籍目录</summary>
-        <div class="toc">
-          <a href="#intro">介绍</a>
-          {chapters.map((h, i) => (
-            <a href={'#' + h.slug}>
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              {h.text}
-            </a>
-          ))}
-        </div>
-      </details>
-    </aside>
-    <article>
-      <div class="paper">
-        <div class="tools" role="group" aria-label="阅读设置" hidden>
-          <Button variant="ghost" size="sm" class="bookmark" aria-pressed="false">书签</Button>
-          <Button variant="ghost" size="sm" id="mode"></Button>
-          <Button variant="ghost" size="sm" id="minus" aria-label="缩小字号">A−</Button>
-          <Button variant="ghost" size="sm" id="plus" aria-label="放大字号">A+</Button>
-          <Button variant="ghost" size="sm" id="spacing" aria-pressed="false">行距</Button>
-        </div>
-        <div id="intro">
+      <h1>{title}{subtitle && <span><b>｜</b>{subtitle}</span>}</h1>
+      {full && (
+        <div class="book-pdfs">
+          <a class="handout" href={full.url} download={full.filename}>
+            <span aria-hidden="true">↓</span> 下载讲义 PDF
+          </a>
           {editions.length > 0 && (
             <div class="editions" aria-label="分版讲义" role="group">
               {editions.map(({url, filename, name}) => (
-                <Button variant="outline" size="sm" href={url} download={filename}>{name} PDF</Button>
+                <a href={url} download={filename}>{name} PDF</a>
               ))}
             </div>
           )}
-          <a class="resume" hidden>继续上次阅读</a>
-          {chapters.length > 0 && (
-            <Button variant="primary" href={'#' + chapters[0].slug}>开始阅读 · {chapters[0].text}</Button>
-          )}
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="wrap reader" data-id={p.id} data-published={posts.map(post => post.id).join(",")} data-layout={p.layout} data-legacy={p.legacy} data-map={p.legacyChapters.join(',')}>
+    <div class="reader-bar">
+      <aside>
+        <details open>
+          <summary>
+            <span>目录</span>
+            <small class="chapter-count"></small>
+            <span class="mini-title" aria-hidden="true"></span>
+          </summary>
+          <div class="toc" role="navigation" aria-label="章节目录">
+            <a href="#intro">介绍</a>
+            {chapters.map(({ number, label, slug }) => (
+              <a href={'#' + slug} data-label={label}>
+                {number && <span>{number}</span>}
+                {label}
+              </a>
+            ))}
+          </div>
+        </details>
+      </aside>
+      <div class="tools" role="group" aria-label="阅读设置" hidden>
+        <span class="now-reading"></span>
+        <Button variant="ghost" size="sm" class="bookmark" aria-pressed="false">书签</Button>
+        <Button variant="ghost" size="sm" id="mode"></Button>
+        <Button variant="ghost" size="sm" id="minus" aria-label="缩小字号">A−</Button>
+        <Button variant="ghost" size="sm" id="plus" aria-label="放大字号">A+</Button>
+        <Button variant="ghost" size="sm" id="spacing" aria-pressed="false">行距</Button>
+      </div>
+    </div>
+    <article>
+      <div class="paper">
+        <div id="intro">
+          <div class="read-start">
+            <a class="resume" hidden>继续上次阅读</a>
+            {chapters.length > 0 && (
+              <Button variant="primary" href={'#' + chapters[0].slug}>开始阅读 · {chapters[0].label}</Button>
+            )}
+          </div>
           {p.downloads.length > 0 && (
             <div class="reader-downloads">
-              {p.downloads.some(f => f.paper?.id === 'net-judge') && <JudgeGuide />}
-              <div class="files">
-                <h3>附件</h3>
-                {p.downloads.map((f) => <a download href={f.url}>↓ {f.name}</a>)}
-              </div>
+              <h3>配套资料</h3>
+              {groupFiles(p.downloads).map(({ paper, group }) => (
+                <div class="download-set">
+                  {paper && <h4>{paper.title} <small>{paper.count} 题</small></h4>}
+                  {paper?.id === 'net-judge' && <JudgeGuide />}
+                  <div class="files">
+                    {group.map((f) => <a download href={f.url}>↓ {f.name}</a>)}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -88,6 +106,14 @@ const related = posts.filter(post => post.courseId === p.courseId && post.id !==
           <a href="#intro">介绍</a>
           <a>下一章 →</a>
         </div>
+        {related.length > 0 && (
+          <div class="related" role="navigation" aria-label="同分类文章">
+            <span>同课阅读</span>
+            {related.map(post => (
+              <a href={post.url}>{post.title} <span aria-hidden="true">→</span></a>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   </div>

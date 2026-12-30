@@ -10,12 +10,7 @@ interface Props {
   single: boolean
 }
 const { p, single } = Astro.props
-const { chapters, demos, exerciseCount } = await renderPost(p)
-const stats = [
-  chapters.length + (p.handout ? ' 章' : ' 节'),
-  demos.length && demos.length + ' 个图解',
-  exerciseCount && exerciseCount + ' 道随堂题',
-].filter(Boolean).join(' · ')
+const { chapters, stats } = await renderPost(p)
 const pdfs = handouts(p)
 const resource: Omit<Resource, 'path'> = {
   id: p.id,
