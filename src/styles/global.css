@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './navigation.css';
 :root {scroll-padding-top:100px}
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 Arial, 'Microsoft YaHei', sans-serif }
@@ -6,25 +7,9 @@ a { color: inherit; text-decoration: none; cursor: pointer }
 input { background: none; font: inherit; border: 0; color: inherit }
 a:where(:not(.btn)):hover, .active, em, i, article a:where(:not(.btn)) { color: var(--accent) }
 .wrap, nav { width: min(1184px, 90%); margin: auto }
-header { position: fixed; top: 12px; z-index: 5; width: 100% }
-nav, .start, .tabs, .end { display: flex; align-items: center; justify-content: space-between; gap: 20px }
-nav { height: 64px; padding: 0 20px; font-size: var(--text-ui); transition: 0.4s; border: 1px solid transparent; border-radius: 32px; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(16px) }
-.compact nav { width: min(1040px, 92%); background: color-mix(in srgb, var(--paper) 85%, transparent); backdrop-filter: blur(18px); border-color: var(--line); box-shadow: 0 8px 28px #0001; height: 56px }
-.site-cat { border-radius: 50%; background: color-mix(in srgb, var(--accent) 10%, transparent) }
 .empty img { display: block; margin: 0 auto var(--space-md); border-bottom: 2px solid var(--accent) }
 .dark :is(.site-cat, .empty img) { filter: brightness(0) invert(1) }
-.logo { display: flex; align-items: center; gap: 9px; font: bold 26px Arial; letter-spacing: -1.6px }
 kbd { font-size: 11px; border: 1px solid var(--line); padding: 0 4px; border-radius: 4px }
-.tabs { gap: 26px; position: absolute; left: 50%; transform: translateX(-50%) }
-.tabs a { position: relative }
-.tabs a::after { content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); background: currentColor; width: 0; height: 2px; border-radius: 5px }
-.tabs .active::after { width: 5px; height: 5px }
-@media (hover: hover) { .tabs a:hover::after { width: 100%; height: 2px } }
-@media (prefers-reduced-motion: no-preference) {
-  .tabs a, .logo { transition: color 180ms, transform 180ms ease-out }
-  .tabs a::after { transition: width 220ms ease-out, height 160ms }
-  @media (hover: hover) { .tabs a:hover, .logo:hover { transform: translateY(-2px) } }
-}
 .hero { overflow: hidden; position: relative; background: radial-gradient(ellipse 38% 145% at 73% 76%, color-mix(in srgb, var(--accent) 23%, transparent), transparent), radial-gradient(ellipse 30% 88% at 14% 89%, color-mix(in srgb, var(--accent) 12%, transparent), transparent) }
 .hero:before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(var(--line) 1px, transparent 1px); background-size: 64px 64px; opacity: 0.4; mask-image: linear-gradient(black, transparent) }
 .hero .wrap { padding: 108px 0 34px; position: relative; border-bottom: 1px solid var(--line); isolation: isolate }
@@ -53,26 +38,15 @@ summary { display: flex; align-items: center; gap: var(--space-sm); font-size: v
 summary { padding: 8px 12px }
 @media (max-width: 800px) {
   :root { --touch-min: var(--touch); }
-  .tabs a, .logo, summary, .toc a, .pager a, .resume { min-height: var(--touch); display: flex; align-items: center }
-  .tabs a::after { bottom: 2px }
+  summary, .toc a, .pager a, .resume { min-height: var(--touch); display: flex; align-items: center }
   summary:after { content: '⌄'; margin-left: auto }
   details[open] summary:after { content: '⌃' }
-  nav, .start, .end, .tabs { gap: 10px; padding: 0 }
-  .tabs { position: static; transform: none }
-  #search span, kbd, nav .github { display: none }
-  #search { width: var(--touch); border: none; padding: 3px }
-  .site-cat { width: 28px; height: 28px }
-  .logo { gap: 5px; font-size: 19px }
-  nav { font-size: var(--text-sm); justify-content: space-evenly }
+  kbd { display: none }
   .hero .wrap { padding: 96px 0 34px }
   .hero h1 { font-size: clamp(30px, 9vw, 46px) }
   .hero p { font-size: var(--text-ui) }
 }
 .storage-warning { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; background: var(--paper); border: 1px solid var(--line); padding: 8px 12px; border-radius: var(--radius-sm); width: max-content; max-width: 95vw; pointer-events: none }
-.tabs { max-width: 48%; overflow: auto; white-space: nowrap; padding-block: 8px }
-@media (max-width: 800px) {
-  .tabs { max-width: none; font-size: clamp(12px, 3.5vw, 14px); gap: clamp(5px, 2vw, 10px) }
-}
 @media print {
   header, aside, .return, .tools, .pager, .progress, .cover, .resume, .water, .terminal { display: none !important }
   .reader, .body section[hidden], #intro[hidden] { display: block !important }
@@ -82,36 +56,6 @@ summary { padding: 8px 12px }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 dialog a:focus-visible, .toc a:focus-visible { outline-offset: -2px }
 .empty { margin-top:32px; text-align: center; padding: 36px 0; color: var(--muted) }
-@media (prefers-reduced-motion: reduce) {
-  nav { transition: none }
-}
-@media (min-width: 801px) and (max-width: 980px) {
-  .tabs { gap: 12px }
-  #search span, #search kbd { display: none }
-}
-@media (max-width: 430px) {
-  .tabs { gap: 7px; white-space: nowrap }
-  nav, .compact nav { width: 97%; font-size: 12px }
-  nav, .start { gap: 4px }
-  .logo { font-size: 16px }
-}
-@media (max-width: 400px) { .site-cat { width: 30px; height: 30px } }
-@media (min-width: 801px) and (max-width: 1100px) {
-  .tabs { gap: 12px }
-  #search span, #search kbd { display: none }
-  .start { gap: var(--space-sm) }
-}
 @media (max-width: 600px) {
-  header { top: 4px }
-  nav, .compact nav { flex-wrap: wrap; justify-content: space-between; padding: 0 12px; height: 90px; gap: 0; border-radius: 18px }
-  .tabs { order: 3; width: 100%; padding: 0; gap: 0 }
-  .tabs a { justify-content: center; flex: 1 0 auto }
   .hero .wrap { padding-top: 110px }
-}
-@media (min-width: 801px) and (max-width: 980px) {
-  .logo { font-size: 19px; gap: 5px }
-  .tabs { gap: 9px; font-size: var(--text-sm) }
-  .end { gap: var(--space-sm) }
-  .github { padding: 7px 10px }
-  nav { padding: 0 10px }
 }

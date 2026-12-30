@@ -27,16 +27,20 @@ const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWit
     <link rel="icon" type="image/webp" href={base + 'cat-small.webp'} />
     <link rel="alternate" type="application/rss+xml" title="HHSTU" href={base + 'rss.xml'} />
     <script is:inline>
-      try {
-        document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark')
-      } catch {}
+      // 首次访问跟随系统，在正文绘制前确定主题，避免暗色页面闪白。
+      {
+        let preferred
+        try { preferred = localStorage.getItem('theme') } catch {}
+        const dark = preferred === 'dark' || (preferred !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      }
     </script>
     <title>{title} · HHSTU</title>
   </head>
   <body data-base={base}>
     <a class="skip" href="#main">跳到主要内容</a>
     <header>
-      <nav>
+      <nav aria-label="主导航">
         <div class="start">
           <a class="logo" href={base} aria-label="HHSTU 首页" title="跟小黑猫回首页">
             <img class="site-cat" src={base + 'cat-small.webp'} width="34" height="34" alt="" />
@@ -54,7 +58,15 @@ const current = ['read/','resources/'].some(prefix=>Astro.url.pathname.startsWit
           ))}
         </div>
         <div class="end">
-          <Button variant="ghost" size="sm" iconOnly id="theme" hidden aria-label="切换明暗主题">☼</Button>
+          <Button variant="ghost" size="sm" iconOnly id="theme" hidden aria-label="切换明暗主题">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.5" />
+                <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/>
+              </g>
+              <path class="moon" d="M20.8 14.5A9.2 9.2 0 0 1 9.5 3.2a9.2 9.2 0 1 0 11.3 11.3Z"/>
+            </svg>
+          </Button>
           <Button variant="contrast" class="github" href="https://github.com/MetalSO/HHSTU-INF">GitHub ↗</Button>
         </div>
       </nav>

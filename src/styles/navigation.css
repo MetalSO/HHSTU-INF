@@ -1,0 +1,105 @@
+/* 导航和阅读栏共用顶部空间，缩小导航时保留链接的可点击高度。 */
+header { position: fixed; top: 12px; z-index: 5; width: 100% }
+header nav, .start, .tabs, .end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+header nav {
+  height: 64px;
+  padding-inline: 20px;
+  font-size: var(--text-ui);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(16px);
+}
+.compact nav {
+  width: min(1040px, 92%);
+  height: 56px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(18px);
+  border-color: var(--line);
+  box-shadow: 0 8px 28px #0001;
+}
+.logo, .tabs a { display: flex; align-items: center; min-height: var(--touch) }
+.logo { gap: 9px; font: bold 26px Arial, sans-serif; letter-spacing: -1.6px }
+.site-cat { border-radius: 50%; background: color-mix(in srgb, var(--accent) 10%, transparent) }
+#theme[aria-pressed=false] .moon, #theme[aria-pressed=true] .sun { display: none }
+@media (scripting: enabled) {
+  /* 等待站点交互就绪时，仅保留操作区的布局空间。 */
+  header .btn[hidden] { display: inline-flex !important; visibility: hidden }
+}
+
+.tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 26px;
+  max-width: 48%;
+  white-space: nowrap;
+  overflow: auto;
+}
+.tabs a { position: relative; justify-content: center }
+.tabs a:focus-visible { outline-offset: -2px; border-radius: 4px }
+.tabs a::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: currentColor;
+  width: 0;
+  height: 2px;
+  border-radius: 5px;
+}
+.tabs .active::after { width: 5px; height: 5px }
+@media (hover: hover) { .tabs a:hover::after { width: 100%; height: 2px } }
+@media (prefers-reduced-motion: no-preference) {
+  header nav { transition: width .4s, height .4s, background-color .4s, box-shadow .4s, border-color .4s }
+  .tabs a, .logo { transition: color 180ms, transform 180ms ease-out }
+  .tabs a::after { transition: width 220ms ease-out, height 160ms }
+  @media (hover: hover) { .tabs a:hover, .logo:hover { transform: translateY(-2px) } }
+}
+
+/* 先收起快捷键，再让导航回到正常文档流，避免中等宽度时左右两端相撞。 */
+@media (max-width: 1100px) {
+  .tabs { gap: 12px }
+  .start, .end { gap: var(--space-sm) }
+  #search span, #search kbd { display: none }
+}
+@media (max-width: 980px) {
+  header nav { padding-inline: 10px }
+  .logo { font-size: 19px; gap: 5px; letter-spacing: -1px }
+  .tabs { gap: 9px; font-size: var(--text-sm) }
+  nav .github { padding: 7px 10px }
+}
+@media (max-width: 800px) {
+  header nav { gap: 6px; padding-inline: 4px }
+  nav .github { display: none }
+  .tabs { position: static; transform: none; max-width: none; gap: clamp(6px, 1.2vw, 10px) }
+  .start { gap: 4px }
+  .site-cat { width: 30px; height: 30px }
+  #search { width: var(--touch); border-color: transparent; padding: 3px }
+}
+@media (max-width: 600px) {
+  header { top: 4px }
+  header nav, .compact nav {
+    width: min(97%, 100% - 10px);
+    height: 90px;
+    padding-inline: clamp(7px, 2.5vw, 14px);
+    border-radius: 18px;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .start { flex: 1; gap: 6px }
+  #search { width: auto; padding-inline: 10px }
+  #search span { display: inline }
+  .tabs { order: 3; width: 100%; gap: 0; font-size: clamp(12px, 3.5vw, 14px) }
+  .tabs a { flex: 1 0 auto; min-width: var(--touch) }
+}
+@media (max-width: 350px) {
+  header nav, .compact nav { padding-inline: 4px }
+  .tabs a { letter-spacing: -.02em }
+}

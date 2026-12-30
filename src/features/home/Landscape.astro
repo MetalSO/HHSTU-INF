@@ -99,8 +99,8 @@ import Moonlight from './Moonlight.astro'
   }
   span { display: none; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); background: white; color: #145c48; border-radius: 18px 18px 18px 2px; padding: 6px 10px; white-space: nowrap; font-weight: bold }
   [aria-pressed=true] span { display: block }
-  @media (min-width: 761px) {
-    /* Crop the artwork and its interactive cat together inside the right three quarters. */
+  @media (min-width: 601px) and (orientation: landscape), (min-width: 1025px) {
+    /* 宽屏把插画与摸猫区域一起裁到右侧四分之三。 */
     .panorama {
       left: 25%;
       overflow: clip;
@@ -112,9 +112,14 @@ import Moonlight from './Moonlight.astro'
       background: linear-gradient(#081f28ed 0, #081f28bb 52px, transparent 80px), linear-gradient(90deg, #092522ed, transparent 43%);
     }
   }
-  @media (max-width: 760px) {
-    .landscape { width: clamp(100%, 98cqh, 186%) }
-    .panorama::after { background: linear-gradient(#fafff7bf, transparent 96px) }
-    :global(.dark) .panorama::after { background: linear-gradient(#092522, #092522ed 42%, transparent 54%) }
+  @media (max-width: 600px), (max-width: 1024px) and (orientation: portrait) {
+    /* 按可用高度等比缩放，至少露出完整宽度，超长屏限制裁切量。 */
+    .panorama {
+      position: relative;
+      order: 2;
+      flex: 1 0 max(calc(100vw * 941 / 1672), 42svh);
+      background: transparent;
+    }
+    .landscape { width: clamp(100%, calc(100cqh * 1672 / 941), 186%) }
   }
 </style>
