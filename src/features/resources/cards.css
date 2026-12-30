@@ -34,7 +34,8 @@
 .pdf-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; font-weight: 600 }
 .pdf-link span { font-size: 17px }
 .pdf-link:hover { text-decoration: underline; text-underline-offset: 4px }
-.edition-match .pdfs { background: color-mix(in srgb, var(--accent) 6%, transparent) }
+.edition-match .pdf-link { padding-inline: 4px }
+.edition-match .pdf-link:hover { background: color-mix(in srgb, var(--accent) 6%, transparent) }
 
 .chapter-index { border-top: 1px solid var(--line) }
 .chapter-index summary, .attachments > summary { padding: 0; min-height: 48px; font-weight: 600 }
@@ -49,9 +50,10 @@
 .chapter-index a::after { content: '›'; color: var(--muted); margin-left: auto; font-size: 17px }
 
 /* 正文匹配到章节时以标题和原文片段替换摘要。 */
-.searching .artwork, .searching .chapter-index, .chapter-hit:not([hidden]) ~ p, .chapter-hit:not([hidden]) ~ .read-line { display: none }
-.chapter-hit { margin-top: 8px }
-.chapter-hit strong, .other-hits strong { color: var(--accent); display: block }
+.searching .artwork, .searching .chapter-index, .chapter-hit:not([hidden]) ~ *, .edition-match :is(.info p, .read-line) { display: none }
+.chapter-hit h3, .other-hits strong { color: var(--accent); display: block }
+.chapter-hit span { font-size: 13px; color: var(--muted) }
+.other-hits summary { color: var(--accent); min-height: 44px; border-top: 1px solid var(--line); padding-inline: 0 }
 .other-hits a { display: block; padding: 12px 0; border-top: 1px solid var(--line) }
 .other-hits a:hover strong { text-decoration: underline }
 .chapter-hit small, .other-hits small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
@@ -90,6 +92,8 @@
   .shelf .card { padding: 15px 0 10px; gap: 10px }
   .artwork { display: none }
   .info h3 { font-size: 17px }
+  .info h3 .subtitle { display: block; font-size: 15px; font-weight: 500 }
+  .info h3 .subtitle b { display: none }
   .read-line { font-size: 12px; margin-top: 6px; gap: 4px }
   .pdfs { gap: 0 14px; padding: 0 }
   .pdf-link { font-size: 13px; gap: 3px }
@@ -98,14 +102,14 @@
 @container (max-width: 355px) {
   .paired .asset { display: block; padding: 0 8px }
   .paired .file-row { padding: 6px 0 }
-  .paired .btn { width: 100%; border-radius: 0; border-top-color: var(--line); min-height: 44px }
+  .paired .asset > .btn { width: 100%; border-radius: 0; border-top-color: var(--line); min-height: 44px }
 }
 @media (min-width: 961px) {
   .collection:has(.grid:not([hidden])):has(.attachments:not([hidden])) { grid-template-columns: minmax(0, 1.6fr) minmax(370px, 1fr); gap: 24px }
   .collection:has(.attachments[hidden]) .grid:has(.resource-item:not([hidden]) ~ .resource-item:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 800px) {
-  .collection, .grid { gap: 14px }
+  .collection, .grid { gap: 12px }
   .resource-item { padding: 0 14px }
   .attachments { padding: 4px 12px 12px }
 }
@@ -115,4 +119,20 @@
   .card:hover .cover svg { transform: scale(1.12) }
   .card:hover .read-action { transform: translateX(3px) }
   .file-row:hover b { transform: translateY(3px) }
+}
+/* 常用的三种 PDF 与目录并排。窄到不能同时容纳时保留独立目录行。 */
+.shelf[data-course-id] .collection:not(.searching) .compact-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  @container (min-width: 300px) and (max-width: 520px) {
+    .pdfs { grid-area: 2 / 1; align-self: start; z-index: 1; margin-right: 76px; border-color: transparent; padding: 0; gap: 0 12px }
+    .chapter-index { grid-area: 2 / 1 }
+    summary { margin-left: auto; max-width: max-content; min-height: 44px; font-size: 13px; gap: 4px }
+    summary small { display: none }
+  }
+  @container (max-width: 520px) {
+    .info p { display: none }
+    .card { padding: 11px 0 8px }
+    .read-line { margin-top: 4px }
+  }
 }

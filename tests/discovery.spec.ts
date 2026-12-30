@@ -60,9 +60,11 @@ test('campus search works without the full-text index', async ({ page }) => {
 
 test('resource links restore filters and sort, reset keeps unrelated parameters', async ({ page }) => {
   await page.goto('resources/?from=home#AI')
-  await page.locator('#sort').selectOption('old')
+  // 短目录默认收起排序，开始搜索后可以排序并保留在网址中。
+  await expect(page.locator('#sort')).toBeHidden()
   await page.locator('[data-filter="智能体"]').click()
   await page.locator('#resource-query').fill('智能体')
+  await page.locator('#sort').selectOption('old')
   await expect(page.locator('.card:visible')).toHaveCount(2)
   const url = new URL(page.url())
   expect(url.searchParams.get('q')).toBe('智能体')

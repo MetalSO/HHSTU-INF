@@ -5,6 +5,7 @@ import { groupFiles } from '../../lib/attachments'
 import { handouts } from '../../lib/handouts'
 import { resolveDemos } from '../../features/visualization/registry'
 import Button from '../../components/ui/Button.astro'
+import ArticleTitle from '../../features/resources/ArticleTitle.astro'
 import JudgeGuide from '../../features/resources/JudgeGuide.astro'
 import { posts } from '../../lib/catalog'
 import { renderPost } from '../../lib/markdown'
@@ -16,9 +17,6 @@ const { p } = Astro.props
 const [full, ...editions] = handouts(p)
 const { Content, chapters, demos, stats } = await renderPost(p)
 const related = posts.filter(post => post.courseId === p.courseId && post.id !== p.id)
-// 课名与副标题分行时保留词组完整，不在手机上把“选择题”等词从中间拆开。
-const [title, ...rest] = p.title.split('｜')
-const subtitle = rest.join('｜')
 ---
 
 <Layout {...p}>
@@ -29,7 +27,7 @@ const subtitle = rest.join('｜')
         <a class="return" href={p.course.url}>← 返回{p.category}</a>
         <span>{stats}</span>
       </div>
-      <h1>{title}{subtitle && <span><b>｜</b>{subtitle}</span>}</h1>
+      <h1><ArticleTitle title={p.title} /></h1>
       {full && (
         <div class="book-pdfs">
           <a class="handout" href={full.url} download={full.filename}>

@@ -24,10 +24,24 @@ export function showArticle(
       target.href = url + '#' + hit.anchor
       others.append(target)
     }
-    const title = document.createElement('strong')
+    // 章节是首要跳转目标，所属讲义和命中片段紧随其后。
+    const title = document.createElement(main ? 'h3' : 'strong')
     title.textContent = hit.chapter
     target.append(title)
+    if (main) {
+      const source = document.createElement('span')
+      source.textContent = hit.title.includes(hit.category) ? hit.title : hit.category + ' / ' + hit.title
+      target.append(source)
+    }
     if (hit.text) target.append(excerpt(hit.text, query))
+  }
+  // 宽泛关键词可能命中整本书，保留其余章节的直达链接但不挤走下一篇。
+  if (others.childElementCount > 3) {
+    const more = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = '另有 ' + (others.childElementCount - 2) + ' 个匹配章节'
+    more.append(summary, ...[...others.children].slice(2))
+    others.append(more)
   }
   lead.hidden = !lead.childElementCount
   others.hidden = !others.childElementCount

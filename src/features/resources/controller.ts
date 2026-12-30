@@ -116,7 +116,9 @@ function update(change: Partial<ResourceState>, delay = 0) {
   const browsing = Boolean(course || q || state.tag)
   if (categories) categories.hidden = browsing
   el('.results').hidden = !browsing
-  el('.refine').hidden = !browsing || sort.hidden
+  // 只有两篇时收起排序，搜索或恢复带有排序的旧链接时仍能更改。
+  if (sort.hasAttribute('data-short')) sort.hidden = !q && state.sort === 'default'
+  el('.refine').hidden = !browsing || (sort.hidden && (tags.length < 2 || !!topics))
   if (filterToggle) filterToggle.textContent = state.tag ? '标签 · ' + state.tag : '按标签筛选'
   el('.tags').hidden = !browsing || tags.length < 2 || !!topics ||
     filterToggle?.getAttribute('aria-expanded') === 'false'

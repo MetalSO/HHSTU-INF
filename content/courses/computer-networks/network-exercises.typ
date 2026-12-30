@@ -3,6 +3,8 @@
   id: "network-exercises",
   title: "计网专项复习｜选择、判断与综合计算",
   courseId: "computer-networks",
+  // 计算机网络默认先展示五层模型，再进入专项题卷。
+  courseOrder: 1,
   date: "2026-12-23",
   summary: "逐题拆解 19 道综合题，附选择判断易错点、抓包字段、子网、路由和 TCP 手算。",
   tags: ("期末复习", "专项练习", "子网划分",),

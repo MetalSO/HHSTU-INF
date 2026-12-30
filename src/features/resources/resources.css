@@ -125,9 +125,9 @@
   .filters .btn { --inset: 10px }
   .refine { margin-bottom: 4px; gap: 6px }
   .refine select { width: 100px; padding: 0 6px; font-size: 13px; height: 44px }
-  .shelf[data-course-id] #sort { display: none }
+  .shelf[data-course-id] .refine { margin-bottom: 0 }
   .tags { gap: 4px; margin-block: 5px }
-  .tags .btn { --inset: 8px }
+  .tags .btn { --inset: 6px }
   .pagination .btn { --inset: 10px }
 }
 @media (max-width: 600px) {

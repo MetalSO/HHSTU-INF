@@ -2,6 +2,7 @@
 import Button from '../../components/ui/Button.astro'
 import { renderPost } from '../../lib/markdown'
 import Cover from './Cover.astro'
+import ArticleTitle from './ArticleTitle.astro'
 import { handouts } from '../../lib/handouts'
 import type { Post } from '../../lib/catalog'
 import type { Resource } from './filter'
@@ -22,18 +23,18 @@ const resource: Omit<Resource, 'path'> = {
 }
 ---
 
-<div class="resource-item" style={'--ink:' + p.course.color}>
+<div class:list={['resource-item', { 'compact-guide': !single && pdfs.length === 3 }]} style={'--ink:' + p.course.color}>
   <a class="card" data-resource={JSON.stringify(resource)} data-category={p.category} href={p.url}>
     <div class="artwork" aria-hidden="true">
       <Cover {...p.cover} />
     </div>
     <div class="info">
+      <div class="chapter-hit" hidden></div>
       <div class="article-meta">
         <span>{p.category}</span>
         <time datetime={p.date}>{p.date}</time>
       </div>
-      <h3>{p.title}</h3>
-      <div class="chapter-hit" hidden></div>
+      <h3><ArticleTitle title={p.title} /></h3>
       <p>{p.summary}</p>
       <div class="read-line">
         <small>{stats}</small>

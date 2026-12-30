@@ -19,6 +19,7 @@ interface Props {
 const { category = '', courseId } = Astro.props
 const { posts, files } = resourcesFor(courseId)
 const course = courseId ? courseFor(courseId) : undefined
+if (course) posts.sort((a, b) => a.courseOrder - b.courseOrder)
 const single = !!course && posts.length === 1
 const labels = [...new Set(posts.flatMap((p) => p.tags))].filter((tag) => !categories.includes(tag))
 // 同一门课优先给出能区分讲义的标签，完整标签仍用于搜索和旧链接。
@@ -79,7 +80,8 @@ const index = base + 'resources/'
             ))}
           </>}
         </div>
-        <select class="choice" id="sort" aria-label="文章排序" hidden={single}>
+        <select class="choice" id="sort" aria-label="文章排序" hidden={single}
+          data-short={course && posts.length === 2 ? '' : undefined}>
           <option value="default">默认顺序</option>
           <option value="new">最新发布</option>
           <option value="old">最早发布</option>

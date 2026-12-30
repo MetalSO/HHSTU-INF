@@ -1,0 +1,10 @@
+---
+interface Props {
+  title: string
+}
+// 课程卡片和阅读页均在原有分隔符处换行，保留完整课名与副标题。
+const [main, ...rest] = Astro.props.title.split('｜')
+const subtitle = rest.join('｜')
+---
+
+{main}{subtitle && <span class="subtitle"><b>｜</b>{subtitle}</span>}

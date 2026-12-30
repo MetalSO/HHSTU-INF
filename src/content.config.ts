@@ -11,6 +11,8 @@ const library = defineCollection({
     courseId: key,
     summary: z.string().default(''),
     date: z.iso.date(),
+    // 仅在单门课的默认目录中使用，例如先读基础讲义再做专项练习。
+    courseOrder: z.number().int().nonnegative().default(0),
     tags: z
       .array(label)
       .default([])
