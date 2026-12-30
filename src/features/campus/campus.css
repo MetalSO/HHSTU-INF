@@ -1,0 +1,205 @@
+/* 地图、目录分栏对齐，检索时优先显示跨图匹配的地点。 */
+.guide {
+  --index-width: clamp(285px, 26vw, 344px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--index-width);
+  grid-template-rows: auto auto auto;
+  grid-template-areas: 'choices search' 'maps index' 'help help';
+  gap: 16px 24px;
+  padding-block: 24px 44px;
+}
+.guide .choices {
+  grid-area: choices;
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  width: fit-content;
+}
+.choices label {
+  display: grid;
+  place-items: center;
+  min-height: max(40px, var(--touch-min, 0px));
+  font-weight: 600;
+  position: relative;
+  padding-inline: clamp(14px, 2.3vw, 32px);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0 }
+.choices label:has(:checked) { background: var(--fg); color: var(--bg) }
+.choices label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+@media (hover: hover) {
+  .choices label:hover { background: color-mix(in srgb, var(--accent) 10%, var(--paper)); color: var(--accent) }
+  .choices label:hover:has(:checked) { background: var(--accent); color: var(--paper) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choices label { transition: background-color 180ms, color 180ms, transform 180ms ease-out }
+  @media (hover: hover) { .choices label:hover { transform: translateY(-2px) } }
+  .choices label:active { transform: scale(.97) }
+}
+
+.maps { grid-area: maps; min-width: 0 }
+.guide[data-ready] .maps section, .guide[data-ready] .maps h2 { display: none }
+.map-hint { color: var(--muted); font-size: var(--text-ui); margin: 0 0 12px }
+.maps .viewport {
+  position: relative;
+  overflow: auto;
+  width: 100%;
+  aspect-ratio: var(--map-width) / var(--map-height);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  scrollbar-width: thin;
+  background: white;
+  cursor: zoom-in;
+  user-select: none;
+  color-scheme: light;
+}
+.maps .viewport.zoomed { cursor: grab }
+.maps .viewport.zoomed:active { cursor: grabbing }
+.maps .sheet { position: relative; overflow: clip; aspect-ratio: var(--map-width) / var(--map-height) }
+.maps img { display: block; width: 100%; height: auto }
+/* 新生图按原图尺寸逆时针旋转，坐标和下载文件各自保持稳定。 */
+.maps img.sideways {
+  position: absolute;
+  inset: 0;
+  width: calc(100% * var(--map-height) / var(--map-width));
+  transform-origin: top left;
+  transform: rotate(-90deg) translateX(-100%);
+}
+.maps .pin {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  width: 50px;
+  height: 50px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #cc4217;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white, inset 0 0 0 2px white, 0 0 0 8px #c6351226;
+}
+/* 隐藏真实锚点，避免浏览器在脚本定位后又把图钉滚到视口最上沿。 */
+.maps .marker, .guide:not([data-ready]) .pin:target { display: block }
+.guide:not([data-ready]) .pin:target { scroll-margin-top: 46px }
+.maps .pin::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%) rotate(-45deg);
+  width: 12px;
+  height: 12px;
+  border: 7px solid #cc4217;
+  border-radius: 50% 50% 50% 0;
+  background: white;
+  box-shadow: 0 0 0 2px white, 0 1px 6px #0003;
+}
+.maps .selection {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  color: var(--accent);
+}
+.maps .selection a { display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; flex: none }
+.recenter, .clear-places {
+  min-height: var(--touch);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: var(--text-ui);
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+}
+.recenter { flex: 1 }
+.recenter svg { width: 18px; flex: none }
+.map-actions, .maps .zoom { display: flex; align-items: center; gap: 12px }
+.maps .zoom { gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px }
+.maps [data-zoom=reset] { min-width: 60px; font-variant-numeric: tabular-nums }
+.map-actions { margin-top: 12px; justify-content: space-between }
+.map-help { font-size: var(--text-sm); color: var(--muted) }
+.guide-help { grid-area: help; display: flex; gap: 20px; flex-wrap: wrap; font-size: var(--text-ui); color: var(--accent) }
+.guide-help a { display: inline-flex; align-items: center; min-height: var(--touch) }
+.guide-help a:hover, .recenter:hover span { text-decoration: underline; text-underline-offset: 4px }
+
+.place-search { grid-area: search }
+.place-search .search-field { padding-inline: 14px; font-size: 16px }
+.place-search .search-field > span { display: flex }
+.place-search input::placeholder { color: var(--muted); opacity: 1; font-size: var(--text-ui) }
+.place-index {
+  grid-area: index;
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 6px 16px 14px;
+}
+.guide[data-ready] .place-index { contain: size }
+.guide:not([data-ready]) .place-index { max-height: 80svh }
+.place-index p, .place-index h2 {
+  padding: 12px 0 8px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+.place-group:not([hidden]) + .place-group h2 { padding-top: 16px }
+.place-index a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  padding: 9px 6px;
+  border-top: 1px solid var(--line);
+}
+.place-index a::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1/3;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin: 0 4px 0 9px;
+}
+.place-index small { grid-column: 1; color: var(--muted); font-size: var(--text-sm); font-weight: 400 }
+.place-index a:is(:hover, [aria-current]) { background: color-mix(in srgb, var(--accent) 9%, var(--paper)); color: var(--accent) }
+.place-index [aria-current]::after { background: currentColor; border: 0; border-radius: 50%; width: 9px; height: 9px }
+.place-index .clear-places { margin: 4px auto 0 }
+@media (max-width: 1060px), (hover: none) { .map-help { display: none } }
+@media (max-width: 880px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'choices' 'search' 'maps' 'index' 'help';
+    gap: 12px;
+    padding-block: 16px 32px;
+  }
+  .guide:has(.filtering) { grid-template-areas: 'choices' 'search' 'index' 'maps' 'help' }
+  .guide .choices { width: 100% }
+  .choices label { flex: 1; padding: 0; font-size: var(--text-ui) }
+  .guide[data-ready] .place-index { contain: none; max-height: min(55dvh, 440px) }
+  .place-search .search-field { height: 46px; gap: 10px }
+  .map-hint { margin-bottom: 10px; font-size: var(--text-sm) }
+  .map-actions { margin-top: 8px; gap: 6px }
+  .map-actions a { --inset: 10px }
+  .guide-help { gap: 0 14px; font-size: var(--text-sm) }
+}
+@media (max-width: 370px) {
+  .map-actions a { --inset: 8px }
+  .map-actions a svg { display: none }
+}

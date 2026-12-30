@@ -1,23 +1,16 @@
 ---
-import Button from '../components/ui/Button.astro'
-import PageHero from '../components/ui/PageHero.astro'
 import Layout from '../layouts/Layout.astro'
+import GuideTitle from '../components/ui/GuideTitle.astro'
+import MapPanel from '../features/campus/MapPanel.astro'
+import SearchField from '../features/search/SearchField.astro'
+import { maps, placeGroups } from '../lib/campus'
 import { base } from '../lib/routes'
-
-import { maps, stations } from '../lib/campus'
+import '../features/campus/campus.css'
 ---
-
-<Layout title="校园导航" summary="黄河科技学院校园地图、新生报到路线、快递站点和食堂位置。">
-  <PageHero path="campus" label="校园导航" title="校园" accent="导航">查看校园地图、新生报到路线、快递站和食堂位置。</PageHero>
+<Layout title="校园导航" summary="黄河科技学院地图，按楼号、快递公司或地点查找宿舍、取件点、餐厅和新生报到处。">
+  <GuideTitle title="校园导航" />
   <div class="wrap guide">
-    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-      <defs>
-        <filter id="map-sharpen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 10 -1 0 -1 0" divisor="6" />
-        </filter>
-      </defs>
-    </svg>
-    <div class="choices" role="group" aria-label="选择地图">
+    <div class="choices" role="group" aria-label="选择地图" hidden>
       {maps.map(({ id, title }, index) => (
         <label>
           <input type="radio" name="map" value={id} checked={index === 0} />
@@ -26,150 +19,49 @@ import { maps, stations } from '../lib/campus'
       ))}
     </div>
     <script is:inline>
-      // Select the linked panel before the browser lays out lazy images.
+      // 在懒加载图片参加布局前选中目标地图，避免直达取件点时先请求校区全图。
       {
-        const choices = document.querySelectorAll('.choices input')
-        function syncMap() {
-          const selected = [...choices].find((choice) => location.hash === '#' + choice.value)
-          const active = selected ?? choices[0]
-          active.checked = true
-        }
-        syncMap()
-        addEventListener('popstate', syncMap)
-        addEventListener('hashchange', syncMap)
-        addEventListener('pageshow', syncMap)
-        for (const choice of choices) {
-          choice.onchange = () => history.pushState(null, '', '#' + choice.value)
-        }
+        const choices = [...document.querySelectorAll('.choices input')]
+        const hash = location.hash.slice(1)
+        const active = choices.find(({ value }) => hash === value || hash.startsWith(value + '-'))
+        if (active) active.checked = true
+        document.querySelector('.guide').dataset.ready = ''
+        document.querySelector('.choices').hidden = false
       }
     </script>
-    {maps.map(({ id, title, hint, ext }) => (
-      <section class={id} aria-label={title}>
-        <div class="bar">
-          <p>{hint}</p>
-          <div class="zoom" role="group" aria-label="地图缩放" hidden>
-            <Button variant="ghost" size="sm" iconOnly data-zoom="out" aria-label="缩小" disabled>−</Button>
-            <Button variant="ghost" size="sm" data-zoom="reset" aria-label="重置缩放">100%</Button>
-            <Button variant="ghost" size="sm" iconOnly data-zoom="in" aria-label="放大">+</Button>
-          </div>
-          <Button variant="outline" href={base + 'maps/' + id + '.' + ext} download={title + '.' + ext}>下载原图 ↓</Button>
+    <div class="place-search" hidden>
+      <SearchField id="place-search" label="查找校园地点" placeholder="搜地点、快递公司或宿舍楼号" />
+    </div>
+    <div class="maps">
+      {maps.map((map) => <MapPanel map={map} />)}
+    </div>
+    <div class="place-index" aria-label="校园地点目录" role="region">
+      <p role="status" hidden></p>
+      <div class="place-matches"></div>
+      {placeGroups.map(({ map, label, items }) => (
+        <div class="place-group" data-map={map}>
+          <h2>{label}</h2>
+          {items.map(({ id, name, note }) => (
+            <a href={'#' + map + '-' + id}>
+              <span>{name}</span>
+              {note && <small>{note}</small>}
+            </a>
+          ))}
         </div>
-        <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'} aria-keyshortcuts="+ - 0">
-          <div class="sheet">
-            <img draggable="false" loading="lazy" decoding="async" src={base + 'maps/' + id + '.' + ext} alt={'黄河科技学院' + title + '示意图'} />
-          </div>
-        </div>
-        <p class="map-help" data-reveal hidden>双击放大，拖动查看细节。聚焦地图后按 + 或 − 缩放，按 0 重置。</p>
-        {id === 'services' && (
-          <dl data-reveal>
-            {stations.map(([name, place]) => (
-              <div>
-                <dt>{name}</dt>
-                <dd>{place}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </section>
-    ))}
+      ))}
+      <button class="clear-places" type="button" hidden>清空搜索</button>
+    </div>
+    <p class="guide-help">
+      <a href={base + 'faq/#registration'}>报到常见问题</a>
+      <a href={base + 'faq/#dorm'}>如何区分宿舍楼号？</a>
+    </p>
   </div>
 </Layout>
 
+<!-- 地图 ID 经过构建校验。没有脚本时按顺序显示全部地图和地点链接。 -->
+<style is:inline set:html={maps.map(({id}) =>
+  `.guide[data-ready]:has([value='${id}']:checked) .maps .${id} {display:block}`
+).join('\n')} />
 <script>
-  for (const panel of document.querySelectorAll<HTMLElement>('.guide section')) {
-    const controls = panel.querySelector<HTMLElement>('.zoom')!
-    const viewport = panel.querySelector<HTMLElement>('.viewport')!
-    const sheet = panel.querySelector<HTMLElement>('.sheet')!
-    const minus = controls.querySelector<HTMLButtonElement>('[data-zoom="out"]')!
-    const reset = controls.querySelector<HTMLButtonElement>('[data-zoom="reset"]')!
-    const plus = controls.querySelector<HTMLButtonElement>('[data-zoom="in"]')!
-    controls.hidden = false
-    panel.querySelector<HTMLElement>('.map-help')!.hidden = false
-    let scale = 1
-    // 按钮以视口中心为基准，双击时保持鼠标下的地图位置。
-    function zoom(next: number, cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2) {
-      next = Math.min(5, Math.max(1, next))
-      if (next === scale) return
-      const ratio = next / scale
-      const x = (viewport.scrollLeft + cx) * ratio
-      const y = (viewport.scrollTop + cy) * ratio
-      scale = next
-      sheet.style.width = reset.textContent = scale * 100 + '%'
-      viewport.scrollTo(x - cx, y - cy)
-      viewport.classList.toggle('zoomed', scale > 1)
-      reset.setAttribute('aria-label', '重置缩放，当前 ' + reset.textContent)
-      minus.disabled = scale === 1
-      plus.disabled = scale === 5
-    }
-    minus.onclick = () => zoom(scale - 0.5)
-    reset.onclick = () => zoom(1)
-    plus.onclick = () => zoom(scale + 0.5)
-    viewport.onkeydown = (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
-      if (!['+', '=', '-', '0'].includes(event.key)) return
-      event.preventDefault()
-      zoom(event.key === '0' ? 1 : scale + (event.key === '-' ? -0.5 : 0.5))
-    }
-    viewport.ondblclick = (event) => {
-      const rect = viewport.getBoundingClientRect()
-      zoom(scale + 1, event.clientX - rect.left - viewport.clientLeft, event.clientY - rect.top - viewport.clientTop)
-    }
-    // 只捕获鼠标主键，触摸设备继续使用原生惯性滚动。
-    viewport.onpointerdown = (event) => {
-      if (scale === 1 || event.pointerType !== 'mouse' || event.button !== 0) return
-      viewport.setPointerCapture(event.pointerId)
-      const x = viewport.scrollLeft + event.clientX
-      const y = viewport.scrollTop + event.clientY
-      viewport.onpointermove = (move) => {
-        if (move.pointerId === event.pointerId) viewport.scrollTo(x - move.clientX, y - move.clientY)
-      }
-    }
-    viewport.onlostpointercapture = () => { viewport.onpointermove = null }
-  }
+  import '../features/campus/navigation'
 </script>
-
-<!-- The map ID schema restricts selector names to lowercase letters, digits and hyphens. -->
-<style is:inline set:html={maps.map(({id}) => `.guide:has([value='${id}']:checked) section.${id} {display:block}`).join('\n')} />
-<style>
-  .guide { container-type: inline-size; padding-top: 24px; max-width: 1080px }
-  .choices, .zoom, .bar { display: flex; align-items: center }
-  .choices, .zoom { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 4px; width: fit-content }
-  label { font-weight: 600; position: relative; padding: 8px 22px; border-radius: 20px; cursor: pointer; white-space: nowrap }
-  input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0 }
-  label:has(:checked) { background: var(--fg); color: var(--bg) }
-  label:has(:focus-visible) { outline: 2px solid var(--accent) }
-  @media (hover: hover) {
-    .choices label:hover { background: color-mix(in srgb, var(--accent) 12%, var(--paper)); color: var(--accent); box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 16%, transparent) }
-    .choices label:hover:has(:checked) { background: var(--accent); color: var(--paper) }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    section { --lift: 12px; animation: arrive 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) backwards }
-    .choices label { transition: background-color 180ms, color 180ms, box-shadow 180ms, transform 180ms ease-out }
-    @media (hover: hover) { .choices label:hover { transform: translateY(-2px) } }
-    .choices label:active { transform: scale(0.97) }
-  }
-  section { display: none }
-  .bar { margin: 16px 0; gap: 16px; font-size: 14px; flex-wrap: wrap }
-  p { margin: 0 auto 0 0; color: var(--muted) }
-  .viewport { overflow: auto; border-radius: 16px; max-height: max(72vh, 72cqw); background: white; border: 1px solid var(--line) }
-  .viewport { cursor: zoom-in; user-select: none }
-  .viewport.zoomed { cursor: grab }
-  .viewport.zoomed:active { cursor: grabbing }
-  .map-help { margin-top: 10px; font-size: var(--text-sm) }
-  @media (hover: none) { .map-help { display: none } }
-  img { display: block; width: 100%; filter: url(#map-sharpen) }
-  .campus .sheet { aspect-ratio: 1523 / 1033 }
-  .services .sheet { aspect-ratio: 1796 / 1280 }
-  /* The supplied route chart is stored sideways. */
-  .arrival .sheet { position: relative; aspect-ratio: 1794 / 1280; overflow: hidden }
-  .arrival img { position: absolute; top: 0; left: 0; /* Before rotation, the short edge spans the sheet's height. */ width: calc(100% * 1280 / 1794); transform-origin: top left; transform: rotate(-90deg) translateX(-100%) }
-  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 16px; margin: 24px 0 }
-  dt { font-weight: bold }
-  dd { margin: 4px 0; color: var(--muted) }
-  @media (max-width: 700px) {
-    .choices, p { width: 100% }
-    label { flex: 1; text-align: center; font-size: 14px; padding: 0; display: grid; place-items: center; min-height: var(--touch) }
-    .bar { justify-content: space-between; gap: 12px }
-    dl { grid-template-columns: 1fr 1fr; font-size: 14px }
-  }
-</style>

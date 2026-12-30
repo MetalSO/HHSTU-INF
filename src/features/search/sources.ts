@@ -1,11 +1,10 @@
-import { groups, maps, stations } from '../../lib/campus'
+import { groups, maps } from '../../lib/campus'
 import { posts } from '../../lib/catalog'
 import { files } from '../../lib/attachments'
 import { courseUrl } from '../../lib/routes'
 import { handouts } from '../../lib/handouts'
 export const campusLinks = [
   ...maps.map(({ id, title, hint }) => ['campus/#' + id, '校园导航 / ' + title, hint]),
-  ...stations.map(([name, place]) => ['campus/#services', '快递取件 / ' + name, place]),
   ...groups.flatMap(({ items }) =>
     items.map(({ id, question, answer }) => ['faq/#' + id, '新生答疑 / ' + question, answer]),
   ),

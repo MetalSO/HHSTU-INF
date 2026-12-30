@@ -11,7 +11,9 @@ test('失效的深层链接仍能搜索并返回站内规范地址', async ({ pa
   await page.locator('main [data-open-search]').click()
   await page.locator('dialog input').fill('顺丰')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/HHSTU-INF\/campus\/#services$/)
+  // 失效链接的搜索结果也应指向具体取件点，规范地址仍然是校园导航页。
+  await expect(page).toHaveURL(/\/HHSTU-INF\/campus\/#services-sf$/)
+  await expect(page.locator('.services .recenter')).toContainText('新 19 号宿舍楼东侧')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://metalso.github.io/HHSTU-INF/campus/')
 })
 test('directory and course links work without scripts or hidden article lists', async ({

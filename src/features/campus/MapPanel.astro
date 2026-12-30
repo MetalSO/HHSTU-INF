@@ -1,0 +1,53 @@
+---
+import Button from '../../components/ui/Button.astro'
+import { maps, places } from '../../lib/campus'
+import { base } from '../../lib/routes'
+
+interface Props { map: (typeof maps)[number] }
+const { id, title, hint, ext, width, height, sideways } = Astro.props.map
+const url = base + 'maps/' + id + '.' + ext
+---
+<section class={id} aria-label={title} style={`--map-width:${width};--map-height:${height}`}>
+  <h2 id={id}>{title}</h2>
+  <p class="map-hint">{hint}</p>
+  <div class="selection" hidden>
+    <button type="button" class="recenter" title="重新定位到这里">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" />
+        <path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>
+      </svg>
+      <span></span>
+    </button>
+    <a href={'#' + id} aria-label="清除地点标记">×</a>
+  </div>
+  <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'} aria-keyshortcuts="+ - 0">
+    <div class="sheet">
+      <img
+        class:list={{ sideways }} draggable="false" loading="lazy" decoding="async"
+        src={url} width={sideways ? height : width} height={sideways ? width : height}
+        alt={'黄河科技学院' + title + '示意图'}
+      />
+      {places.filter(place => place.map === id).map(place => (
+        <span
+          class="pin anchor" id={place.id} aria-hidden="true"
+          style={`left:${place.x * 100}%;top:${place.y * 100}%`}
+        ></span>
+      ))}
+      <span class="pin marker" hidden aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="map-actions">
+    <div class="zoom" role="group" aria-label="地图缩放" hidden>
+      <Button variant="ghost" size="sm" iconOnly data-zoom="out" aria-label="缩小" disabled>−</Button>
+      <Button variant="ghost" size="sm" data-zoom="reset" aria-label="重置缩放">100%</Button>
+      <Button variant="ghost" size="sm" iconOnly data-zoom="in" aria-label="放大">+</Button>
+    </div>
+    <p class="map-help" hidden>双击放大，拖动查看。按 + 或 − 缩放，按 0 重置。</p>
+    <Button variant="outline" size="sm" href={url} download={title + '.' + ext}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </svg>
+      下载原图
+    </Button>
+  </div>
+</section>

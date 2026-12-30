@@ -2,6 +2,7 @@ import { el } from '../../scripts/dom'
 import { matches, matchesEdition, searchQuery } from './matches'
 import { excerpt } from './excerpt'
 import { search } from './engine'
+import { findPlaces } from '../campus/places'
 const dialog = el<HTMLDialogElement>('dialog')
 const input = el<HTMLInputElement>('dialog input')
 
@@ -64,12 +65,27 @@ dialog.addEventListener('close', () => {
   version++
 })
 input.oninput = refresh
+// 在本地同步匹配，全文索引离线时也能直接打开地点。
+function placeLinks(q: string) {
+  return findPlaces(q).map(({ id, label, name, note }) => {
+    const link = document.createElement('a')
+    link.href = base + 'campus/#' + id
+    link.textContent = label + ' / ' + name
+    if (note) {
+      const detail = document.createElement('small')
+      detail.textContent = note
+      link.append(detail)
+    }
+    return link
+  })
+}
 function refresh() {
   const current = ++version
   clearTimeout(timer)
   const q = searchQuery(input.value)
   const direct = q ? [
     ...editions.filter(a => matchesEdition(a.dataset.parent!, a.dataset.edition!, q)),
+    ...placeLinks(q),
     ...[...links, ...campusLinks].filter(a => matches(a.textContent || '', q)),
   ] : links
   results.setAttribute('aria-busy', String(!!q))
