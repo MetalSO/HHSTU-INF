@@ -1,62 +1,116 @@
 ---
-import PageHero from '../components/ui/PageHero.astro'
+import GuideTitle from '../components/ui/GuideTitle.astro'
+import ShareLink from '../components/ui/ShareLink.astro'
 import Layout from '../layouts/Layout.astro'
-import { base } from '../lib/routes'
-
 import { groups } from '../lib/campus'
+import { base } from '../lib/routes'
 ---
 
 <Layout title="新生答疑" summary="黄河科技学院新生报到、住宿、用餐和快递取件常见问题。">
-  <PageHero path="faq" label="新生答疑" title="新生" accent="答疑">了解报到、住宿、用餐和取快递的常见问题。</PageHero>
+  <GuideTitle title="新生答疑" />
   <div class="wrap faq">
+    <div class="intro">
+      <p>报到安排请以当年迎新通知为准。</p>
+      <button type="button" class="expand" hidden>全部展开</button>
+    </div>
     {groups.map(({ title, items }) => (
       <section data-reveal>
         <h2>{title}</h2>
-        <div>
+        <div class="questions">
           {items.map(({ id, question, answer, link, path }) => (
             <details id={id}>
               <summary>{question}</summary>
               <p>{answer}</p>
-              <a href={base + path}>{link} →</a>
+              <div class="actions">
+                <a href={base + path}>{link} →</a>
+                <ShareLink fragment={id} />
+              </div>
             </details>
           ))}
         </div>
       </section>
     ))}
+    <p class="help">发现信息有误？<a href={base + 'contact/'}>联系维护者</a></p>
   </div>
 </Layout>
 
 <script>
+  import { decodeHash, el, modified } from '../scripts/dom'
+
+  const answers = [...document.querySelectorAll<HTMLDetailsElement>('.questions details')]
+  const expand = el<HTMLButtonElement>('.faq .expand')
+  const allOpen = () => answers.every(answer => answer.open)
+  function updateLabel() {
+    expand.textContent = allOpen() ? '全部收起' : '全部展开'
+  }
+  for (const answer of answers) answer.ontoggle = updateLabel
+  expand.hidden = false
+  expand.onclick = () => {
+    const open = !allOpen()
+    for (const answer of answers) answer.open = open
+  }
+
   function revealAnswer() {
-    const answer = document.getElementById(location.hash.slice(1))
-    if (!(answer instanceof HTMLDetailsElement)) return
+    const id = decodeHash()
+    const answer = answers.find(item => item.id === id)
+    if (!answer) return
     answer.open = true
     answer.scrollIntoView({ block: 'nearest' })
   }
   revealAnswer()
   addEventListener('hashchange', revealAnswer)
+  // 同页搜索再次命中已收起的问题时，网址不变，浏览器不会触发 hashchange。
   document.addEventListener('click', (event) => {
-    const link = event.target instanceof Element && event.target.closest('a')
-    if (link && link.href === location.href) revealAnswer()
+    if (event.defaultPrevented || modified(event) || !(event.target instanceof Element)) return
+    if (event.target.closest('a')?.href === location.href) revealAnswer()
   })
 </script>
 
 <style>
-  details:target summary { color: var(--accent) }
-  .faq { padding: 0 0 60px; max-width: 960px }
-  section { display: grid; grid-template-columns: 1fr 4fr; gap: 16px; margin-top: 36px }
-  h2 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -0.04em; margin: 16px 0 0 }
-  section div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 0 20px }
-  details + details { border-top: 1px solid var(--line) }
-  summary { font-size: clamp(16px, 1.3vw, 18px); display: flex; gap: 12px; justify-content: space-between; padding: 18px 0; font-weight: bold; cursor: pointer }
-  summary::after { content: '+'; color: var(--accent) }
-  details[open] summary::after { transform: rotate(45deg) }
-  summary:hover, details[open] summary { color: var(--accent) }
-  @media (prefers-reduced-motion: no-preference) {
-    summary, summary::after { transition: color .25s, transform .3s }
-    details[open] :is(p, a) { --lift: 8px; animation: arrive .38s ease-out backwards }
+  .faq { padding: 20px 0 42px; max-width: 960px }
+  .intro, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+  p { color: var(--muted); line-height: 1.9 }
+  .intro, .help, .actions { font-size: var(--text-ui); color: var(--muted) }
+  a, .expand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    color: var(--accent);
+    font-weight: 600;
   }
-  p { color: var(--muted); margin: 0; line-height: 1.9 }
-  a { display: inline-block; margin: 12px 0 18px; color: var(--accent) }
-  @media (max-width: 660px) { section { grid-template-columns: 1fr; margin-top: 16px } }
+  .expand { font: inherit; font-weight: 600; cursor: pointer; border: 0; background: none; padding: 0 }
+  a:hover, .expand:hover { text-decoration: underline; text-underline-offset: 4px }
+  section { display: grid; grid-template-columns: 1fr 4fr; gap: 16px; margin-top: 14px }
+  section + section { margin-top: 28px }
+  h2 { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.04em; margin: 14px 0 0 }
+  .questions { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0 22px }
+  details + details { border-top: 1px solid var(--line) }
+  summary { font-size: clamp(16px, 1.3vw, 18px); gap: 12px; justify-content: space-between; padding: 18px 0; font-weight: bold }
+  /* 两条线均在按钮内绘制，避免展开时旋转字形撑宽小屏。 */
+  details summary::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--accent);
+    background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+  }
+  details[open] summary::after { content: ''; background-size: 100% 2px, 2px 0 }
+  summary:hover, details[open] summary, details:target summary { color: var(--accent) }
+  .actions { padding: 6px 0 12px }
+  .help { margin-top: 16px; text-align: right }
+  @media (prefers-reduced-motion: no-preference) {
+    summary::after { transition: background-size .2s }
+    details[open] p { --lift: 8px; animation: arrive .3s ease-out backwards }
+  }
+  @media (max-width: 660px) {
+    .faq { padding-block: 10px 24px }
+    .intro { font-size: var(--text-sm) }
+    section { grid-template-columns: 1fr; gap: 10px; margin-top: 8px }
+    section + section { margin-top: 22px }
+    h2 { margin: 0 }
+    .questions { padding-inline: 14px }
+    summary { padding-block: 15px }
+  }
 </style>

@@ -1,5 +1,6 @@
 ---
 import Button from '../../components/ui/Button.astro'
+import ShareLink from '../../components/ui/ShareLink.astro'
 import { maps, places } from '../../lib/campus'
 import { base } from '../../lib/routes'
 
@@ -18,7 +19,8 @@ const url = base + 'maps/' + id + '.' + ext
       </svg>
       <span></span>
     </button>
-    <a href={'#' + id} aria-label="清除地点标记">×</a>
+    <ShareLink />
+    <a href={'#' + id} aria-label="清除地点标记" title="清除地点标记">×</a>
   </div>
   <div class="viewport" tabindex="0" role="region" aria-label={title + '可滚动视图'} aria-keyshortcuts="+ - 0">
     <div class="sheet">

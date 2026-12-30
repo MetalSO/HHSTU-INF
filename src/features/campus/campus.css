@@ -43,6 +43,7 @@
 }
 
 .maps { grid-area: maps; min-width: 0 }
+.maps section { scroll-margin-bottom: var(--space-md) }
 .guide[data-ready] .maps section, .guide[data-ready] .maps h2 { display: none }
 .map-hint { color: var(--muted); font-size: var(--text-ui); margin: 0 0 12px }
 .maps .viewport {
@@ -59,6 +60,8 @@
   color-scheme: light;
 }
 .maps .viewport.zoomed { cursor: grab }
+/* 定位时给图名、切换栏和缩放留出空间，重置后恢复原图比例。 */
+.maps .selection:not([hidden]) + .viewport.zoomed { max-height: max(245px, 100svh - 332px) }
 .maps .viewport.zoomed:active { cursor: grabbing }
 .maps .sheet { position: relative; overflow: clip; aspect-ratio: var(--map-width) / var(--map-height) }
 .maps img { display: block; width: 100%; height: auto }
@@ -121,8 +124,9 @@
   font-weight: 600;
   cursor: pointer;
 }
-.recenter { flex: 1 }
+.recenter { flex: 1; min-width: 0; overflow-wrap: anywhere }
 .recenter svg { width: 18px; flex: none }
+.recenter span { text-wrap: balance }
 .map-actions, .maps .zoom { display: flex; align-items: center; gap: 12px }
 .maps .zoom { gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px }
 .maps [data-zoom=reset] { min-width: 60px; font-variant-numeric: tabular-nums }
@@ -195,6 +199,7 @@
   .guide[data-ready] .place-index { contain: none; max-height: min(55dvh, 440px) }
   .place-search .search-field { height: 46px; gap: 10px }
   .map-hint { margin-bottom: 10px; font-size: var(--text-sm) }
+  .maps .selection:not([hidden]) + .viewport.zoomed { max-height: max(160px, 100svh - 300px) }
   .map-actions { margin-top: 8px; gap: 6px }
   .map-actions a { --inset: 10px }
   .guide-help { gap: 0 14px; font-size: var(--text-sm) }

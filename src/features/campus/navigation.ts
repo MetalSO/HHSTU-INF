@@ -64,7 +64,12 @@ function sync(hash: string, focus = false) {
     link.setAttribute('aria-current', 'location')
     directory.scrollTop = link.offsetTop - (directory.clientHeight - link.offsetHeight) / 2
   }
-  if (link || focus) panels[active].scrollIntoView({ block: 'nearest' })
+  if (link || focus) {
+    const panel = panels[active]
+    // 横屏高度受限时优先让所选地点和图钉紧邻导航下方。
+    if (link && panel.offsetHeight > innerHeight - 100) panel.querySelector('.selection')!.scrollIntoView({ block: 'start' })
+    else panel.scrollIntoView({ block: 'nearest' })
+  }
 }
 function navigate(hash: string, focus: boolean) {
   if (hash !== decodeHash()) history.pushState(history.state, '', '#' + hash)

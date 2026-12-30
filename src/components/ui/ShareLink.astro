@@ -1,0 +1,106 @@
+---
+interface Props { fragment?: string }
+const { fragment } = Astro.props
+const label = fragment ? '复制问题链接' : '复制地点链接'
+---
+<span class="share" data-share={fragment ?? ''} hidden>
+  <button type="button" aria-label={label} title={label}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="m9 15 6-6M8 10l-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3" />
+    </svg>
+    {fragment && label}
+  </button>
+  <span class="feedback" hidden>
+    <span role="status"></span>
+    <input type="text" aria-label="手动复制链接" readonly hidden />
+  </span>
+</span>
+
+<script>
+  for (const share of document.querySelectorAll<HTMLElement>('[data-share]')) {
+    const button = share.querySelector('button')!
+    const feedback = share.querySelector<HTMLElement>('.feedback')!
+    const status = share.querySelector<HTMLElement>('[role=status]')!
+    const field = share.querySelector('input')!
+    let timer: number
+    let attempt = 0
+    share.hidden = false
+
+    function dismiss() {
+      attempt++
+      window.clearTimeout(timer)
+      feedback.hidden = field.hidden = true
+      status.textContent = ''
+    }
+    share.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node && share.contains(event.relatedTarget))) dismiss()
+    })
+    share.onkeydown = (event) => {
+      if (event.key !== 'Escape' || feedback.hidden) return
+      dismiss()
+      button.focus()
+    }
+    field.onclick = () => field.select()
+    button.onclick = async () => {
+      dismiss()
+      // 按钮靠近固定导航时让提示向下展开，保持手动复制框可见。
+      feedback.toggleAttribute('data-below', button.getBoundingClientRect().top < 200)
+      // 答疑取本条问题的锚点，地图取当前标记。分享时排除来源、筛选等查询参数。
+      const url = new URL(location.pathname, location.origin)
+      url.hash = share.dataset.share || location.hash
+      const current = attempt
+      try {
+        await navigator.clipboard.writeText(url.href)
+        if (current !== attempt) return
+        feedback.hidden = false
+        status.textContent = '链接已复制'
+        timer = window.setTimeout(dismiss, 2200)
+      } catch {
+        // 等待授权期间若用户已离开组件，不再把焦点抢回旧链接。
+        if (current !== attempt) return
+        feedback.hidden = field.hidden = false
+        status.textContent = '请手动复制链接'
+        field.value = url.href
+        field.focus()
+        field.select()
+      }
+    }
+  }
+</script>
+
+<style>
+  .share { display: inline-flex; position: relative }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-ui);
+    cursor: pointer;
+    padding: 0;
+    border-radius: var(--radius-sm);
+  }
+  button:hover, button:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 4px }
+  .feedback {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    z-index: 2;
+    width: max-content;
+    max-width: min(68vw, 312px);
+    padding: 6px 12px;
+    font-size: var(--text-ui);
+    color: var(--bg);
+    background: var(--fg);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+  }
+  .feedback[data-below] { bottom: auto; top: 100% }
+  input { display: block; width: 100%; font-size: 16px; margin-block: 6px; padding: 4px; border-radius: 4px; background: var(--paper); color: var(--fg) }
+</style>
