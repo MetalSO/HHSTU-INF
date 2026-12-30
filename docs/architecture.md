@@ -9,7 +9,7 @@ Typst 讲义由 `typst/course.typ` 保存可读正文和教学组件数据。`sc
 1. content.config.ts 校验 Markdown 元数据，lib/courses.ts 校验板块。文章与附件通过 courseId 关联课程，category 仅用于展示和兼容输出。lib/attachments.ts 校验附件路径，lib/catalog.ts 过滤草稿并校验资源 ID 与附件关联。lib/routes.ts 集中维护导航、站点路径和历史分类锚点。
 2. scripts/chapters.mjs 在 Markdown 语法树上一次提取固定锚点、正文和演示指令。解析脚本内容参与 Astro 缓存版本，修改插件后会重新解析。
 3. catalog.json 包含已发布的章节文本，library.json 提供书签和最近阅读所需的章节标题。二者和阅读页共用 lib/markdown.ts 的章节提取与锚点校验。二者均公开可读，不得写入私有数据。
-4. scripts/postbuild.mjs 调度 legacy-redirects、validate-links 和 search-index。构建输出 resources.json 保留旧格式。Pagefind 按章节建立索引，HTML 检查只负责资源链接和锚点。新增页面时同步考虑 sitemap。
+4. scripts/postbuild.mjs 调度 build-maps、legacy-redirects、validate-links 和 search-index。构建输出 resources.json 保留旧格式。Pagefind 按章节建立索引。链接检查覆盖静态页面、样式和脚本、地图展示图、搜索结果中的链接和讲义版本，以及索引对应的章节锚点。新增页面时同步考虑 sitemap。
 5. scripts/build.mjs 将构建、预览图生成和后处理置于同一构建锁内。生产测试读取 dist，测试期间禁止覆盖。
 
 ## 页面与状态
@@ -18,7 +18,7 @@ Typst 讲义由 `typst/course.typ` 保存可读正文和教学组件数据。`sc
 - features/resources/state.ts 实现网址读写、排序和分页边界。collection.ts 通过稳定 ID 关联静态链接与结构化元数据，filter.ts 计算筛选结果和命中章节。controller.ts 收集用户输入，丢弃过期的异步结果，统一更新网址和视图。分类由当前静态路由确定。
 - lib/handouts.ts 为课程列表、阅读页和全站搜索生成相同的 PDF 版本链接。features/search/matches.ts 处理课程简称和版本名，engine.ts 负责正文索引、超时和部分失败处理。features/resources/results.ts 将章节命中合并到对应文章下，保留各章链接。
 - features/search/sources.ts 从校园信息、答疑、课程和资料生成紧凑的 JSON。direct.ts 同步匹配本地链接，dialog.ts 管理快捷键、焦点与结果列表。静态元数据独立于全文索引，索引失败时仍可按地点、标题、文件名和讲义版本查找。
-- features/campus/places.ts 为地图目录和全站搜索提供相同的楼号与地点匹配。navigation.ts 同步地图、分享锚点和浏览历史。viewport.ts 在正向图纸上处理标记、缩放与拖动，禁用脚本时保留三张原图、地点目录和静态锚点。
+- features/campus/places.ts 为地图目录和全站搜索提供相同的楼号与地点匹配。navigation.ts 同步地图、分享锚点和浏览历史。viewport.ts 在正向图纸上处理标记、缩放与拖动。构建核对底图尺寸并为 PNG 生成等尺寸 WebP。展示副本加载失败时脚本尝试原图，禁用脚本时保留三张地图、原图下载、地点目录和静态锚点。
 - features/reader/reader.ts 按二级标题分章，保留无脚本阅读。reading-bar.ts 管理目录定位和小屏导航，阅读进度与正文锚点使用相同的滚动偏移。偏移只作用于正文目标，避免聚焦固定工具栏时改变当前章。
 - scripts/storage.ts 封装浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。library.ts 按全站已发布文章校验阅读记录，再按所在课程筛选。更改 ID 之前先规划迁移。
 

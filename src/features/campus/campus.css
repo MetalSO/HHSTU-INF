@@ -61,9 +61,24 @@
 }
 .maps .viewport.zoomed { cursor: grab }
 /* 定位时给图名、切换栏和缩放留出空间，重置后恢复原图比例。 */
-.maps .selection:not([hidden]) + .viewport.zoomed { max-height: max(245px, 100svh - 332px) }
+.maps .selection:not([hidden]) + .viewport.zoomed { max-height: max(300px, 100svh - 434px) }
 .maps .viewport.zoomed:active { cursor: grabbing }
 .maps .sheet { position: relative; overflow: clip; aspect-ratio: var(--map-width) / var(--map-height) }
+.maps .viewport:has(.map-error:not([hidden])) { cursor: auto; background: var(--paper); color-scheme: inherit }
+.map-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+  font-size: var(--text-ui);
+  color: var(--muted);
+}
+.maps .recenter:disabled { color: var(--muted); pointer-events: none }
+.maps picture { display: block }
 .maps img { display: block; width: 100%; height: auto }
 /* 新生图按原图尺寸逆时针旋转，坐标和下载文件各自保持稳定。 */
 .maps img.sideways {

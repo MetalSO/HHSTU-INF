@@ -8,12 +8,15 @@ export function mapViewport(panel: HTMLElement) {
   const plus = controls.querySelector<HTMLButtonElement>('[data-zoom="in"]')!
   const selection = panel.querySelector<HTMLElement>('.selection')!
   const recenter = panel.querySelector<HTMLButtonElement>('.recenter')!
-  controls.hidden = false
-  panel.querySelector<HTMLElement>('.map-help')!.hidden = false
+  const help = panel.querySelector<HTMLElement>('.map-help')!
+  const error = panel.querySelector<HTMLElement>('.map-error')!
+  const image = sheet.querySelector('img')!
+  controls.hidden = help.hidden = false
   let scale = 1
   const marker = sheet.querySelector<HTMLElement>('.marker')!
 
   function zoom(next: number, cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2) {
+    if (sheet.hidden) return
     next = Math.min(5, Math.max(1, next))
     if (next === scale) return
     // 使用实际渲染宽高，滚动条出现时也保持指针下的内容不偏移。
@@ -53,7 +56,7 @@ export function mapViewport(panel: HTMLElement) {
   viewport.onlostpointercapture = () => { viewport.onpointermove = null }
 
   function center() {
-    if (marker.hidden || !viewport.clientWidth) return
+    if (sheet.hidden || marker.hidden || !viewport.clientWidth) return
     viewport.scrollTo(marker.offsetLeft - viewport.clientWidth / 2, marker.offsetTop - viewport.clientHeight / 2)
   }
   function locate() {
@@ -63,6 +66,27 @@ export function mapViewport(panel: HTMLElement) {
   }
   recenter.onclick = locate
   new ResizeObserver(center).observe(viewport)
+
+  // 展示副本失败时交给 picture 重新选择原图。原图也失败才显示重试，不循环请求。
+  function fail() {
+    const source = sheet.querySelector('source')
+    if (source && image.currentSrc !== image.src) {
+      source.remove()
+      return
+    }
+    zoom(1)
+    sheet.hidden = controls.hidden = help.hidden = recenter.disabled = true
+    error.hidden = false
+  }
+  image.onerror = fail
+  if (image.complete && !image.naturalWidth) fail()
+  error.querySelector('button')!.onclick = () => {
+    error.hidden = true
+    sheet.hidden = controls.hidden = help.hidden = recenter.disabled = false
+    image.src = image.src
+    if (!marker.hidden) locate()
+    viewport.focus({ preventScroll: true })
+  }
 
   return (pin: HTMLElement | undefined, text: string, focus: boolean) => {
     marker.hidden = !pin
