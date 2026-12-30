@@ -16,8 +16,10 @@ Typst 讲义由 `typst/course.typ` 保存可读正文和教学组件数据。`sc
 
 - resources/index.astro 生成板块入口，resources/[category].astro 生成各板块及 all 聚合页。旧分类锚点保留查询参数并跳转。入口首次跨板块查询时才按需读取聚合页的 .collection，这个片段由同一个 Shelf 生成。修改片段结构时同步检查 collection.ts 和 controller.ts。
 - features/resources/state.ts 实现网址读写、排序和分页边界。collection.ts 通过稳定 ID 关联静态链接与结构化元数据，filter.ts 计算筛选结果和命中章节。controller.ts 收集用户输入，丢弃过期的异步结果，统一更新网址和视图。分类由当前静态路由确定。
-- features/search/sources.ts 汇集经过校验的校园、答疑与资料链接。保留静态链接作为降级路径，避免额外的首查请求。features/search/engine.ts 共用分词检索、超时和部分失败处理。dialog.ts 管理快捷键、焦点与结果列表。
-- features/reader/reader.ts 将正文按二级标题分章，保留无脚本阅读。scripts/storage.ts 封装通用浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。更改 ID 之前先规划迁移。
+- lib/handouts.ts 为课程列表、阅读页和全站搜索生成相同的 PDF 版本链接。features/search/matches.ts 处理课程简称和版本名，engine.ts 负责正文索引、超时和部分失败处理。features/resources/results.ts 将章节命中合并到对应文章下，保留各章链接。
+- features/search/sources.ts 汇集已校验的校园、答疑与资料链接。dialog.ts 管理快捷键、焦点与结果列表。静态元数据独立于全文索引，索引失败时仍可按标题、文件名和讲义版本查找。
+- features/reader/reader.ts 按二级标题分章，保留无脚本阅读。reading-bar.ts 管理目录定位和小屏导航，阅读进度与正文锚点使用相同的滚动偏移。偏移只作用于正文目标，避免聚焦固定工具栏时改变当前章。
+- scripts/storage.ts 封装浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。library.ts 按全站已发布文章校验阅读记录，再按所在课程筛选。更改 ID 之前先规划迁移。
 
 ## 首页阅读插画
 
