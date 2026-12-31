@@ -152,6 +152,9 @@
 .guide-help a:hover, .recenter:hover span { text-decoration: underline; text-underline-offset: 4px }
 
 .place-search { grid-area: search }
+/* 地图脚本较晚到达时，保留搜索框和缩放工具占用的行高。 */
+.guide[data-ready] .place-search[hidden] { display: block !important; visibility: hidden }
+.guide[data-ready]:has(.place-search[hidden]) .maps .zoom[hidden] { display: flex !important; visibility: hidden }
 .place-search .search-field { padding-inline: 14px; font-size: 16px }
 .place-search .search-field > span { display: flex }
 .place-search input::placeholder { color: var(--muted); opacity: 1; font-size: var(--text-ui) }

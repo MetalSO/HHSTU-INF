@@ -24,6 +24,50 @@ test('冷启动等待布局脚本时，快捷入口和插画的位置保持稳�
   expect(await positions()).toEqual(before)
 })
 
+for (const [path, module, control, target] of [
+  ['resources/', 'Shelf', '.controls', '.categories'],
+  ['campus/', 'campus', '.place-search', '.campus .viewport'],
+  ['faq/', 'faq', '.expand', '#registration'],
+]) {
+  test(`手机冷启动等待 ${module} 脚本时，页面首项不会因控件出现而跳动`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    let resume!: () => void
+    const ready = new Promise<void>(resolve => { resume = resolve })
+    await page.route('**/_astro/' + module + '.*.js', async route => {
+      await ready
+      await route.continue()
+    })
+    const top = () => page.locator(target).evaluate(node => node.getBoundingClientRect().top)
+    let before: number
+    try {
+      await page.goto(path, { waitUntil: 'commit' })
+      await expect(page.locator(target)).toBeVisible()
+      await expect(page.locator(control)).toBeHidden()
+      await page.evaluate(() => document.fonts.ready)
+      before = await top()
+    } finally {
+      resume()
+    }
+    await expect(page.locator(control)).toBeVisible()
+    expect(Math.abs(await top() - before)).toBeLessThan(1)
+  })
+}
+
+test('最长课程标题的图标在断点两侧都不会覆盖文字或检索框', async ({ page }) => {
+  await page.goto('resources/computer-networks/')
+  await expect(page.locator('.controls')).toBeVisible()
+  for (const width of [320, 375, 600, 800, 801, 980, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 800 })
+    const heading = page.locator('.course-heading')
+    const icon = (await heading.locator('svg').boundingBox())!
+    const title = (await heading.locator('h1').boundingBox())!
+    const controls = (await page.locator('.controls').boundingBox())!
+    expect(icon.x).toBeGreaterThanOrEqual(title.x + title.width)
+    expect(icon.x + icon.width <= controls.x || icon.y + icon.height <= controls.y).toBe(true)
+    expect(await heading.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})
+
 test('竖屏快捷链接与插画互不遮挡，横屏也能直接使用搜索和摸猫按钮', async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => document.fonts.ready)

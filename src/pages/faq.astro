@@ -79,6 +79,9 @@ import { base } from '../lib/routes'
     font-weight: 600;
   }
   .expand { font: inherit; font-weight: 600; cursor: pointer; border: 0; background: none; padding: 0 }
+  @media (scripting: enabled) {
+    .intro .expand[hidden] { display: inline-flex !important; visibility: hidden }
+  }
   a:hover, .expand:hover { text-decoration: underline; text-underline-offset: 4px }
   section { display: grid; grid-template-columns: 1fr 4fr; gap: 16px; margin-top: 14px }
   section + section { margin-top: 28px }

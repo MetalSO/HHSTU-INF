@@ -17,12 +17,18 @@
 }
 .resource-head .wrap { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 104px 0 32px }
 .course-heading { position: relative; min-width: 0 }
+/* 将旋转图标也计入标题宽度，避免长课程名或扩大字号后挤到筛选框。 */
+.shelf[data-course-id] .course-heading { padding-right: clamp(120px, 2vw + 100px, 140px) }
 .course-heading h1 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.24; letter-spacing: -.035em; margin: 0 }
 .course-heading a, .section-heading a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent) }
 .course-heading a { margin: -10px 0 3px }
 .course-heading a:hover, .section-heading a:hover { text-decoration: underline; text-underline-offset: 4px }
-.course-heading svg { position: absolute; height: 100%; left: calc(100% + 28px); top: 0; opacity: .4; rotate: -10deg }
+.course-heading svg { position: absolute; height: 100%; max-width: 100px; right: 10px; top: 0; opacity: .4; rotate: -10deg }
 .controls { flex: 0 1 50%; max-width: 560px; min-width: 0; position: relative }
+@media (scripting: enabled) {
+  /* 模块到达前先为检索框留位，无脚本时分类直接接在标题后。 */
+  .shelf .controls[hidden] { display: block !important; visibility: hidden }
+}
 .controls .search-field { border-radius: var(--radius-md); padding: 0 16px; font-size: 16px; height: 54px; box-shadow: 0 4px 16px #163b2610 }
 .controls .search-field > span { display: flex }
 .controls .search-field input::placeholder { color: var(--muted); opacity: 1 }
@@ -124,7 +130,8 @@
 @media (max-width: 800px) {
   .resource-head .wrap { padding: 88px 0 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
   .course-heading h1 { font-size: 30px }
-  .course-heading svg { height: 64px; left: auto; top: auto; bottom: 0; right: 4px }
+  .shelf[data-course-id] .course-heading { padding-right: 88px }
+  .course-heading svg { height: 64px; top: auto; bottom: 0; right: 8px }
   .course-heading a { margin: -8px 0 0 }
   .controls { max-width: none }
   .controls .search-field { gap: 8px; height: 48px; border-radius: 12px; padding: 0 12px }
