@@ -78,6 +78,7 @@
 /* 续读始终直达具体章节，历史与书签按需展开。 */
 .personal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; margin-bottom: 14px }
 .shelf:has(.collection.searching) .personal { display: none }
+.library-error { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted) }
 .continue-reading {
   display: flex;
   align-items: center;

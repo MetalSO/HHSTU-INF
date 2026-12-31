@@ -21,7 +21,7 @@ Typst 讲义由 `typst/course.typ` 保存可读正文和教学组件数据。`sc
 - features/search/sources.ts 从校园信息、答疑、课程和资料生成紧凑的 JSON。direct.ts 同步匹配本地链接，dialog.ts 管理快捷键、焦点与结果列表。静态元数据独立于全文索引，索引失败时仍可按地点、标题、文件名和讲义版本查找。
 - features/campus/places.ts 为地图目录和全站搜索提供相同的楼号与地点匹配。navigation.ts 同步地图、分享锚点和浏览历史。viewport.ts 在正向图纸上处理标记、缩放与拖动。构建核对底图尺寸并为 PNG 生成等尺寸 WebP。展示副本加载失败时脚本尝试原图，禁用脚本时保留三张地图、原图下载、地点目录和静态锚点。
 - features/reader/reader.ts 按二级标题分章，保留无脚本阅读。reading-bar.ts 管理目录定位和小屏导航，阅读进度与正文锚点使用相同的滚动偏移。切换模式和调整排版时按可见内容的位置变化补偿滚动。长段落优先定位到文字，缺少光标定位接口时按段落对齐。只有章节级进度写入存储。
-- scripts/storage.ts 封装浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。library.ts 按全站已发布文章校验阅读记录，再按所在课程筛选。更改 ID 之前先规划迁移。
+- scripts/storage.ts 封装浏览器存储，features/reader/storage.ts 管理历史、设置、跨版本书签和旧章节映射。发现阅读历史或书签时，library.ts 才请求 library.json，按全站已发布文章校验记录，再按所在课程筛选。其他标签页首次写入记录也会触发加载。更改 ID 之前先规划迁移。
 
 ## 首页阅读插画
 

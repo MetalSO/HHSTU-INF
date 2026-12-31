@@ -47,6 +47,10 @@ const index = base + 'resources/'
   </div>
   <div class="wrap shelf-body">
     <div class="personal" hidden>
+      <div class="library-error" hidden>
+        <span role="status">阅读记录暂时无法加载。</span>
+        <Button variant="outline" size="sm">重试加载阅读记录</Button>
+      </div>
       <a class="continue-reading" hidden>
         <span><small></small><strong></strong></span>
         <b>继续读 <span aria-hidden="true">→</span></b>

@@ -7,7 +7,7 @@ export function legacyKey(path?: string) {
 }
 export function chapterId(id: string, old: string[]) { return /^s\d+$/.test(id) ? old[Number(id.slice(1))] || '' : id }
 
-// Older versions kept an array. Per-chapter changes are atomic even on immediate navigation.
+// 兼容旧版书签数组，单独保存各章的增删，避免多个标签页互相覆盖。
 export function bookmarks(key: string, ids: string[], fallback: string[] = []) {
   const previous = new Set(list(key, fallback))
   return new Set(
@@ -18,10 +18,24 @@ export function bookmarks(key: string, ids: string[], fallback: string[] = []) {
   )
 }
 
-// Each visit gets its own key so navigating away never cancels a queued write.
-// Pruning removes only older keys, never a concurrent visit to the same article.
 export const resetKey = 'reader:history:reset'
 const visitPrefix = 'reader:visit:'
+
+// 只有历史和书签需要加载文章目录。字号、阅读模式、已删除的书签不触发网络请求。
+export function hasReadingRecords() {
+  try {
+    return list('recent').length > 0 || Object.keys(localStorage).some(key => {
+      if (key.startsWith(visitPrefix)) return true
+      if (!key.startsWith('reader:')) return false
+      if (key.endsWith(':marks')) return list(key).length > 0
+      return key.includes(':marks:') && get(key) === '1'
+    })
+  } catch {
+    return false
+  }
+}
+
+// 每次访问单独写入，合并时保留最近的十篇，避免误删其他标签页刚写入的进度。
 export function recentIds(valid: Set<string>, visit?: string): string[] {
   const seen = new Set<string>()
   try {
