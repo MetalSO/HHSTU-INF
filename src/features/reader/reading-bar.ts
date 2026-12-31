@@ -1,5 +1,24 @@
 import { el } from '../../scripts/dom'
 
+// 只在用户调整排版时定位一次。标题与图解按块对齐，跨屏长段落尽量跟住正在读的那一行。
+function readingReference(section: HTMLElement, line: number): Element | Range {
+  const block = [...section.children].find(child => {
+    const rect = child.getBoundingClientRect()
+    return rect.height > 0 && rect.bottom > line
+  }) ?? section
+  const rect = block.getBoundingClientRect()
+  if (rect.top < line - 40 && block.matches('p, ul, ol, blockquote')) {
+    const caret = document.caretPositionFromPoint?.(rect.left + rect.width / 2, line)
+    if (caret?.offsetNode instanceof Text && block.contains(caret.offsetNode)) {
+      const range = document.createRange()
+      range.setStart(caret.offsetNode, caret.offset)
+      range.collapse(true)
+      if (range.getClientRects().length) return range
+    }
+  }
+  return block
+}
+
 // 小屏只固定一条阅读栏，向上回看时才重新露出站点导航。
 export function readingBar(links: HTMLAnchorElement[]) {
   const mobile = matchMedia('(max-width: 800px)')
@@ -84,6 +103,19 @@ export function readingBar(links: HTMLAnchorElement[]) {
       resetNavigation()
       target.scrollIntoView()
       previousY = scrollY
+    },
+    preserve(section: HTMLElement, change: () => void, enteringArticle = false) {
+      const line = mobile.matches ? Math.max(readingLine, bar.getBoundingClientRect().bottom + 8) : readingLine
+      const reference = readingReference(section, line)
+      const before = reference.getBoundingClientRect().top
+      change()
+      let shift = reference.getBoundingClientRect().top - before
+      // 独立展示的短章可能原先整章都在首屏。切到连续阅读时不能选中上一章的末尾。
+      if (enteringArticle) shift = Math.max(shift, section.getBoundingClientRect().top - readingLine + 8)
+      window.scrollBy(0, shift)
+      // 排版引起的滚动不计入用户手势，否则缩小字号会意外唤出移动端导航。
+      previousY = scrollY
+      distance = 0
     },
     // 进度指示与原生锚点使用同一条阅读线，避免章节标题还没出现就切换书签目标。
     line() {

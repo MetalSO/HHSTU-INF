@@ -146,6 +146,12 @@ function read() {
   )
   requested = target ? index : -1
   select(index)
+  showPages(index)
+  bar.navigate(target)
+  progress()
+}
+// 切换阅读模式只改变排版。只有用户实际跳转时才滚到指定锚点。
+function showPages(index: number) {
   pages.forEach((p, n) => (p.hidden = book && n !== index))
   mode.textContent = book ? '连续阅读' : '分章阅读'
   mode.title = book ? '切换到连续阅读' : '切换到分章阅读'
@@ -156,8 +162,6 @@ function read() {
   next.hidden = index === ids.length - 1
   if (next.hidden) next.removeAttribute('href')
   else next.href = '#' + ids[index + 1]
-  bar.navigate(target)
-  progress()
 }
 bookmark.onclick = () => {
   const id = ids[current]
@@ -174,10 +178,14 @@ bookmark.onclick = () => {
 mode.onclick = () => {
   book = !book
   saveSetting(key + ':mode', book ? 'book' : 'article')
-  history.replaceState(null, '', '#' + ids[current])
-  read()
+  const section = pages[current]
+  const target = document.getElementById(translate(decodeHash()))
+  if (!target || !section.contains(target)) history.replaceState(history.state, '', '#' + ids[current])
+  requested = current
+  bar.preserve(section, () => showPages(current), !book && current > 0)
+  progress()
 }
-// Continuous chapters are laid out in document order.
+// 连续模式按文档顺序二分查找越过阅读线的章节。
 function chapterAt(top: number) {
   let low = 0, high = pages.length
   while (low < high) {
@@ -194,7 +202,7 @@ function progress() {
   if (!book) {
     const top = bar.line()
     const bottom = height > 0 && scrollY >= height - 1
-    // A short chapter near the end cannot always scroll to the reading line.
+    // 末尾的短章无法始终贴近阅读线，保留明确跳转到的章节。
     if (bottom && requested > 0 && pages[requested].getBoundingClientRect().top >= top - 12) return
     requested = -1
     let i = 0
@@ -212,8 +220,12 @@ function font(delta: number) {
   if (delta) saveSetting('size', String(size))
 }
 font(0)
-el('#minus').onclick = () => font(-1)
-el('#plus').onclick = () => font(1)
+function reflow(change: () => void) {
+  bar.preserve(pages[current], change)
+  progress()
+}
+el('#minus').onclick = () => reflow(() => font(-1))
+el('#plus').onclick = () => reflow(() => font(1))
 const spacing = el('#spacing')
 function setSpacing(value: string) {
   article.style.lineHeight = value === '2.2' || value === '1.75' ? value : ''
@@ -221,11 +233,11 @@ function setSpacing(value: string) {
 }
 setSpacing(get('spacing'))
 spacing.onclick = () => {
-  setSpacing(article.style.lineHeight === '2.2' ? '1.75' : '2.2')
+  reflow(() => setSpacing(article.style.lineHeight === '2.2' ? '1.75' : '2.2'))
   saveSetting('spacing', article.style.lineHeight)
 }
 el('.tools').hidden = false
-// Clicking the current fragment does not dispatch hashchange.
+// 点击当前地址的锚点不会触发 hashchange，仍应重新对齐目标。
 document.addEventListener('click', (event) => {
   if (event.defaultPrevented || modified(event)) return
   const link = event.target instanceof Element && event.target.closest('a')
