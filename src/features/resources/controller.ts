@@ -4,7 +4,7 @@ import { el, decodeHash } from '../../scripts/dom'
 import { search, type Hit } from '../search/engine'
 import { readState, writeState, pageSize, type ResourceState } from './state'
 
-import { loadCollection, readCollection } from './collection'
+import { requestCollection, readCollection } from './collection'
 import { filterResources } from './filter'
 import { searchQuery } from '../search/matches'
 import { showArticle } from './results'
@@ -18,17 +18,37 @@ const sort = el<HTMLSelectElement>('#sort')
 const tags = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
 const topics = document.querySelector<HTMLElement>('.topics')
 const filterToggle = document.querySelector<HTMLButtonElement>('#filter-tags')
-const output = el('output')
+const output = el('.controls output')
 const collection = el('.collection')
+const failure = el('.resource-error')
+const stats = el('.listing .stats')
 const reset = el<HTMLAnchorElement>('#reset')
 const prev = el<HTMLButtonElement>('.pagination .prev')
 const next = el<HTMLButtonElement>('.pagination .next')
 let state: ResourceState
 let version = 0
 let timer: number
-let loading: Promise<void> | undefined
+let loading: ReturnType<typeof requestCollection> | undefined
 
 let { items, nodes } = readCollection(collection, site)
+
+async function prepareCollection(stale: () => boolean) {
+  const request = loading ??= requestCollection(base + 'all/', site)
+  try {
+    const data = await request.result
+    // 新词可能尚在防抖等待中，保留成功响应供下一次查询接管。
+    if (stale()) return
+    collection.replaceChildren(data.grid, data.files)
+    items = data.items
+    nodes = data.nodes
+    busy(true)
+  } catch (error) {
+    if (loading === request) loading = undefined
+    throw error
+  }
+  loading = undefined
+}
+
 function busy(value: boolean) {
   for (const area of document.querySelectorAll<HTMLElement>(
     '.collection,.grid,.attachments,.pagination',
@@ -61,14 +81,18 @@ function renderTopics() {
 }
 let hits: Hit[] = []
 let warning = ''
-function render() {
+function render(preview = false) {
   const { articles, visible, anchors, editions, count, page, pages, start, end } = filterResources(
     items,
     state,
     hits,
   )
+  if (preview && !count) return
   state.page = page
-  el('.grid').replaceChildren(...articles.map((a) => nodes.get(a.id)!.closest('.resource-item')!))
+  const grid = el('.grid')
+  const ordered = articles.map((a) => nodes.get(a.id)!.closest('.resource-item')!)
+  // 正文晚到时保留已聚焦的讲义和下载按钮，只有排序改变才移动卡片。
+  if (ordered.some((node, index) => grid.children[index] !== node)) grid.replaceChildren(...ordered)
   const q = searchQuery(state.q)
   for (const item of items) {
     const node = nodes.get(item.id)!
@@ -82,25 +106,27 @@ function render() {
   renderTopics()
   const posts = collection.querySelectorAll('.card:not([hidden])').length
   const files = collection.querySelectorAll('.file-row:not([hidden])').length
-  el('.grid').hidden = !posts
+  grid.hidden = !posts
   el('.attachments').hidden = !files
   el('.attachments > summary small').textContent = files + ' 份'
   el('.empty').hidden = count > 0
-  el('.pagination').hidden = pages <= 1
+  el('.pagination').hidden = preview || pages <= 1
   prev.disabled = page <= 1
   next.disabled = page >= pages
   el('.pagination span').textContent = String(page)
   el('.pagination p').textContent = `第 ${page} 页 / 共 ${pages} 页 · ${pageSize} 项/页`
   // 在课程内分开统计阅读篇数和附件份数，跨课分页保留合计范围。
   const searching = !!q || !course
-  el('.stats').textContent = pages > 1
+  stats.hidden = false
+  stats.textContent = pages > 1
     ? `显示 ${start + 1}–${end} 项，共 ${count} 项`
     : searching ? count + ' 项' : posts + ' 篇'
   el('.listing h2').textContent = searching ? '搜索结果' : '在线阅读'
   el('.listing .tag').textContent = [course, state.tag].filter(Boolean).join(' / ') || '搜索结果'
   output.classList.toggle('warning', !!warning)
-  output.textContent = warning || (state.q.trim() ? count + ' 项' : '')
-  persist()
+  output.classList.toggle('pending', preview)
+  output.textContent = preview ? '正在搜索正文…' : warning || (state.q.trim() ? count + ' 项' : '')
+  if (!preview) persist()
   busy(false)
 }
 function update(change: Partial<ResourceState>, delay = 0) {
@@ -112,6 +138,9 @@ function update(change: Partial<ResourceState>, delay = 0) {
   if (topics && state.q.trim()) state.tag = ''
   persist()
   const q = searchQuery(state.q)
+  failure.hidden = true
+  collection.hidden = false
+  output.classList.remove('warning', 'pending')
   collection.classList.toggle('searching', !!q)
   const browsing = Boolean(course || q || state.tag)
   if (categories) categories.hidden = browsing
@@ -126,33 +155,46 @@ function update(change: Partial<ResourceState>, delay = 0) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === state.tag)),
   )
   if (!browsing) {
+    loading?.cancel()
+    loading = undefined
     busy(false)
     output.textContent = ''
     return
   }
-  output.classList.remove('warning')
-  if (q) output.textContent = '搜索中…'
+  hits = []
+  warning = ''
+  stats.hidden = true
+  el('.empty').hidden = el('.pagination').hidden = true
+  output.textContent = q ? '搜索中…' : ''
   busy(true)
   async function run() {
+    let preview: number | undefined
     try {
-      if (!course && !items.length) {
-        await (loading ??= loadCollection(collection, base + 'all/'))
-        if (stale()) return
-        ;({ items, nodes } = readCollection(collection, site))
-        busy(true)
+      // 资源目录与正文并行加载。索引慢时先开放标题与文件匹配，避免空结果闪现。
+      const fullText = q ? search(q, stale) : undefined
+      if (!course && !items.length) await prepareCollection(stale)
+      if (stale()) return
+      if (q && state.page === 1) {
+        preview = window.setTimeout(() => { if (!stale()) render(true) }, 220)
       }
-      const result = q ? await search(q, stale) : { hits: [], warning: '' }
+      const result = fullText ? await fullText : { hits: [], warning: '' }
       if (stale() || !result) return
       hits = result.hits
       warning = result.warning
       render()
-    } catch (error) {
-      loading = undefined
+    } catch {
       if (stale()) return
       busy(false)
-      output.classList.add('warning')
-      output.textContent = '资源加载失败，请重试'
-      console.error(error)
+      collection.hidden = true
+      output.classList.remove('pending')
+      output.textContent = ''
+      const fallback = new URL(location.href)
+      fallback.pathname = base + 'all/'
+      fallback.hash = ''
+      failure.querySelector('a')!.href = fallback.href
+      failure.hidden = false
+    } finally {
+      clearTimeout(preview)
     }
   }
   if (delay && q) timer = window.setTimeout(run, delay)
@@ -195,6 +237,10 @@ el('#clear-filters').onclick = () => {
   query.value = ''
   update({ q: '', tag: '' })
   query.focus()
+}
+el('#retry-resources').onclick = () => {
+  el('.listing').focus({ preventScroll: true })
+  update(state)
 }
 document.querySelector('.jump')?.addEventListener('click', () => {
   el<HTMLDetailsElement>('.attachments').open = true

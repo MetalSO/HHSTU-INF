@@ -29,7 +29,22 @@
 .controls output { position: absolute; white-space: normal; color: var(--muted); font-size: 13px; top: 100%; right: 0; margin-top: 3px }
 .controls output.warning { color: var(--fg) }
 /* 结果总数在列表标题处可见，搜索框保留读屏播报与加载提示。 */
-.shelf:has(.collection[aria-busy="false"]) output:not(.warning) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.shelf:has(.collection[aria-busy="false"]) output:not(.warning, .pending) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.resource-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+.resource-error p { flex: 1 1 310px }
+@media (max-width: 420px) {
+  .resource-error { padding: 16px; gap: 10px }
+  .resource-error .btn { --inset: 12px }
+}
 .shelf-body { padding-top: 20px }
 .section-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px }
 .section-heading h2 { font-size: 22px; margin: 0; letter-spacing: -.02em }

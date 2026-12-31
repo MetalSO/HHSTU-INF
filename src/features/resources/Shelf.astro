@@ -114,6 +114,11 @@ const index = base + 'resources/'
           </>
         )}
       </div>
+      <div class="resource-error" hidden>
+        <p role="alert">资源列表暂时无法加载，已保留筛选条件。</p>
+        <Button id="retry-resources" variant="primary">重新加载</Button>
+        <Button href={index + 'all/'} variant="outline">直接打开全部资源</Button>
+      </div>
       <div class="empty" hidden>
         <img src={base + 'cat-small.webp'} width="56" height="56" alt="" />
         <p>没有匹配的资源，试试更短的关键词。</p>
